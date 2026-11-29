@@ -53,7 +53,7 @@
 - `security.sudo.execWheelOnly` 維持關閉：上游的 btrbk 模組以自己的使用者執行，並透過 sudo 規則呼叫 `btrfs`。
 - [`core/kernel-hardening.nix`](modules/core/kernel-hardening.nix) 的核心基準使用 `lib.mkDefault`，主機以一般定義覆寫，絕不用 `mkForce`。有兩項刻意不收緊：user namespace 保持開啟（Nix 建置沙箱需要）、`security.protectKernelImage` 保持關閉（它會停用休眠）。主機需要 `core'.kernel.blockedModules` 裡的某個模組時（例如 IPsec VPN），就在那裡把它移除。
 - 沙箱化的桌面程式使用 [`lib/nixpak/`](lib/nixpak/) 的 nixpak 模組，並列進 [`tests/security.nix`](tests/security.nix) 的 `sandboxedApps`。只綁定程式需要的路徑。絕不綁定整個 `$XDG_RUNTIME_DIR`：裡面有能啟動程式的 niri 控制 socket，以及 SSH 與 GPG agent。也絕不綁定未經過濾的 session bus：透過它，systemd 的使用者管理器能在沙箱外執行指令。以 FHS 打包的程式可以在 nixpak 裡執行，內層 FHS 環境看得到的東西受外層沙箱限制。
-- 不 follow `nixpkgs` 的輸入帶有自己的 nixpkgs，只有在上游更新 lock 時才會拿到安全修正。目前只有 `fcitx5-vinput`，為了它的二進位快取（[WA-001](WORKAROUNDS.md#pins)）。
+- 不 follow `nixpkgs` 的輸入帶有自己的 nixpkgs，只有在上游更新 lock 時才會拿到安全修正。目前沒有這樣的輸入。
 
 ## Workarounds
 

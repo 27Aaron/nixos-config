@@ -69,26 +69,6 @@
         "type": "github"
       }
     },
-    "fcitx5-vinput": {
-      "inputs": {
-        "nixpkgs": "nixpkgs",
-        "sherpa-onnx": "sherpa-onnx"
-      },
-      "locked": {
-        "lastModified": 1791980447,
-        "narHash": "sha256-jZxyxDEUYuGDh7c27yiGYn6BW0KzfgwX+HW9nXmvCoo=",
-        "owner": "xifan2333",
-        "repo": "fcitx5-vinput",
-        "rev": "ac545c6c5ec1105f0c4ec8b54b21dd3a79a544a4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "xifan2333",
-        "ref": "v2.4.2",
-        "repo": "fcitx5-vinput",
-        "type": "github"
-      }
-    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -324,22 +304,6 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1791594108,
-        "narHash": "sha256-XK4KceonkwD8LuMAt/vNrz982mXJM5jeHAxMwsUXXAQ=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "6510408d147d8c5e6d76043e899e9251756f6a75",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_2": {
-      "locked": {
         "lastModified": 1795761588,
         "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
         "owner": "NixOS",
@@ -414,7 +378,6 @@
     "root": {
       "inputs": {
         "disko": "disko",
-        "fcitx5-vinput": "fcitx5-vinput",
         "fonts": "fonts",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
@@ -422,7 +385,7 @@
         "magpie": "magpie",
         "nagram": "nagram",
         "nixpak": "nixpak",
-        "nixpkgs": "nixpkgs_2",
+        "nixpkgs": "nixpkgs",
         "nur-packages": "nur-packages",
         "preservation": "preservation",
         "secrets": "secrets",
@@ -465,27 +428,6 @@
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/27Aaron/nix-secrets.git"
-      }
-    },
-    "sherpa-onnx": {
-      "inputs": {
-        "nixpkgs": [
-          "fcitx5-vinput",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1785564218,
-        "narHash": "sha256-B1/qLagKXemMgyrmd7RqPEgz2polrZMUkeBT1dv3hso=",
-        "owner": "xifan2333",
-        "repo": "sherpa-onnx-flake",
-        "rev": "a8ef134239c923420becfa6870538dcc8e9c8eb8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "xifan2333",
-        "repo": "sherpa-onnx-flake",
-        "type": "github"
       }
     },
     "sops-nix": {

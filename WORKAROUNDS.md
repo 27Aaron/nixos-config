@@ -10,12 +10,6 @@
 
 `git grep WA-` 會列出每一列與它對應的程式碼。
 
-## Pins
-
-| 編號 | 內容與位置 | 原因 | 移除條件 | 新增日期 |
-|---|---|---|---|---|
-| WA-001 | `fcitx5-vinput` 釘在標籤 `v2.4.2`，且不 follow `nixpkgs`：[`flake.nix`](flake.nix)，由 [`modules/desktop/input-method/vinput.nix`](modules/desktop/input-method/vinput.nix) 使用 | `fcitx5-vinput.cachix.org` 的二進位檔以上游自己的 lock 建置；follow `nixpkgs` 會在本機編譯 sherpa-onnx。代價是多一份只有在上游更新 lock 時才會拿到安全修正的 nixpkgs，以及一個受信任的二進位快取。 | 套件進入 nixpkgs，或本機建置變得可以接受；屆時改為 follow `nixpkgs`，並從 [`modules/desktop/input-method/vinput.nix`](modules/desktop/input-method/vinput.nix) 與 [`tests/security.nix`](tests/security.nix) 移除快取。在那之前，標籤只在刻意決定時升級。 | 2026-10-18 (#152) |
-
 ## Workarounds
 
 | 編號 | 內容與位置 | 原因 | 移除條件 | 新增日期 |
@@ -28,7 +22,6 @@
 | WA-008 | keyd 把 `rightcontrol` 對應到它自己：[`hosts/river/keyboard.nix`](hosts/river/keyboard.nix) | keyd 預設會把右 Ctrl 併入左 Ctrl。 | keyd 會區分右手的修飾鍵。 | 2026-10-19 (#160) |
 | WA-010 | 空的 `tmpfiles.d/lastlog2-tmpfiles.conf`：[`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) | 它的規則與持久化的 `/var/lib/lastlog` 衝突。 | NixOS 或 preservation 不再衝突；確認移除覆寫後開機沒有 tmpfiles 錯誤。 | 2026-10-16 (#125) |
 | WA-011 | 空的 `plugdev` 群組：[`modules/hardware/yubikey.nix`](modules/hardware/yubikey.nix) | libfido2 的 udev 規則寫了 `GROUP="plugdev"`，而 NixOS 沒有這個群組；每次開機都會記錄數百則解析錯誤。存取權本來就由 `TAG+="uaccess"` 授予。 | nixpkgs 裡的 libfido2 規則拿掉 `plugdev`。 | 2026-10-20 (#163) |
-| WA-012 | 為 `vinput-daemon` 設定 `VINPUT_ASR_LIBOPUS_PATH`：[`modules/desktop/input-method/vinput.nix`](modules/desktop/input-method/vinput.nix) | 命令列辨識器忽略 `LD_LIBRARY_PATH`，找不到 libopus 就會結束。 | 上游不需要這個變數也能找到 libopus。 | 2026-10-18 (#152) |
 | WA-024 | 開機與睡眠、休眠恢復後以 `acpi_call` 呼叫 EC 的 `ECRW` 關掉鍵盤背光：[`hosts/river/keyboard-backlight.nix`](hosts/river/keyboard-backlight.nix) | EC 每次上電都會打開背光。上游的 `uniwill-laptop` 驅動能提供 `kbd_backlight` 裝置，但 NixOS 核心沒有啟用 `CONFIG_X86_PLATFORM_DRIVERS_UNIWILL`，它的 DMI 清單也只有 TUXEDO 的 `GXxHRXx`，不含這張 `WUJIE14-GX4HRXL`。 | NixOS 核心提供 `uniwill-laptop` 且不需 `force` 就能支援這張主機板；屆時改用 `kbd_backlight` 裝置，由 systemd-backlight 記住狀態。核心更新後檢查。 | 2026-10-29 |
 
 ## Security exceptions

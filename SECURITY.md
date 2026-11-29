@@ -9,7 +9,7 @@
 | 控制 | 位置 | 測試 |
 |---|---|---|
 | 沒有 Nix 受信任使用者，daemon 只限 `@wheel`，必須有簽章 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-trust`、`daemon-access` |
-| 受信任 substituter 與金鑰的清單 | [`modules/core/nix.nix`](modules/core/nix.nix)、[`modules/desktop/input-method/vinput.nix`](modules/desktop/input-method/vinput.nix)（只在 `desktop'.vinput` 時） | `nix-caches` |
+| 受信任 substituter 與金鑰的清單 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-caches` |
 | sshd：只接受金鑰，除非 `services'.openssh.rootLogin` 否則不允許 root 登入，不允許 X11 轉送 | [`modules/services/network/openssh.nix`](modules/services/network/openssh.nix) | `ssh` |
 | 各主機防火牆對外連接埠與 `extraInputRules` 的清單 | 開啟連接埠的服務 | `firewall` |
 | 設定裡沒有密碼或雜湊；密碼在建立使用者之前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |
@@ -59,7 +59,6 @@ sudo sbctl verify                                  # Secure Boot 主機：每個
 | `sops-nix` | 機密解密 | 預設分支 |
 | `llm-agents` | 程式碼代理；受信任快取 | 預設分支 |
 | `nagram` | Nagram 桌面版 | 預設分支 |
-| `fcitx5-vinput` | fcitx5 附加元件；受信任快取 | 標籤（[WA-001](WORKAROUNDS.md#pins)） |
 | `nixpak` | 程式沙箱包裝 | 預設分支 |
 | `magpie` | 官方發行的 magpie 二進位 | 預設分支 |
 | `nur-packages`、`fonts`、`secrets` | 擁有者自己的儲存庫 | 預設分支 |

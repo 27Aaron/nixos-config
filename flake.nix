@@ -58,10 +58,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    fcitx5-vinput = {
-      url = "github:xifan2333/fcitx5-vinput/v2.4.2";
-    };
-
     secrets = {
       url = "git+ssh://git@github.com/27Aaron/nix-secrets.git?shallow=1";
       flake = false;

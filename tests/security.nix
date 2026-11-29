@@ -76,8 +76,6 @@ let
     ".cache/magpie"
     ".local/share/magpie"
     ".local/state/magpie"
-    ".config/vinput"
-    ".cache/vinput"
     ".config/mozilla"
     ".cache/mozilla"
     ".config/google-chrome"
@@ -149,12 +147,6 @@ let
     ];
   };
 
-  # 只有啟用 desktop'.vinput 的主機才信任,見 WA-001。
-  vinputCache = {
-    substituters = [ "https://fcitx5-vinput.cachix.org" ];
-    keys = [ "fcitx5-vinput.cachix.org-1:XpX3AA6+dDIX4qJhb1QM7sbTwX6/qSlGvW8Z5NK6XdU=" ];
-  };
-
   # 必須包在 nixpak 沙箱裡安裝的程式,值為比對套件名稱的正規表示式。
   sandboxedApps = {
     nagram = "nagram.*";
@@ -191,16 +183,13 @@ in
     { config, ... }:
     let
       s = config.nix.settings;
-      vinput = config.desktop'.vinput.enable or false;
     in
     {
       expr = {
         substituters = sorted (s.substituters ++ s.extra-substituters ++ s.trusted-substituters);
         keys = sorted (s.trusted-public-keys ++ s.extra-trusted-public-keys);
       };
-      expected = lib.mapAttrs (
-        name: list: sorted (list ++ lib.optionals vinput vinputCache.${name})
-      ) caches;
+      expected = lib.mapAttrs (_: sorted) caches;
     };
 
   # 只有宣告 rootLogin 的主機接受 root;一律只接受公鑰。直接啟用上游

@@ -20,10 +20,6 @@
     gamemode.enable = true;
     pipewire.enable = true;
     fcitx5.enable = true;
-    vinput = {
-      enable = true;
-      lite = true;
-    };
 
     chrome.enable = true;
     firefox.enable = true;
