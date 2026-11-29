@@ -227,11 +227,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795910551,
-        "narHash": "sha256-V3HIgV7KBvIVNFwYGTLZOj11+09Ucy4usKPmQJG5nmU=",
+        "lastModified": 1795940014,
+        "narHash": "sha256-4b3ruDKTtkiwe87hAB37LqNFZ7850sPsMruqT4h7pFo=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "9d39dcc3927664cc69e005dae58abe4431c11f18",
+        "rev": "258e063b4dc28f433c3e3a3ec490905a466513ae",
         "type": "github"
       },
       "original": {
@@ -247,11 +247,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795925276,
-        "narHash": "sha256-5jRDeNGNcttvP7WHDv3rQU+UU3jKhZpNZh+yWITrW9E=",
+        "lastModified": 1795949933,
+        "narHash": "sha256-EOpoKJypxNWSkwjXHWO2yEOog1MmhN3NdsDvrL+uGIg=",
         "owner": "yetone",
         "repo": "magpie-releases",
-        "rev": "4eac39219cf04866a3627ef24fb7101f02085654",
+        "rev": "38fa34aaf65b553dcb454613480ad4d507a0dd56",
         "type": "github"
       },
       "original": {
@@ -325,11 +325,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795885943,
-        "narHash": "sha256-0Vl0MvWk2u1pOSmBtdjQCWsmb8aR3WSRrW3oyYWS6fI=",
+        "lastModified": 1795948044,
+        "narHash": "sha256-9QM/8lmKJANLWrsgcLj83vyKAUfPMmalJYvFhT7/G5g=",
         "owner": "27Aaron",
         "repo": "nur-packages",
-        "rev": "1ae68ffeb0c0f5a6f3ed0f01be1a2268d6abd3cb",
+        "rev": "1be230d7dcadb9e881211fe01b1d8cabd8c2c783",
         "type": "github"
       },
       "original": {
