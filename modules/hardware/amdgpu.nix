@@ -28,7 +28,7 @@ in
         clinfo
         libva-utils
         mesa-demos
-        nvtopPackages.amd
+        nvtop
         pciutils
         vulkan-tools
       ];
