@@ -9,16 +9,24 @@ let
     inherit pkgs;
   };
 
-  sandboxed = mkNixPak {
-    specialArgs = {
-      nagram = inputs.nagram.packages.${pkgs.stdenv.hostPlatform.system}.nagram-desktop;
+  mkSandbox =
+    specialArgs: modules:
+    mkNixPak {
+      inherit specialArgs;
+      config = { ... }: {
+        imports = modules;
+      };
     };
-    config = { ... }: {
-      imports = [ ../lib/nixpak/nagram.nix ];
-    };
-  };
 
-  cfg = sandboxed.config;
+  nagram =
+    (mkSandbox {
+      nagram = inputs.nagram.packages.${pkgs.stdenv.hostPlatform.system}.nagram-desktop;
+    } [ ../lib/nixpak/nagram.nix ]).config;
+
+  firefox =
+    (mkSandbox {
+      firefox = pkgs.firefox;
+    } [ ../lib/nixpak/firefox.nix ]).config;
 
   # sloth 路徑在啟動時才展開;測試比對符號形式,不解析主機實際的家目錄。
   render =
@@ -89,11 +97,10 @@ let
     || lib.hasPrefix "org.freedesktop.systemd1." name
     || name == "org.freedesktop.secrets"
     || lib.hasPrefix "org.freedesktop.secrets." name;
-in
-{
+
   # 負向斷言:多加一條 bind 就會失敗。sandbox 的回歸通常是放寬路徑,而不是
   # 程式突然不能用。
-  nagram-binds = {
+  binds = cfg: {
     expr = {
       dev = lib.filter forbiddenDev (paths cfg.bubblewrap.bind.dev);
       ro = lib.filter forbiddenRo (paths cfg.bubblewrap.bind.ro);
@@ -108,7 +115,7 @@ in
 
   # 不共用 PID、IPC、UTS、cgroup namespace;也沒有 host X11 或 raw
   # PulseAudio socket。PulseAudio 由 gui.nix 以私有目錄綁定。
-  nagram-namespaces = {
+  namespaces = cfg: {
     expr = {
       inherit (cfg.bubblewrap)
         sharePid
@@ -129,7 +136,7 @@ in
   };
 
   # 不與啟動器共用 session 或行程樹;子行程在啟動器結束時一起消失。
-  nagram-session = {
+  session = cfg: {
     expr = {
       inherit (cfg.bubblewrap)
         newSession
@@ -146,7 +153,7 @@ in
 
   # 環境變數只留程式需要的;host 的 PATH、DISPLAY、agent socket 與 D-Bus
   # 位址都不進沙箱。
-  nagram-environment = {
+  environment = cfg: {
     expr = {
       clearEnv = cfg.bubblewrap.clearEnv;
       missing = lib.filter (name: !(cfg.bubblewrap.env ? ${name})) [
@@ -198,14 +205,14 @@ in
     };
   };
 
-  nagram-dbus = {
+  dbus = cfg: {
     expr = lib.filter forbiddenBus (builtins.attrNames cfg.dbus.policies);
     expected = [ ];
   };
 
-  # 網路與 Wayland/PipeWire 是這個程式的工作所需;私有 /tmp 讓每個 sandbox
+  # 網路與 Wayland/PipeWire 是瀏覽器的工作所需;私有 /tmp 讓每個 sandbox
   # 的 instance socket 不會互相看見。
-  nagram-required = {
+  required = cfg: {
     expr = {
       inherit (cfg.bubblewrap) network;
       inherit (cfg.bubblewrap.sockets) wayland pipewire;
@@ -216,6 +223,50 @@ in
       wayland = true;
       pipewire = true;
       tmpfs = [ "/tmp" ];
+    };
+  };
+in
+{
+  nagram-binds = binds nagram;
+  nagram-namespaces = namespaces nagram;
+  nagram-session = session nagram;
+  nagram-environment = environment nagram;
+  nagram-dbus = dbus nagram;
+  nagram-required = required nagram;
+
+  firefox-binds = binds firefox;
+  firefox-namespaces = namespaces firefox;
+  firefox-session = session firefox;
+  firefox-environment = environment firefox;
+  firefox-dbus = dbus firefox;
+  firefox-required = required firefox;
+
+  firefox-app = {
+    expr = {
+      inherit (firefox.flatpak) appId desktopFile;
+    };
+    expected = {
+      appId = "org.mozilla.firefox";
+      desktopFile = "firefox.desktop";
+    };
+  };
+
+  # profile、快取與 Downloads 是 Firefox 唯一需要寫入的家目錄路徑。
+  firefox-profile = {
+    expr = {
+      rwMissing = lib.filter (path: !(lib.elem path (paths firefox.bubblewrap.bind.rw))) [
+        "$XDG_CONFIG_HOME:-$HOME/.config/mozilla"
+        "$XDG_CACHE_HOME:-$HOME/.cache/mozilla"
+        "$XDG_DOWNLOAD_DIR:-$HOME/Downloads"
+      ];
+      roMissing = lib.filter (path: !(lib.elem path (paths firefox.bubblewrap.bind.ro))) [
+        "$HOME/.config/mimeapps.list"
+        "$HOME/.config/user-dirs.dirs"
+      ];
+    };
+    expected = {
+      rwMissing = [ ];
+      roMissing = [ ];
     };
   };
 }

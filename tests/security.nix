@@ -150,6 +150,7 @@ let
   # 必須包在 nixpak 沙箱裡安裝的程式,值為比對套件名稱的正規表示式。
   sandboxedApps = {
     nagram = "nagram.*";
+    firefox = "firefox.*";
   };
 
   # 以 root 遠端部署、必須開啟 switch 保護的主機。核心、initrd、systemd
