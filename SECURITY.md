@@ -28,6 +28,7 @@
 | rootful 容器發布的埠不接受外部連線；rootless 的埠受一般防火牆規則管制 | [`modules/services/podman.nix`](modules/services/podman.nix) | 執行期檢查 |
 | btrbk 依賴 sudo 期間 `execWheelOnly` 保持關閉 | [`modules/services/storage/btrbk.nix`](modules/services/storage/btrbk.nix) | `btrbk-sudo` |
 | 沙箱化的程式只以 nixpak 版本安裝 | [`modules/desktop/nagram.nix`](modules/desktop/nagram.nix)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps` |
+| Firefox 以 nixpak 沙箱執行，只寫 profile、快取與 Downloads（尚未支援 FIDO2 與 native messaging） | [`modules/desktop/browsers/firefox.nix`](modules/desktop/browsers/firefox.nix)、[`lib/nixpak/firefox.nix`](lib/nixpak/firefox.nix) | `sandboxed-apps`、`nixpak` 測試 |
 | 沙箱只綁個別 socket，不綁整個 `$XDG_RUNTIME_DIR`，也不放行 systemd 使用者管理器 | [`lib/nixpak/`](lib/nixpak/) | `sandbox-policy` |
 | 回收桶清理服務套用 systemd 沙箱，只保留使用者資料的寫入權限 | [`modules/desktop/files/trash.nix`](modules/desktop/files/trash.nix)、[`lib/systemd-hardening.nix`](lib/systemd-hardening.nix) | `trash-hardening` |
 | 鍵盤背光服務只保留 `CAP_SYS_MODULE`、module syscall 與可寫的 `/proc/acpi`，其餘套用 systemd 沙箱 | [`hosts/hermes/keyboard-backlight.nix`](hosts/hermes/keyboard-backlight.nix)、[`lib/systemd-hardening.nix`](lib/systemd-hardening.nix) | `keyboard-backlight-hardening` |

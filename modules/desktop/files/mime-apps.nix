@@ -9,7 +9,7 @@ let
 
   browser = [
     "google-chrome.desktop"
-    "firefox.desktop"
+    "org.mozilla.firefox.desktop"
   ];
   editor = [
     "dev.zed.Zed.desktop"
