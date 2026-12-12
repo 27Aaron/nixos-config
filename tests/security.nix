@@ -441,6 +441,49 @@ in
       };
     };
 
+  # 鍵盤背光服務必須載入 acpi_call 並寫入 /proc/acpi/call;只保留這個
+  # capability 與 module syscall,其餘沙箱照舊。
+  keyboard-backlight-hardening =
+    { config, ... }:
+    let
+      enabled = config.networking.hostName == "hermes";
+      unit = config.systemd.services.keyboard-backlight-off.serviceConfig;
+    in
+    {
+      expr = lib.optionalAttrs enabled {
+        inherit (unit)
+          NoNewPrivileges
+          PrivateDevices
+          PrivateTmp
+          ProtectKernelModules
+          ProtectKernelTunables
+          ProtectSystem
+          ProtectHome
+          ProcSubset
+          CapabilityBoundingSet
+          RestrictAddressFamilies
+          SystemCallFilter
+          ;
+      };
+      expected = lib.optionalAttrs enabled {
+        NoNewPrivileges = true;
+        PrivateDevices = true;
+        PrivateTmp = true;
+        ProtectKernelModules = false;
+        ProtectKernelTunables = false;
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        ProcSubset = "all";
+        CapabilityBoundingSet = [ "CAP_SYS_MODULE" ];
+        RestrictAddressFamilies = [ "AF_UNIX" ];
+        SystemCallFilter = [
+          "@system-service"
+          "@module"
+          "~@clock @cpu-emulation @debug @mount @obsolete @privileged @raw-io @reboot @swap"
+        ];
+      };
+    };
+
   # podman 群組能經由 rootful socket 取得 root;docker 群組同理。登入帳號
   # 只用 rootless 容器,不加入這兩個群組,也不開 /run/docker.sock。
   container-socket =
