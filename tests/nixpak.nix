@@ -28,6 +28,11 @@ let
       firefox = pkgs.firefox;
     } [ ../lib/nixpak/firefox.nix ]).config;
 
+  chrome =
+    (mkSandbox {
+      google-chrome = pkgs.google-chrome;
+    } [ ../lib/nixpak/google-chrome.nix ]).config;
+
   # sloth 路徑在啟動時才展開;測試比對符號形式,不解析主機實際的家目錄。
   render =
     value:
@@ -185,6 +190,8 @@ let
         XDG_CURRENT_DESKTOP = render cfg.bubblewrap.env.XDG_CURRENT_DESKTOP;
         WAYLAND_DISPLAY = render cfg.bubblewrap.env.WAYLAND_DISPLAY;
         QT_QPA_PLATFORM = render cfg.bubblewrap.env.QT_QPA_PLATFORM;
+        NIXOS_OZONE_WL = render cfg.bubblewrap.env.NIXOS_OZONE_WL;
+        GTK_USE_PORTAL = render cfg.bubblewrap.env.GTK_USE_PORTAL;
         TZ = render cfg.bubblewrap.env.TZ;
       };
     };
@@ -200,6 +207,8 @@ let
         XDG_CURRENT_DESKTOP = "$XDG_CURRENT_DESKTOP:-niri";
         WAYLAND_DISPLAY = "$WAYLAND_DISPLAY:-wayland-0";
         QT_QPA_PLATFORM = "wayland";
+        NIXOS_OZONE_WL = "1";
+        GTK_USE_PORTAL = "1";
         TZ = "$TZ:-";
       };
     };
@@ -260,6 +269,44 @@ in
         "$XDG_DOWNLOAD_DIR:-$HOME/Downloads"
       ];
       roMissing = lib.filter (path: !(lib.elem path (paths firefox.bubblewrap.bind.ro))) [
+        "$HOME/.config/mimeapps.list"
+        "$HOME/.config/user-dirs.dirs"
+      ];
+    };
+    expected = {
+      rwMissing = [ ];
+      roMissing = [ ];
+    };
+  };
+
+  chrome-binds = binds chrome;
+  chrome-namespaces = namespaces chrome;
+  chrome-session = session chrome;
+  chrome-environment = environment chrome;
+  chrome-dbus = dbus chrome;
+  chrome-required = required chrome;
+
+  chrome-app = {
+    expr = {
+      inherit (chrome.flatpak) appId desktopFile;
+    };
+    expected = {
+      appId = "com.google.Chrome";
+      desktopFile = "google-chrome.desktop";
+    };
+  };
+
+  # Chrome 的 profile、快取、NSS 憑證庫與 Downloads 可寫。
+  chrome-profile = {
+    expr = {
+      rwMissing = lib.filter (path: !(lib.elem path (paths chrome.bubblewrap.bind.rw))) [
+        "$XDG_CONFIG_HOME:-$HOME/.config/google-chrome"
+        "$XDG_CACHE_HOME:-$HOME/.cache/google-chrome"
+        "$HOME/.pki"
+        "$HOME/.local/share/pki"
+        "$XDG_DOWNLOAD_DIR:-$HOME/Downloads"
+      ];
+      roMissing = lib.filter (path: !(lib.elem path (paths chrome.bubblewrap.bind.ro))) [
         "$HOME/.config/mimeapps.list"
         "$HOME/.config/user-dirs.dirs"
       ];
