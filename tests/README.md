@@ -38,4 +38,5 @@ nix-trust =
 - `privateDirs`、`privateFiles`、`privateSystemDirs`：持久化後必須只有擁有者能讀的路徑。
 - `kernelSysctl`、`blockedModules`：每臺主機的核心參數基準與禁止載入的模組。
 - `sandboxedApps`：只能以 nixpak 沙箱版本安裝的程式。
+- `remoteHosts`：以 root 遠端部署、必須開啟 switch 保護的主機；核心、initrd、systemd 或網路變更要用 `boot` 模式部署。
 - `rootInputs`（`repo.nix`）：允許的 flake 輸入；新增輸入要在同一個變更裡登記並說明理由，且每個輸入的 nixpkgs 都必須 follow 根 nixpkgs。

@@ -152,6 +152,14 @@ let
     nagram = "nagram.*";
   };
 
+  # 以 root 遠端部署、必須開啟 switch 保護的主機。核心、initrd、systemd
+  # 或網路設定的變更要在重開機後生效,避免部署途中失聯。
+  remoteHosts = [
+    "janus"
+    "iris"
+    "hydra"
+  ];
+
   sorted = list: lib.sort lib.lessThan (lib.unique list);
 in
 {
@@ -333,6 +341,34 @@ in
     {
       expr = config.services.btrbk.instances != { } && config.security.sudo.execWheelOnly;
       expected = false;
+    };
+
+  # 遠端主機的 switch 若會改動 kernel、initrd、systemd 或網路單元,直接
+  # 拒絕;改用 boot 後重開機,避免部署途中失聯。
+  switch-inhibitors =
+    { config, ... }:
+    let
+      expectedOn = lib.elem config.networking.hostName remoteHosts;
+      inhibitors = config.system.switch.inhibitors;
+      critical = [
+        "kernel"
+        "kernel-params"
+        "kernel-modules"
+        "initrd"
+        "systemd"
+      ];
+    in
+    {
+      expr = {
+        enabled = inhibitors ? "kernel";
+        missing = lib.filter (name: !(inhibitors ? ${name})) critical;
+        network = lib.any (name: lib.hasPrefix "systemd/network" name) (builtins.attrNames inhibitors);
+      };
+      expected = {
+        enabled = expectedOn;
+        missing = if expectedOn then [ ] else critical;
+        network = expectedOn;
+      };
     };
 
   # podman 群組能經由 rootful socket 取得 root;docker 群組同理。登入帳號

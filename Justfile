@@ -28,8 +28,9 @@ switch target=host:
     @nh os switch path:. -H {{target}}
 
 # 部署遠端 NixOS 主機,於本機建置;以 root 連入,目標須開啟 services'.openssh.rootLogin。
-deploy target remote:
-    @nixos-rebuild switch --flake .#{{target}} --target-host {{remote}}
+# 目標開啟 switch 保護時,核心或網路變更要用 boot 模式,重開機後再連。
+deploy target remote mode="switch":
+    @nixos-rebuild {{mode}} --flake .#{{target}} --target-host {{remote}}
 
 # 更新所有 flake 輸入。
 update:
