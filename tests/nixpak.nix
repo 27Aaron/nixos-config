@@ -115,7 +115,6 @@ in
         shareIpc
         shareUts
         shareCgroup
-        sharePgid
         ;
       inherit (cfg.bubblewrap.sockets) x11 pulse;
     };
@@ -124,9 +123,24 @@ in
       shareIpc = false;
       shareUts = false;
       shareCgroup = false;
-      sharePgid = false;
       x11 = false;
       pulse = false;
+    };
+  };
+
+  # 不與啟動器共用 session 或行程樹;子行程在啟動器結束時一起消失。
+  nagram-session = {
+    expr = {
+      inherit (cfg.bubblewrap)
+        newSession
+        dieWithParent
+        sharePgid
+        ;
+    };
+    expected = {
+      newSession = true;
+      dieWithParent = true;
+      sharePgid = false;
     };
   };
 

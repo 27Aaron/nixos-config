@@ -36,6 +36,11 @@ in
   bubblewrap = {
     network = lib.mkDefault false;
 
+    # 不與啟動器共用 session 或行程樹:避免 TIOCSTI 注入,啟動器結束時
+    # 沙箱內的行程也一起消失。
+    newSession = true;
+    dieWithParent = true;
+
     # FHS 環境會在 /tmp/.X11-unix 掛 tmpfs,/tmp 必須存在。
     tmpfs = [ "/tmp" ];
 
