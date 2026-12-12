@@ -18,25 +18,10 @@ let
   # FHS 環境本身會掛入整個家目錄與 /run,不是沙箱;包在 nixpak 裡之後,
   # 內層只看得到外層放行的路徑。其他檔案經檔案選擇器的 portal 取用。
   sandboxed = mkNixPak {
-    config =
-      { sloth, ... }:
-      {
-        imports = [
-          ../../lib/nixpak/gui.nix
-          ../../lib/nixpak/network.nix
-        ];
-
-        app.package = nagram;
-        app.binPath = "bin/Nagram";
-        flatpak.appId = "xyz.nextalone.nagram.desktop";
-
-        bubblewrap.bind.rw = [
-          (sloth.mkdir (sloth.concat' sloth.xdgDataHome "/NagramDesktop"))
-          # Nagram 設定裡的下載位置要指向這裡;沙箱內的家目錄是 tmpfs,存到
-          # 其他路徑的檔案會在關閉後消失。
-          (sloth.mkdir (sloth.concat' sloth.xdgDownloadDir "/Telegram"))
-        ];
-      };
+    specialArgs = { inherit nagram; };
+    config = { ... }: {
+      imports = [ ../../lib/nixpak/nagram.nix ];
+    };
   };
 in
 {
