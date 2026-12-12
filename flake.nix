@@ -105,7 +105,6 @@
         {
           eval-tests = import ./tests {
             inherit (nixpkgs) lib;
-            inherit inputs;
             pkgs = nixpkgs.legacyPackages.${system};
             nixosConfigurations = onSystem self.nixosConfigurations;
           };

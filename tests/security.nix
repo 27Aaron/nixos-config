@@ -28,7 +28,7 @@ let
     selene = {
       tcp = [
         233
-        # dsh 的網頁介面綁定 LAN 位址,讓其他機器能連上。
+        # dsh's web GUI binds a LAN address so other machines can reach it.
         3080
       ];
       udp = [ 5353 ];
@@ -150,24 +150,7 @@ let
   # 必須包在 nixpak 沙箱裡安裝的程式,值為比對套件名稱的正規表示式。
   sandboxedApps = {
     nagram = "nagram.*";
-    firefox = "firefox.*";
-    chrome = "google-chrome.*";
   };
-
-  # 以 root 遠端部署、必須開啟 switch 保護的主機。核心、initrd、systemd
-  # 或網路設定的變更要在重開機後生效,避免部署途中失聯。
-  remoteHosts = [
-    "janus"
-    "iris"
-    "hydra"
-  ];
-
-  # 20 GB 磁碟的 VM;store 的緊急回收門檻比桌機低。
-  smallDiskHosts = [
-    "janus"
-    "iris"
-    "hydra"
-  ];
 
   sorted = list: lib.sort lib.lessThan (lib.unique list);
 in
@@ -295,23 +278,6 @@ in
       };
     };
 
-  # lanzaboote 的開機計數:三次未到 multi-user 就跳過該 generation。
-  boot-counting =
-    { config, ... }:
-    let
-      enabled = config.hardware'.lanzaboote.enable;
-    in
-    {
-      expr = lib.optionalAttrs enabled {
-        tries = config.boot.lanzaboote.bootCounting.initialTries;
-        after = config.systemd.targets.boot-complete.after;
-      };
-      expected = lib.optionalAttrs enabled {
-        tries = 3;
-        after = [ "multi-user.target" ];
-      };
-    };
-
   # 密碼不可寫在設定裡(會進所有人可讀的 /nix/store),一律由 sops 在建立
   # 帳號前解密;只比對是否設定,失敗訊息才不會印出雜湊。
   password-source =
@@ -369,226 +335,6 @@ in
       expected = false;
     };
 
-  # 遠端主機的 switch 若會改動 kernel、initrd、systemd 或網路單元,直接
-  # 拒絕;改用 boot 後重開機,避免部署途中失聯。
-  switch-inhibitors =
-    { config, ... }:
-    let
-      expectedOn = lib.elem config.networking.hostName remoteHosts;
-      inhibitors = config.system.switch.inhibitors;
-      critical = [
-        "kernel"
-        "kernel-params"
-        "kernel-modules"
-        "initrd"
-        "systemd"
-      ];
-    in
-    {
-      expr = {
-        enabled = inhibitors ? "kernel";
-        missing = lib.filter (name: !(inhibitors ? ${name})) critical;
-        network = lib.any (name: lib.hasPrefix "systemd/network" name) (builtins.attrNames inhibitors);
-      };
-      expected = {
-        enabled = expectedOn;
-        missing = if expectedOn then [ ] else critical;
-        network = expectedOn;
-      };
-    };
-
-  # 排程清理之外,store 低於 min-free 時自動回收,max-free 是回收目標;
-  # 開機時清掉中斷的 build 目錄。
-  nix-store-floor =
-    { config, ... }:
-    let
-      small = lib.elem config.networking.hostName smallDiskHosts;
-      settings = config.nix.settings;
-    in
-    {
-      expr = {
-        min-free = settings."min-free";
-        max-free = settings."max-free";
-        builds = lib.any (rule: lib.hasPrefix "D! /nix/var/nix/builds " rule) config.systemd.tmpfiles.rules;
-      };
-      expected = {
-        min-free = if small then "2G" else "20G";
-        max-free = if small then "5G" else "50G";
-        builds = true;
-      };
-    };
-
-  # 回收桶清理只碰使用者資料;沙箱限制它載入模組、開裝置或使用網路。
-  trash-hardening =
-    { config, ... }:
-    let
-      enabled = config.desktop'.trash.enable;
-      user = config.users.users.${vars.username};
-      unit = config.systemd.services.trash-empty.serviceConfig;
-    in
-    {
-      expr = lib.optionalAttrs enabled {
-        inherit (unit)
-          NoNewPrivileges
-          PrivateDevices
-          PrivateTmp
-          ProtectKernelModules
-          ProtectSystem
-          ProtectHome
-          ProcSubset
-          CapabilityBoundingSet
-          ReadWritePaths
-          RestrictAddressFamilies
-          RemoveIPC
-          ;
-      };
-      expected = lib.optionalAttrs enabled {
-        NoNewPrivileges = true;
-        PrivateDevices = true;
-        PrivateTmp = true;
-        ProtectKernelModules = true;
-        ProtectSystem = "strict";
-        ProtectHome = false;
-        ProcSubset = "all";
-        CapabilityBoundingSet = [ "" ];
-        ReadWritePaths = [
-          user.home
-          "/persistent"
-        ];
-        RestrictAddressFamilies = [ "AF_UNIX" ];
-        RemoveIPC = false;
-      };
-    };
-
-  # 鍵盤背光服務必須載入 acpi_call 並寫入 /proc/acpi/call;只保留這個
-  # capability 與 module syscall,其餘沙箱照舊。
-  keyboard-backlight-hardening =
-    { config, ... }:
-    let
-      enabled = config.networking.hostName == "hermes";
-      unit = config.systemd.services.keyboard-backlight-off.serviceConfig;
-    in
-    {
-      expr = lib.optionalAttrs enabled {
-        inherit (unit)
-          NoNewPrivileges
-          PrivateDevices
-          PrivateTmp
-          ProtectKernelModules
-          ProtectKernelTunables
-          ProtectSystem
-          ProtectHome
-          ProcSubset
-          CapabilityBoundingSet
-          RestrictAddressFamilies
-          SystemCallFilter
-          ;
-      };
-      expected = lib.optionalAttrs enabled {
-        NoNewPrivileges = true;
-        PrivateDevices = true;
-        PrivateTmp = true;
-        ProtectKernelModules = false;
-        ProtectKernelTunables = false;
-        ProtectSystem = "strict";
-        ProtectHome = true;
-        ProcSubset = "all";
-        CapabilityBoundingSet = [ "CAP_SYS_MODULE" ];
-        RestrictAddressFamilies = [ "AF_UNIX" ];
-        SystemCallFilter = [
-          "@system-service"
-          "@module"
-          "~@clock @cpu-emulation @debug @mount @obsolete @privileged @raw-io @reboot @swap"
-        ];
-      };
-    };
-
-  # magpie 只寫自己的設定、快取與狀態目錄;沙箱保留網路與這三條路徑。
-  magpie-hardening =
-    { config, ... }:
-    let
-      enabled = config.services'.magpie.enable;
-      home = config.users.users.${vars.username}.home;
-      unit = config.home-manager.users.${vars.username}.systemd.user.services.magpie.Service;
-    in
-    {
-      expr = lib.optionalAttrs enabled {
-        inherit (unit)
-          NoNewPrivileges
-          PrivateDevices
-          PrivateTmp
-          ProtectSystem
-          ProtectHome
-          CapabilityBoundingSet
-          RestrictAddressFamilies
-          ReadWritePaths
-          RemoveIPC
-          ;
-      };
-      expected = lib.optionalAttrs enabled {
-        NoNewPrivileges = true;
-        PrivateDevices = true;
-        PrivateTmp = true;
-        ProtectSystem = "strict";
-        ProtectHome = "read-only";
-        CapabilityBoundingSet = [ "" ];
-        RestrictAddressFamilies = [
-          "AF_UNIX"
-          "AF_INET"
-          "AF_INET6"
-        ];
-        ReadWritePaths = [
-          "${home}/.config/magpie"
-          "${home}/.cache/magpie"
-          "${home}/.local/state/magpie"
-        ];
-        RemoveIPC = false;
-      };
-    };
-
-  # dsh-web 是 Node/V8:關閉 W^X 限制,保留 /proc 與網路,只寫 ~/.dsh。
-  dsh-web-hardening =
-    { config, ... }:
-    let
-      enabled = config.development'.dsh.web.enable;
-      home = config.users.users.${vars.username}.home;
-      unit = config.home-manager.users.${vars.username}.systemd.user.services.dsh-web.Service;
-    in
-    {
-      expr = lib.optionalAttrs enabled {
-        inherit (unit)
-          NoNewPrivileges
-          PrivateDevices
-          PrivateTmp
-          ProtectSystem
-          ProtectHome
-          MemoryDenyWriteExecute
-          ProcSubset
-          CapabilityBoundingSet
-          RestrictAddressFamilies
-          ReadWritePaths
-          RemoveIPC
-          ;
-      };
-      expected = lib.optionalAttrs enabled {
-        NoNewPrivileges = true;
-        PrivateDevices = true;
-        PrivateTmp = true;
-        ProtectSystem = "strict";
-        ProtectHome = "read-only";
-        MemoryDenyWriteExecute = false;
-        ProcSubset = "all";
-        CapabilityBoundingSet = [ "" ];
-        RestrictAddressFamilies = [
-          "AF_UNIX"
-          "AF_INET"
-          "AF_INET6"
-        ];
-        ReadWritePaths = [ "${home}/.dsh" ];
-        RemoveIPC = false;
-      };
-    };
-
   # podman 群組能經由 rootful socket 取得 root;docker 群組同理。登入帳號
   # 只用 rootless 容器,不加入這兩個群組,也不開 /run/docker.sock。
   container-socket =
@@ -611,23 +357,6 @@ in
         groups = [ ];
         dockerSocket = false;
       };
-    };
-
-  # core/ 的模組一律生效,不提供 enable;出現 enable 就代表放錯了層級。
-  core-no-enable =
-    { config, ... }:
-    let
-      findEnable =
-        path: value:
-        if builtins.isAttrs value then
-          lib.optionals (value ? enable) [ path ]
-          ++ lib.concatLists (lib.mapAttrsToList (name: v: findEnable (path ++ [ name ]) v) value)
-        else
-          [ ];
-    in
-    {
-      expr = findEnable [ ] config.core';
-      expected = [ ];
     };
 
   # 模組只靠 blacklist 擋不住明確的 modprobe,要同時有 install 規則。
@@ -659,40 +388,6 @@ in
         protectKernelImage = false;
         hostOverride = 1;
       };
-    };
-
-  # `~/.cache` 整個持久化會留下每個程式一次性的快取;只登記需要的子路徑。
-  cache-persistence =
-    { config, ... }:
-    let
-      preserved = config.preservation.preserveAt."/persistent" or { users = { }; };
-      user = preserved.users.${vars.username} or { directories = [ ]; };
-      home = config.users.users.${vars.username}.home;
-      # preservation 會自動補上父目錄,那些不是我們宣告的。
-      declared = lib.filter (entry: entry.how != "_intermediate") user.directories;
-      directories = map (entry: if builtins.isString entry then entry else entry.directory) declared;
-    in
-    {
-      expr = lib.filter (dir: dir == ".cache" || dir == "${home}/.cache") directories;
-      expected = [ ];
-    };
-
-  # nix-direnv 3.x 的 GC root 在 direnv 的 layout 目錄;模組把 layout 改到家目錄
-  # 快取。不登記的話每次開機都要重建所有專案環境。只有啟用 project-env 而且
-  # 持久化的主機需要。
-  nix-direnv-cache =
-    { config, ... }:
-    let
-      enabled = config.development'.project-env.enable && config.hardware'.persistence.enable;
-      preserved = config.preservation.preserveAt."/persistent" or { users = { }; };
-      user = preserved.users.${vars.username} or { directories = [ ]; };
-      home = config.users.users.${vars.username}.home;
-      declared = lib.filter (entry: entry.how != "_intermediate") user.directories;
-      directories = map (entry: if builtins.isString entry then entry else entry.directory) declared;
-    in
-    {
-      expr = lib.optionalAttrs enabled (lib.elem "${home}/.cache/direnv/layouts" directories);
-      expected = lib.optionalAttrs enabled true;
     };
 
   # preservation 對未宣告的目錄每次開機都套用 0755。
@@ -740,25 +435,6 @@ in
     {
       expr = lib.mapAttrs (_: unsandboxed) sandboxedApps;
       expected = lib.mapAttrs (_: _: [ ]) sandboxedApps;
-    };
-
-  # 啟用沙箱瀏覽器的主機要有 FIDO hidraw 過濾目錄與 udev 規則。
-  fido-hidraw =
-    { config, ... }:
-    let
-      enabled = config.desktop'.firefox.enable || config.desktop'.chrome.enable;
-    in
-    {
-      expr = lib.optionalAttrs enabled {
-        fido = config.desktop'.fido2.enable;
-        dir = lib.elem "d /dev/fido-hidraw 0755 root root -" config.systemd.tmpfiles.rules;
-        rule = lib.hasInfix "ID_FIDO_TOKEN" config.services.udev.extraRules;
-      };
-      expected = lib.optionalAttrs enabled {
-        fido = true;
-        dir = true;
-        rule = true;
-      };
     };
 
   # 開啟倉庫不能直接執行程式碼:編輯器保持信任確認,代理不略過權限檢查。

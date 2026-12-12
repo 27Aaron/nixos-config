@@ -13,7 +13,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Remote Play 與區網傳輸的防火牆埠維持上游預設,不另外開啟。
+    # 上游模組預設不開 Remote Play 與區網傳輸的防火牆埠,維持預設。
     programs.steam = {
       enable = true;
 

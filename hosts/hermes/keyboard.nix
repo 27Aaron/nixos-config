@@ -1,4 +1,5 @@
 let
+  # keyd 預設把右 Ctrl 轉成左 Ctrl,這裡還原;見 WA-008。
   keepRightControl = "rightcontrol";
 in
 {
@@ -12,7 +13,6 @@ in
         main = {
           # Copilot 鍵(位於右 Ctrl)送出 meta+shift+F23,整組映射為右 Ctrl。
           "leftshift+leftmeta+f23" = keepRightControl;
-          # keyd 預設把右 Ctrl 轉成左 Ctrl,這裡還原;見 WA-008。
           rightcontrol = keepRightControl;
           # 用 overloadt2 而非 overloadt:快速按 Caps+C 時,C 在 100 毫秒內放開也算按住。
           capslock = "overloadt2(caps, capslock, 100)";

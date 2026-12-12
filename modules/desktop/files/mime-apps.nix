@@ -8,8 +8,8 @@ let
   cfg = config.desktop'.mime-apps;
 
   browser = [
-    "com.google.Chrome.desktop"
-    "org.mozilla.firefox.desktop"
+    "google-chrome.desktop"
+    "firefox.desktop"
   ];
   editor = [
     "dev.zed.Zed.desktop"

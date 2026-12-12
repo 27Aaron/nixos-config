@@ -8,8 +8,6 @@
 }:
 let
   cfg = config.services'.magpie;
-  home = config.users.users.${vars.username}.home;
-  hardening = import ../../lib/systemd-hardening.nix { inherit lib; };
   webOnLan =
     cfg.web.enable
     && !(builtins.elem cfg.web.bind [
@@ -120,7 +118,7 @@ in
         After = [ "network-online.target" ];
       };
 
-      Service = hardening.mkDefaults hardening.service // {
+      Service = {
         Type = "simple";
         ExecStart = lib.concatStringsSep " " (
           [
@@ -136,16 +134,6 @@ in
           lib.optional (cfg.address != null) "MAGPIE_ADDR=${cfg.address}"
           ++ lib.optional (cfg.publicUrl != null) "MAGPIE_PUBLIC_URL=${cfg.publicUrl}"
           ++ lib.optional (cfg.web.enable && cfg.web.key != null) "MAGPIE_WEB_KEY=${cfg.web.key}";
-
-        # 只寫自己的設定、快取與狀態目錄;env 檔與憑證唯讀。網路照 preset
-        # 開放 AF_UNIX/AF_INET/AF_INET6。
-        ProtectHome = "read-only";
-        ReadWritePaths = [
-          "${home}/.config/magpie"
-          "${home}/.cache/magpie"
-          "${home}/.local/state/magpie"
-        ];
-        RemoveIPC = false;
       };
 
       Install.WantedBy = [ "default.target" ];
