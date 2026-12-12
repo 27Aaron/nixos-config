@@ -26,6 +26,7 @@ in
   options.desktop'.firefox.enable = lib.mkEnableOption "Firefox";
 
   config = lib.mkIf cfg.enable {
+    desktop'.fido2.enable = true;
     hm'.home.packages = [ sandboxed.config.env ];
 
     # profile 整個保留:storage/ 存放網站登入狀態,各資料庫彼此關聯,不宜拆開。

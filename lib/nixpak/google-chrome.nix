@@ -3,6 +3,7 @@
   imports = [
     ./gui.nix
     ./network.nix
+    ./fido.nix
   ];
 
   app.package = google-chrome;
@@ -27,6 +28,6 @@
     "/sys/bus/pci"
   ];
 
-  # 尚未綁定 FIDO2 hidraw 與 1Password native messaging;兩者需要額外的
-  # 裝置過濾與 host socket,留給後續變更。
+  # 尚未綁定 1Password native messaging;需要額外的 host socket,留給
+  # 後續變更。
 }
