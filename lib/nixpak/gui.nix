@@ -41,6 +41,50 @@ in
     newSession = true;
     dieWithParent = true;
 
+    # 只帶程式需要的環境變數;host 的 PATH、DISPLAY、SSH/GPG agent 與
+    # D-Bus 位址都不進沙箱。locale、TZ 與 Qt 主題變數由 session 傳入。
+    clearEnv = true;
+    env = {
+      HOME = sloth.homeDir;
+      USER = sloth.env "USER";
+      XDG_RUNTIME_DIR = sloth.env "XDG_RUNTIME_DIR";
+      XDG_CACHE_HOME = sloth.xdgCacheHome;
+      XDG_CONFIG_HOME = sloth.xdgConfigHome;
+      XDG_DATA_HOME = sloth.xdgDataHome;
+      XDG_STATE_HOME = sloth.xdgStateHome;
+      XDG_SESSION_TYPE = "wayland";
+      XDG_CURRENT_DESKTOP = sloth.envOr "XDG_CURRENT_DESKTOP" "niri";
+      WAYLAND_DISPLAY = sloth.envOr "WAYLAND_DISPLAY" "wayland-0";
+      # 沙箱裡沒有 X11 socket,Qt 只能走 Wayland。
+      QT_QPA_PLATFORM = "wayland";
+      # gui.nix 綁定 host 的 /etc/fonts,沿用同一份 fontconfig。
+      FONTCONFIG_FILE = "/etc/fonts/fonts.conf";
+    }
+    // lib.genAttrs [
+      "LANG"
+      "LANGUAGE"
+      "LC_ALL"
+      "LC_CTYPE"
+      "LC_MESSAGES"
+      "LC_COLLATE"
+      "LC_MONETARY"
+      "LC_NUMERIC"
+      "LC_TIME"
+      "TZ"
+      "TZDIR"
+      "QT_QPA_PLATFORMTHEME"
+      "QT_STYLE_OVERRIDE"
+      "QT_PLUGIN_PATH"
+      "QT_IM_MODULE"
+      "QT_WAYLAND_DISABLE_WINDOWDECORATION"
+      "GTK_IM_MODULE"
+      "XMODIFIERS"
+      "XCURSOR_THEME"
+      "XCURSOR_SIZE"
+      "GTK_USE_PORTAL"
+      "NO_AT_BRIDGE"
+    ] (name: sloth.envOr name "");
+
     # FHS 環境會在 /tmp/.X11-unix 掛 tmpfs,/tmp 必須存在。
     tmpfs = [ "/tmp" ];
 

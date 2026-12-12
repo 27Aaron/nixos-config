@@ -144,6 +144,60 @@ in
     };
   };
 
+  # 環境變數只留程式需要的;host 的 PATH、DISPLAY、agent socket 與 D-Bus
+  # 位址都不進沙箱。
+  nagram-environment = {
+    expr = {
+      clearEnv = cfg.bubblewrap.clearEnv;
+      missing = lib.filter (name: !(cfg.bubblewrap.env ? ${name})) [
+        "HOME"
+        "USER"
+        "XDG_RUNTIME_DIR"
+        "XDG_CACHE_HOME"
+        "XDG_CONFIG_HOME"
+        "XDG_DATA_HOME"
+        "XDG_STATE_HOME"
+        "XDG_SESSION_TYPE"
+        "XDG_CURRENT_DESKTOP"
+        "WAYLAND_DISPLAY"
+        "QT_QPA_PLATFORM"
+        "FONTCONFIG_FILE"
+      ];
+      forbidden = lib.filter (name: cfg.bubblewrap.env ? ${name}) [
+        "DISPLAY"
+        "PATH"
+        "SSH_AUTH_SOCK"
+        "GPG_AGENT_INFO"
+        "DBUS_SESSION_BUS_ADDRESS"
+      ];
+      values = {
+        HOME = render cfg.bubblewrap.env.HOME;
+        USER = render cfg.bubblewrap.env.USER;
+        XDG_RUNTIME_DIR = render cfg.bubblewrap.env.XDG_RUNTIME_DIR;
+        XDG_SESSION_TYPE = render cfg.bubblewrap.env.XDG_SESSION_TYPE;
+        XDG_CURRENT_DESKTOP = render cfg.bubblewrap.env.XDG_CURRENT_DESKTOP;
+        WAYLAND_DISPLAY = render cfg.bubblewrap.env.WAYLAND_DISPLAY;
+        QT_QPA_PLATFORM = render cfg.bubblewrap.env.QT_QPA_PLATFORM;
+        TZ = render cfg.bubblewrap.env.TZ;
+      };
+    };
+    expected = {
+      clearEnv = true;
+      missing = [ ];
+      forbidden = [ ];
+      values = {
+        HOME = "$HOME";
+        USER = "$USER";
+        XDG_RUNTIME_DIR = "$XDG_RUNTIME_DIR";
+        XDG_SESSION_TYPE = "wayland";
+        XDG_CURRENT_DESKTOP = "$XDG_CURRENT_DESKTOP:-niri";
+        WAYLAND_DISPLAY = "$WAYLAND_DISPLAY:-wayland-0";
+        QT_QPA_PLATFORM = "wayland";
+        TZ = "$TZ:-";
+      };
+    };
+  };
+
   nagram-dbus = {
     expr = lib.filter forbiddenBus (builtins.attrNames cfg.dbus.policies);
     expected = [ ];
