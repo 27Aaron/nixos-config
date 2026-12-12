@@ -742,6 +742,25 @@ in
       expected = lib.mapAttrs (_: _: [ ]) sandboxedApps;
     };
 
+  # 啟用沙箱瀏覽器的主機要有 FIDO hidraw 過濾目錄與 udev 規則。
+  fido-hidraw =
+    { config, ... }:
+    let
+      enabled = config.desktop'.firefox.enable || config.desktop'.chrome.enable;
+    in
+    {
+      expr = lib.optionalAttrs enabled {
+        fido = config.desktop'.fido2.enable;
+        dir = lib.elem "d /dev/fido-hidraw 0755 root root -" config.systemd.tmpfiles.rules;
+        rule = lib.hasInfix "ID_FIDO_TOKEN" config.services.udev.extraRules;
+      };
+      expected = lib.optionalAttrs enabled {
+        fido = true;
+        dir = true;
+        rule = true;
+      };
+    };
+
   # 開啟倉庫不能直接執行程式碼:編輯器保持信任確認,代理不略過權限檢查。
   # Zed 的值要明確寫 false,因為 Home Manager 只會合併、不會刪除既有的鍵。
   editor-and-agent-trust =

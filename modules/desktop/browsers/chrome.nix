@@ -46,6 +46,7 @@ in
   options.desktop'.chrome.enable = lib.mkEnableOption "Google Chrome";
 
   config = lib.mkIf cfg.enable {
+    desktop'.fido2.enable = true;
     hm'.home.packages = [ sandboxed.config.env ];
 
     # 整個 profile 保留:Chrome 把使用者資料與可重建元件混放,

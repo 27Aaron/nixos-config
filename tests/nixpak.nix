@@ -234,6 +234,29 @@ let
       tmpfs = [ "/tmp" ];
     };
   };
+
+  # 瀏覽器只看到過濾後的 FIDO 節點,不是整個 /dev 或 udev 資料庫。
+  fido = cfg: {
+    expr = {
+      dev = lib.filter (path: path == "/dev/fido-hidraw") (paths cfg.bubblewrap.bind.dev);
+      ro = lib.filter (
+        path:
+        lib.elem path [
+          "/sys/class/hidraw"
+          "/run/udev/data"
+          "/run/udev/control"
+        ]
+      ) (paths cfg.bubblewrap.bind.ro);
+    };
+    expected = {
+      dev = [ "/dev/fido-hidraw" ];
+      ro = [
+        "/sys/class/hidraw"
+        "/run/udev/data"
+        "/run/udev/control"
+      ];
+    };
+  };
 in
 {
   nagram-binds = binds nagram;
@@ -249,6 +272,7 @@ in
   firefox-environment = environment firefox;
   firefox-dbus = dbus firefox;
   firefox-required = required firefox;
+  firefox-fido = fido firefox;
 
   firefox-app = {
     expr = {
@@ -285,6 +309,7 @@ in
   chrome-environment = environment chrome;
   chrome-dbus = dbus chrome;
   chrome-required = required chrome;
+  chrome-fido = fido chrome;
 
   chrome-app = {
     expr = {
