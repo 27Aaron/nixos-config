@@ -15,6 +15,8 @@
 | [`modules/development/`](modules/development/) | 開發環境、工具鏈與 AI agent，伺服器與桌面都能用，可開關 |
 | [`modules/desktop/`](modules/desktop/) | 只有桌面才用的模組，可開關 |
 | [`tests/`](tests/) | `just check` 執行的 eval 測試 |
+| [`scripts/`](scripts/) | `just check` 執行的小型檢查腳本 |
+| [`.githooks/`](.githooks/) | `just hooks` 安裝的 Git hook |
 | [`vars/`](vars/) | 共用的非機密值 |
 | [`SECURITY.md`](SECURITY.md) | 安全控制與對應測試、flake 輸入、機密與更新流程 |
 | [`WORKAROUNDS.md`](WORKAROUNDS.md) | 暫時性的權宜做法、版本釘選與安全例外 |
@@ -57,7 +59,7 @@
 
 ## Workarounds
 
-每一個暫時性的權宜做法、版本釘選與已接受的安全例外，都要在引入它的同一個變更裡記錄到 [`WORKAROUNDS.md`](WORKAROUNDS.md)：取下一個 `WA-NNN` 編號、寫出具體的移除條件，並在程式碼旁的註解裡提到這個編號。條件達成時，刪除程式碼與該列，並在提交訊息裡寫出編號。nixpkgs、核心或 BIOS 更新後，重新檢查依賴它們的各列。
+每一個暫時性的權宜做法、版本釘選與已接受的安全例外，都要在引入它的同一個變更裡記錄到 [`WORKAROUNDS.md`](WORKAROUNDS.md)：取下一個 `WA-NNN` 編號、寫出具體的移除條件，並在程式碼旁的註解裡提到這個編號。條件達成時，刪除程式碼與該列，並在提交訊息裡寫出編號。nixpkgs、核心或 BIOS 更新後，重新檢查依賴它們的各列。`just check` 會比對程式碼與表格兩個方向，並確認每一列都有移除條件與日期。
 
 ## Style and formatting
 
@@ -71,7 +73,7 @@
 
 ```bash
 nix fmt
-just check    # fmt --check、deadnix，以及 nix flake check --no-build --all-systems（包含 eval 測試）
+just check    # fmt --check、deadnix、文字格式，以及 nix flake check --no-build --all-systems（包含 eval 測試）
 just build    # 建置一臺主機；預設為本機主機名稱，也可以明確指定
 ```
 
@@ -113,6 +115,8 @@ type(scope): description
 - scope 反映變更的路徑或元件：主機專屬的變更用 `{host}` 或 `{host}/{service}`，共用模組用模組領域（`core`、`hardware`、`services`、`development`、`desktop`、`modules`），flake 層級的檔案、[`lib/`](lib/) 與主機探索用 `flake`，文件用 `docs`。
 - 描述變更的結果，而不是列出編輯過的檔案。
 
+`just hooks` 會安裝 commit-msg 檢查，涵蓋類型、scope、標題長度、大小寫與內文寬度；其餘關於 scope 選擇與內文的規則仍靠判斷。
+
 ```text
 refactor(home): bind flake packages by name instead of their package set   # 72 個字元，太長
 refactor(home): bind flake packages directly                               # 44 個字元
@@ -134,7 +138,7 @@ refactor(home): bind flake packages directly                               # 44 
 3. 把更新當成一次供應鏈事件。對每個有變動的輸入，先查這個儲存庫從中用了什麼（見 [`SECURITY.md` 的輸入表](SECURITY.md#flake-inputs)）：
    - 提供 NixOS 或 Home Manager 模組的輸入（`home-manager`、`disko`、`preservation`、`sops-nix`），閱讀被匯入的模組檔案的變更，留意以下幾類：`nix.settings` 的 substituter、受信任金鑰或受信任使用者；啟用腳本、root 服務、sudo 或 polkit 規則；放寬擁有者或權限的 `environment.etc` 或 `home.file` 項目；`lib.mkForce` 覆寫；import-from-derivation。
    - 套件輸入要確認這裡用到的套件，變更與描述相符。
-   - `just check` 會抓到新增的快取與對外連接埠；`just build` 會印出與執行中系統的套件差異。
+   - `just check` 會抓到新增的快取與對外連接埠，以及 flake 輸入清單與 `nixpkgs` follows；`just build` 會印出與執行中系統的套件差異。
 4. 提交內文只保留有意義的變更，安全修正要明確點出。
 5. 標題寫出輸入名稱，內文先寫簡短的修訂範圍，再接精簡的條列：
 

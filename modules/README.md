@@ -33,6 +33,8 @@ modules/
 4. 開發用的工具，伺服器上也可能要 → `development/`
 5. 一定要有螢幕才有意義，例如登入畫面、視窗管理器、輸入法、瀏覽器 → `desktop/`
 
+一個檔案只放一個程式或一件事。一個檔案放不下時，改成以 `default.nix` 為入口的目錄。
+
 選項命名空間取自目錄，並加上單引號與上游選項區隔，例如 `hardware/` 定義在 `hardware'.*`、`development/` 定義在 `development'.*`。底下的子目錄只用來分組，不增加命名空間層級。
 
 ## 使用者層的設定
@@ -56,3 +58,7 @@ config = lib.mkIf cfg.enable {
 ## 持久化
 
 根目錄是 tmpfs，只有登記過的路徑會留下。系統狀態登記在 `preservation'.os`，使用者狀態登記在 `preservation'.user`，兩者都以 `config.hardware'.persistence.enable` 為條件。路徑登記在使用它的程式的模組裡；`hardware/persistence.nix` 只放 NixOS 與 systemd 本身的狀態，例如 `/var/lib/nixos`、`/var/log` 與 machine-id。`~/.cache` 不整體保留，只登記真正需要的快取。含金鑰、憑證、登入狀態或歷史紀錄的目錄加上 `mode = "0700"`。
+
+某個服務也可能由上游模組啟用時，要依它的最終狀態（例如 `config.hardware.bluetooth.enable`）決定是否持久化，而不是依這個模組的開關。
+
+先寫暫存檔再呼叫 `rename()` 來更新檔案的程式（logrotate、zsh），在單一檔案的 bind mount 上會以 `EBUSY` 失敗；改成持久化上層目錄。machine-id 採用 bind mount 做法，並抑制 `systemd-machine-id-commit.service`；不要混用 symlink 做法的 commit 覆寫。

@@ -22,7 +22,8 @@ nix-trust =
   };
 ```
 
-- 案例都在 `security.nix`，每一個都套用到每臺主機，新增主機時自動涵蓋。
+- 主機案例都在 `security.nix`，每一個都套用到每臺主機，新增主機時自動涵蓋。
+- 全儲存庫的案例在 `repo.nix`，只執行一次，檢查 Workarounds 表格、flake 輸入、nixpak 綁定規則，以及 README 主機表與 core 模組的 enable 選項。
 - 只對部分主機有意義的設定，用 `lib.optionalAttrs` 讓實際值與預期值同時變成空集合。
 - 預期值寫成具體的值，或只依主機宣告的意圖推導（例如 `services'.openssh.rootLogin`）。不要照抄被測模組的實作，否則模組寫錯時，測試也會跟著錯。
 - 失敗訊息會列出主機、案例名稱、預期值與實際值。
@@ -36,3 +37,4 @@ nix-trust =
 - `privateDirs`、`privateFiles`、`privateSystemDirs`：一旦持久化，就必須只有擁有者能讀的路徑。
 - `kernelSysctl`、`blockedModules`：每臺主機的核心參數基準與禁止載入的模組。
 - `sandboxedApps`：只能以 nixpak 沙箱版本安裝的程式。
+- `rootInputs`（`repo.nix`）：允許的 flake 輸入；新增輸入要在同一個變更裡登記並說明理由，每個輸入的 nixpkgs 都必須 follow 根 nixpkgs。

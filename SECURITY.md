@@ -27,6 +27,8 @@
 | rootful 容器發布的埠不接受外部連線；rootless 的埠受一般防火牆規則管制 | [`modules/services/podman.nix`](modules/services/podman.nix) | 執行期檢查 |
 | btrbk 依賴 sudo 期間 `execWheelOnly` 保持關閉 | [`modules/services/storage/btrbk.nix`](modules/services/storage/btrbk.nix) | `btrbk-sudo` |
 | 沙箱化的程式只以 nixpak 版本安裝 | [`modules/desktop/nagram.nix`](modules/desktop/nagram.nix)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps` |
+| 沙箱只綁個別 socket，不綁整個 `$XDG_RUNTIME_DIR`，也不放行 systemd 使用者管理器 | [`lib/nixpak/`](lib/nixpak/) | `sandbox-policy` |
+| 所有 flake 輸入共用根 nixpkgs，輸入清單固定 | [`flake.nix`](flake.nix)、[`flake.lock`](flake.lock) | `flake-inputs` |
 
 程式同時符合以下三點時就放進 nixpak 沙箱：來自第三方、會處理不受信任的內容、不需要使用者的檔案。
 

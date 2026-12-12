@@ -9,11 +9,16 @@ default:
 fmt:
     @nix fmt .
 
-# 檢查格式與死碼,求值所有主機並執行 tests/ 的 eval 測試。
+# 檢查格式、死碼與文字檔,求值所有主機並執行 tests/ 的 eval 測試。
 check:
     @nix fmt . -- --check
     @deadnix --fail .
+    @scripts/check-text.sh
     @nix flake check --no-build --all-systems
+
+# 安裝 commit-msg 檢查。
+hooks:
+    @git config core.hooksPath .githooks
 
 # 建置主機設定,不啟用;顯示與目前系統的差異,結果連結至 ./result。
 build target=host:
