@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 檢查 nixfmt 管不到的文字檔:換行、行尾空白、tab 與檔尾換行。
 set -euo pipefail
 
+# 檢查 nixfmt 管不到的文字檔:換行、行尾空白、tab 與檔尾換行。
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
 list=$(mktemp)

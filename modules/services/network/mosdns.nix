@@ -147,7 +147,7 @@ let
           { exec = "$remote_forward"; }
         ];
       }
-      # 問中國上游,答案沒有 CN IP 就丟棄;空回應觸發 fallback 的第二路 (遠端)。
+      # 問中國上游,答案沒有 CN IP 就丟棄;空回應觸發 fallback 的第二路(遠端)。
       {
         tag = "china_verify_seq";
         type = "sequence";

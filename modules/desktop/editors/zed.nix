@@ -35,7 +35,7 @@ in
         base_keymap = "Zed";
         hour_format = "hour24";
 
-        # 全部信任的話,開啟惡意倉庫就會套用它的設定並啟動語言與 MCP 伺服器。
+        # 若全部信任,開啟惡意倉庫就會套用它的設定並啟動語言與 MCP 伺服器。
         # 須明確寫 false:合併不會移除 settings.json 裡既有的鍵。
         session.trust_all_worktrees = false;
 

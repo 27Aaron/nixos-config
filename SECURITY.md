@@ -1,10 +1,10 @@
 # Security
 
-這份文件說明這套設定怎麼保持安全：強制執行哪些控制、怎麼檢查，信任哪些 flake 輸入，以及機密、更新與事件處理的流程。Nix 裡寫了某項控制，不代表它在執行中的機器上真的生效，要靠[執行期檢查](#runtime-checks)證明。已接受的例外記錄在 [WORKAROUNDS.md](WORKAROUNDS.md#security-exceptions)。
+這份文件說明這套設定如何保持安全：強制執行哪些控制、如何檢查、信任哪些 flake 輸入，以及機密、更新與事件處理流程。Nix 裡寫了某項控制，不代表它在執行中的機器上真的生效，要靠[執行期檢查](#runtime-checks)證明。已接受的例外記錄在 [WORKAROUNDS.md](WORKAROUNDS.md#security-exceptions)。
 
 ## Controls and how they are checked
 
-[`tests/`](tests/README.md) 的 eval 測試在每次 `just check` 時執行，控制一旦退化，檢查就會失敗。每臺主機都執行 [`security.nix`](tests/security.nix) 的每個案例。
+[`tests/`](tests/README.md) 的 eval 測試隨每次 `just check` 執行，控制一旦退化，檢查就會失敗。每臺主機都會執行 [`security.nix`](tests/security.nix) 的所有案例。
 
 | 控制 | 位置 | 測試 |
 |---|---|---|
@@ -30,11 +30,11 @@
 | 沙箱只綁個別 socket，不綁整個 `$XDG_RUNTIME_DIR`，也不放行 systemd 使用者管理器 | [`lib/nixpak/`](lib/nixpak/) | `sandbox-policy` |
 | 所有 flake 輸入共用根 nixpkgs，輸入清單固定 | [`flake.nix`](flake.nix)、[`flake.lock`](flake.lock) | `flake-inputs` |
 
-程式同時符合以下三點時就放進 nixpak 沙箱：來自第三方、會處理不受信任的內容、不需要使用者的檔案。
+程式同時符合三點時就放進 nixpak 沙箱：來自第三方、處理不受信任的內容、不需要使用者的檔案。
 
 ### Runtime checks
 
-動到安全設定的 switch 或重開機之後，執行這些檢查：
+牽涉安全設定的 switch 或重開機之後，執行這些檢查：
 
 ```bash
 nix config show trusted-users                      # root
@@ -49,7 +49,7 @@ sudo sbctl verify                                  # Secure Boot 主機：每個
 
 ## Flake inputs
 
-下列每個輸入都能改變機器上執行的東西，提供系統模組的輸入還會在啟用時以 root 執行。更新時把它當成一次供應鏈事件審查，流程見 [`AGENTS.md` 的〈Flake lock bumps〉](AGENTS.md#flake-lock-bumps)。
+下列每個輸入都能改變機器上執行的內容；提供系統模組的輸入還會在啟用時以 root 執行。更新時要當成供應鏈事件審查，流程見 [`AGENTS.md` 的〈Flake lock bumps〉](AGENTS.md#flake-lock-bumps)。
 
 | 輸入 | 提供 | 追蹤 |
 |---|---|---|
@@ -85,9 +85,9 @@ set -e SOPS_AGE_KEY
 
 ## Secure Boot
 
-啟用 `hardware'.lanzaboote` 的主機以 systemd-boot stub 開機，stub 以擁有者自行產生、存放在 `/var/lib/sbctl` 的金鑰簽章，並以 `0700` 持久化。依下列順序設定主機。金鑰登記到韌體之前，每一步都能切回 `hardware'.systemd-boot` 復原。
+啟用 `hardware'.lanzaboote` 的主機以 systemd-boot stub 開機，stub 以擁有者自行產生的金鑰簽章；金鑰存放在 `/var/lib/sbctl`，以 `0700` 持久化。依下列順序設定主機。金鑰登記到韌體之前，每一步都能切回 `hardware'.systemd-boot` 復原。
 
-1. 建立金鑰，複製到持久化磁碟區。這一步要在第一次 switch 之前做：preservation 會把 `/persistent/var/lib/sbctl` bind mount 到 `/var/lib/sbctl`，空的持久化副本會蓋掉剛建立的金鑰。
+1. 建立金鑰，複製到持久化磁碟區。這一步必須在第一次 switch 之前完成：preservation 會把 `/persistent/var/lib/sbctl` bind mount 到 `/var/lib/sbctl`，空的持久化副本會蓋掉剛建立的金鑰。
 
    ```bash
    sudo nix shell nixpkgs#sbctl -c sbctl create-keys
@@ -106,10 +106,10 @@ set -e SOPS_AGE_KEY
    ```
 
 3. 在 Secure Boot 仍關閉的狀態下重開機一次，確認主機能開機，而且 `/var/lib/sbctl/keys` 還在。
-4. 在韌體裡設定韌體密碼，並清除平臺金鑰，讓 Secure Boot 進入 Setup Mode（選項名稱類似 *Reset To Setup Mode* 或 *Delete PK*）。不要清除全部 Secure Boot 變數，那會連撤銷清單（dbx）一起刪掉。
-5. 回到 NixOS，確認 `sudo sbctl status` 顯示 `Setup Mode: ✗ Enabled` 之後，以 `sudo sbctl enroll-keys` 登記金鑰。許多韌體要到下次開機才會離開 Setup Mode，所以接著重開機；Secure Boot 若是關閉的，就在韌體裡打開，然後確認 `bootctl status` 顯示 `Secure Boot: enabled (user)`。
+4. 在韌體裡設定密碼，並清除平臺金鑰，讓 Secure Boot 進入 Setup Mode（選項名稱類似 *Reset To Setup Mode* 或 *Delete PK*）。不要清除全部 Secure Boot 變數，那會連撤銷清單（dbx）一起刪掉。
+5. 回到 NixOS，確認 `sudo sbctl status` 顯示 `Setup Mode: ✗ Enabled` 之後，以 `sudo sbctl enroll-keys` 登記金鑰。許多韌體要到下次開機才會離開 Setup Mode，所以接著重開機；Secure Boot 若關閉，就在韌體裡打開，然後確認 `bootctl status` 顯示 `Secure Boot: enabled (user)`。
 
-主機若必須能啟動 Microsoft 簽章的媒體，或韌體會載入 option ROM（這些 ROM 以 Microsoft 的金鑰簽章，少了它就會被拒絕），`enroll-keys` 要加上 `--microsoft`。韌體有沒有載入 option ROM，看 TPM 事件紀錄就知道：每個 option ROM 都會記成一筆 `EV_EFI_BOOT_SERVICES_DRIVER` 事件。第一個指令計算這類事件，第二個計算全部事件，用來確認紀錄確實讀得到；後者不為零而前者為零，就表示沒有 option ROM。
+主機若必須能啟動 Microsoft 簽章的媒體，或韌體會載入 option ROM（這些 ROM 以 Microsoft 的金鑰簽章，少了這把金鑰就會被拒絕），`enroll-keys` 要加上 `--microsoft`。韌體是否載入 option ROM，看 TPM 事件紀錄就知道：每個 option ROM 都會記成一筆 `EV_EFI_BOOT_SERVICES_DRIVER` 事件。第一個指令計算這類事件，第二個計算全部事件，用來確認紀錄確實讀得到；後者不為零而前者為零，就表示沒有 option ROM。
 
 ```bash
 sudo nix shell nixpkgs#tpm2-tools -c sh -c 'tpm2_eventlog /sys/kernel/security/tpm0/binary_bios_measurements' | grep -c EV_EFI_BOOT_SERVICES_DRIVER
@@ -122,23 +122,23 @@ Secure Boot 開啟後，啟用 `hardware'.disko.luks.tpm2` 的主機就能以 TP
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
 ```
 
-沒有加上 `--tpm2-with-pin=yes` 的話，磁碟開機時不需任何秘密就會解鎖。這種主機不能自動登入，睡眠與休眠前必須鎖定工作階段，並且要記錄在 [`WORKAROUNDS.md` 的〈Security exceptions〉](WORKAROUNDS.md#security-exceptions)。
+未加上 `--tpm2-with-pin=yes` 時，磁碟開機不需任何秘密就會解鎖。這種主機不能自動登入，睡眠與休眠前必須鎖定工作階段，並且要記錄在 [`WORKAROUNDS.md` 的〈Security exceptions〉](WORKAROUNDS.md#security-exceptions)。
 
 initrd 依序嘗試 TPM2、FIDO2，最後才是密碼。更換 Secure Boot 金鑰會改變 PCR 7，這時加上 `--wipe-slot=tpm2` 重新登記。密碼 slot 要保留作為備援。
 
-NixOS 安裝程式沒有用這些金鑰簽章，要用它救援時，先在韌體裡關閉 Secure Boot 再開機。安裝中斷、導致簽章檢查失敗的主機，見 [lanzaboote 的疑難排解指南](https://github.com/nix-community/lanzaboote/blob/v1.2.0/docs/explanation/troubleshooting.md)。
+NixOS 安裝程式沒有用這些金鑰簽章，要用它救援時，先在韌體裡關閉 Secure Boot 再開機。安裝中斷而導致簽章檢查失敗的主機，見 [lanzaboote 的疑難排解指南](https://github.com/nix-community/lanzaboote/blob/v1.2.0/docs/explanation/troubleshooting.md)。
 
 ## Updating
 
 1. 更新輸入（`just update` 或 `just update-input <name>`），並依 [`AGENTS.md` 的〈Flake lock bumps〉](AGENTS.md#flake-lock-bumps)審查變更。
 2. `just check` 必須通過。`just build` 會印出與執行中系統的套件差異，讀過再繼續。
-3. `just switch`。NixOS 上核心或 initrd 有變動時要重開機：`readlink -f /run/booted-system/kernel` 與 `readlink -f /nix/var/nix/profiles/system/kernel` 不同，就是需要重開機。
+3. `just switch`。NixOS 上核心或 initrd 有變動時要重開機：`readlink -f /run/booted-system/kernel` 與 `readlink -f /nix/var/nix/profiles/system/kernel` 不同就表示需要重開機。
 4. 出問題就回滾：用開機選單或 `nixos-rebuild switch --rollback`。
 
-至少每週檢查一次更新；有遭到實際利用的漏洞影響使用中的套件時，立即檢查。來源：[NixOS 安全公告](https://github.com/NixOS/nixpkgs/security/advisories)、[CISA 已知遭利用漏洞目錄](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)。
+至少每週檢查一次更新；使用中的套件受已遭實際利用的漏洞影響時，立即檢查。來源：[NixOS 安全公告](https://github.com/NixOS/nixpkgs/security/advisories)、[CISA 已知遭利用漏洞目錄](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)。
 
 ## If compromise is suspected
 
 1. 中斷網路連線。
-2. 從另一臺受信任的機器，輪替這臺主機持有的東西：帳號密碼、SSH 金鑰（從 [`vars/`](vars/) 與 GitHub 移除舊公鑰）、權杖，以及這臺主機能解密的 nix-secrets 機密。
+2. 在另一臺受信任的機器上，輪替這臺主機持有的項目：帳號密碼、SSH 金鑰（從 [`vars/`](vars/) 與 GitHub 移除舊公鑰）、權杖，以及這臺主機能解密的 nix-secrets 機密。
 3. 從這個 flake 重新安裝，只複製回檢查過的資料。清理執行中的系統或切回較舊的世代，都無法復原入侵。

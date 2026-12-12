@@ -1,6 +1,6 @@
-# hydra
+# Hydra
 
-Proxmox 上的 NixOS 虛擬機，當作家用實驗室的主機：以 magpie 提供 AI 閘道與網頁介面，並以 mihomo-lite 提供代理。
+Proxmox 上的 NixOS 虛擬機，作為家用實驗室主機：以 magpie 提供 AI 閘道與網頁介面，並以 mihomo-lite 提供代理。
 
 ## 硬體
 
@@ -13,12 +13,12 @@ Proxmox 上的 NixOS 虛擬機，當作家用實驗室的主機：以 magpie 提
 ## 服務
 
 - **magpie**：網頁介面在 `http://10.10.10.254`，環境金鑰由 sops 提供。
-- **mihomo-lite**：混合代理埠 `7890` 與 zashboard（`9090`）對區網開放。設定檔只在首次部署時種下，之後直接編輯 `/etc/mihomo/config.yaml`。
+- **mihomo-lite**：混合代理埠 `7890` 與 zashboard（`9090`）對區網開放。設定檔只在首次啟動時寫入，之後直接編輯 `/etc/mihomo/config.yaml`。
 - **node_exporter**：只對 tailnet 開放（`9100`）。
 
 ## 部署
 
-在其他主機上建置，以 root 連入部署：
+在其他主機上建置，再以 root 連入部署：
 
 ```bash
 just deploy hydra root@10.10.10.254

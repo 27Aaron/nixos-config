@@ -11,7 +11,7 @@ let
 
   dsh = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh;
 
-  # dsh rejects wildcard addresses, so --host always names one concrete local IP.
+  # dsh 不接受萬用位址,--host 一律指定一個具體的本機 IP。
   webOnLan =
     !(builtins.elem cfg.web.bind [
       "127.0.0.1"
@@ -78,7 +78,7 @@ in
     })
 
     (lib.mkIf (cfg.enable && cfg.web.enable) {
-      # Lingering starts the user service at boot with nobody logged in.
+      # linger 讓使用者服務在開機時即使沒人登入也能啟動。
       users.users.${vars.username}.linger = lib.mkDefault true;
 
       hm'.systemd.user.services.dsh-web = {
@@ -109,11 +109,9 @@ in
           WorkingDirectory = "%h";
           Restart = "on-failure";
           RestartSec = 5;
-          # Every start mints a new login token and prints it on the `dsh web:`
-          # line; the service has no terminal, so read it with
-          # `journalctl --user -u dsh-web -o cat`. API keys live in
-          # ~/.dsh/.credentials.yaml and persist with .dsh, never in this
-          # configuration.
+          # 每次啟動都會產生新的登入權杖並印在 `dsh web:` 那行;服務沒有終端機,
+          # 要用 `journalctl --user -u dsh-web -o cat` 讀取。API 金鑰放在
+          # ~/.dsh/.credentials.yaml,隨 .dsh 持久化,絕不寫進這份設定。
         };
 
         Install.WantedBy = [ "default.target" ];

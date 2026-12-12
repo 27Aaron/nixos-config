@@ -1,6 +1,6 @@
 # 測試
 
-`just check` 會執行這裡的 eval 測試：求值每臺主機的設定，與預期值比對，不建置、也不啟用系統。測試在 `checks.x86_64-linux`。
+`just check` 執行這裡的 eval 測試：求值每臺主機的設定並與預期值比對，不建置也不啟用系統。測試位於 `checks.x86_64-linux`。
 
 單獨執行：
 
@@ -22,19 +22,19 @@ nix-trust =
   };
 ```
 
-- 主機案例都在 `security.nix`，每一個都套用到每臺主機，新增主機時自動涵蓋。
+- 主機案例都在 `security.nix`，每個案例套用到每臺主機，新增主機時自動涵蓋。
 - 全儲存庫的案例在 `repo.nix`，只執行一次，檢查 Workarounds 表格、flake 輸入、nixpak 綁定規則，以及 README 主機表與 core 模組的 enable 選項。
 - 只對部分主機有意義的設定，用 `lib.optionalAttrs` 讓實際值與預期值同時變成空集合。
-- 預期值寫成具體的值，或只依主機宣告的意圖推導（例如 `services'.openssh.rootLogin`）。不要照抄被測模組的實作，否則模組寫錯時，測試也會跟著錯。
+- 預期值要寫成具體的值，或只依主機宣告的意圖推導（例如 `services'.openssh.rootLogin`）。不要照抄被測模組的實作，否則模組寫錯時測試也會跟著錯。
 - 失敗訊息會列出主機、案例名稱、預期值與實際值。
 
 ## 清單
 
-`security.nix` 開頭的清單記錄的是安全決定。改動清單就等於做了一次決定，要在同一個變更裡說明理由：
+`security.nix` 開頭的清單記錄安全決定；改動清單等於做了一次決定，要在同一個變更裡說明理由：
 
 - `openPorts`：各主機對外開放的連接埠、只對特定介面開放的連接埠，以及 `networking.firewall.extraInputRules` 的每一行。服務新開了連接埠或加了規則，或新增主機，都要在這裡登記。
 - `caches`：信任的二進位快取與簽章金鑰。每一個都能把任意 store 路徑送進系統。
-- `privateDirs`、`privateFiles`、`privateSystemDirs`：一旦持久化，就必須只有擁有者能讀的路徑。
+- `privateDirs`、`privateFiles`、`privateSystemDirs`：持久化後必須只有擁有者能讀的路徑。
 - `kernelSysctl`、`blockedModules`：每臺主機的核心參數基準與禁止載入的模組。
 - `sandboxedApps`：只能以 nixpak 沙箱版本安裝的程式。
-- `rootInputs`（`repo.nix`）：允許的 flake 輸入；新增輸入要在同一個變更裡登記並說明理由，每個輸入的 nixpkgs 都必須 follow 根 nixpkgs。
+- `rootInputs`（`repo.nix`）：允許的 flake 輸入；新增輸入要在同一個變更裡登記並說明理由，且每個輸入的 nixpkgs 都必須 follow 根 nixpkgs。
