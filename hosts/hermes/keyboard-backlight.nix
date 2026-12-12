@@ -1,12 +1,10 @@
 {
   config,
-  lib,
   pkgs,
   ...
 }:
 let
   kmod = "${pkgs.kmod}/bin";
-  hardening = import ../../lib/systemd-hardening.nix { inherit lib; };
 
   sleepTargets = [
     "suspend.target"
@@ -48,23 +46,9 @@ in
     description = "Turn off the keyboard backlight";
     wantedBy = [ "multi-user.target" ] ++ sleepTargets;
     after = sleepTargets;
-    serviceConfig = hardening.mkDefaults hardening.service // {
+    serviceConfig = {
       Type = "oneshot";
       ExecStart = backlightOff;
-
-      # 這個服務要 modprobe/rmmod acpi_call 並寫入 /proc/acpi/call;保留
-      # CAP_SYS_MODULE、module syscall 與可寫的 /proc/acpi,其餘照 preset
-      # 收緊。systemd 的 ProtectKernelTunables 會把 /proc/acpi 改唯讀。
-      ProtectKernelModules = false;
-      ProtectKernelTunables = false;
-      ProcSubset = "all";
-      CapabilityBoundingSet = [ "CAP_SYS_MODULE" ];
-      RestrictAddressFamilies = [ "AF_UNIX" ];
-      SystemCallFilter = [
-        "@system-service"
-        "@module"
-        "~@clock @cpu-emulation @debug @mount @obsolete @privileged @raw-io @reboot @swap"
-      ];
     };
   };
 }

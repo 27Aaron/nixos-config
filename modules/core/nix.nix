@@ -17,10 +17,6 @@
     settings = {
       flake-registry = "";
       builders-use-substitutes = true;
-      # 排程清理由 nh clean 負責;這是兩次清理之間的緊急下限。桌機預設
-      # 留 20G/50G,20 GB 的 VM 由 host 覆寫成 2G/5G。
-      min-free = lib.mkDefault "20G";
-      max-free = lib.mkDefault "50G";
       experimental-features = [
         "nix-command"
         "flakes"
@@ -39,11 +35,6 @@
       allowed-users = [ "@wheel" ];
     };
   };
-
-  # 斷電後留下的 build 目錄;Nix 自己的 tmpfiles 規則只處理 7 天前的。
-  systemd.tmpfiles.rules = [
-    "D! /nix/var/nix/builds 0755 root root -"
-  ];
 
   programs.nh = {
     enable = true;

@@ -14,6 +14,8 @@
 
 ## Overview
 
+A flake for NixOS hosts.
+
 - **Ephemeral root:** `/` is a tmpfs wiped on every boot; only state registered with [preservation](https://github.com/nix-community/preservation) survives.
 - **Storage:** LUKS2 with FIDO2 or TPM2 unlock, Btrfs subvolumes, btrbk snapshots of the persistent volume, and an encrypted swapfile for hibernation.
 - **Desktop:** niri with the Noctalia shell, greetd, PipeWire, and Fcitx5 with Rime.
@@ -25,11 +27,11 @@
 
 | Host | Machine | Role |
 |---|---|---|
-| `Hermes` | MECHREVO WUJIE 14XA, Ryzen 7 8845HS | Laptop, niri desktop |
-| `Janus` | Proxmox VM, 4 vCPU, 1 GB | Headless server, LAN proxy with mihomo |
-| `Selene` | Beelink SER6 Pro VEST, Ryzen 7 7735HS | Niri desktop, also reached over SSH |
-| `Hydra` | Proxmox VM, home lab | Headless AI gateway with magpie and mihomo |
-| `Iris` | Proxmox VM | Headless LAN DNS server with AdGuard Home and mosdns |
+| `hermes` | MECHREVO WUJIE 14XA, Ryzen 7 8845HS | laptop, niri desktop |
+| `janus` | Proxmox VM, 4 vCPU, 1 GB | headless server, LAN proxy with mihomo |
+| `selene` | Beelink SER6 Pro VEST, Ryzen 7 7735HS | niri desktop, also reached over SSH |
+| `hydra` | Proxmox VM, home lab | headless AI gateway with magpie and mihomo |
+| `iris` | Proxmox VM | headless LAN DNS server with AdGuard Home and mosdns |
 
 ## Layout
 
@@ -39,13 +41,11 @@
 | [`modules/`](modules/README.md) | NixOS modules grouped by purpose; user-level settings live beside the system ones |
 | [`vars/`](vars/) | shared non-secret values such as the user name and SSH public keys |
 | [`tests/`](tests/README.md) | eval tests for security settings, run by `just check` |
-| [`scripts/`](scripts/) | small checks run by `just check` |
-| [`.githooks/`](.githooks/) | Git hooks installed by `just hooks` |
 | [`lib/`](lib/) | the module collector and the shared nixpak sandbox module |
 
 ## Security
 
-[SECURITY.md](SECURITY.md) lists each security control and the test that checks it, the trusted flake inputs, and how secrets and updates are handled. [WORKAROUNDS.md](WORKAROUNDS.md) tracks temporary workarounds, pins, and accepted security exceptions, each with a removal condition.
+[SECURITY.md](SECURITY.md) lists each security control and the test that checks it, the trusted flake inputs, and how secrets and updates are handled. [WORKAROUNDS.md](WORKAROUNDS.md) tracks temporary workarounds, pins, and accepted security exceptions, each with the condition for removing it.
 
 ## References
 
