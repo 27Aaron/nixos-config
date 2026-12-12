@@ -293,6 +293,23 @@ in
       };
     };
 
+  # lanzaboote 的開機計數:三次未到 multi-user 就跳過該 generation。
+  boot-counting =
+    { config, ... }:
+    let
+      enabled = config.hardware'.lanzaboote.enable;
+    in
+    {
+      expr = lib.optionalAttrs enabled {
+        tries = config.boot.lanzaboote.bootCounting.initialTries;
+        after = config.systemd.targets.boot-complete.after;
+      };
+      expected = lib.optionalAttrs enabled {
+        tries = 3;
+        after = [ "multi-user.target" ];
+      };
+    };
+
   # 密碼不可寫在設定裡(會進所有人可讀的 /nix/store),一律由 sops 在建立
   # 帳號前解密;只比對是否設定,失敗訊息才不會印出雜湊。
   password-source =
