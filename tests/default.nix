@@ -5,12 +5,15 @@
 }:
 let
   cases = import ./security.nix { inherit lib; };
+  repoCases = import ./repo.nix { inherit lib; };
 
   # 每個案例套用到每一臺主機;runTests 只執行名稱以 test 開頭的項目。
-  tests = lib.concatMapAttrs (
-    hostName: host:
-    lib.mapAttrs' (name: case: lib.nameValuePair "test ${hostName} ${name}" (case host)) cases
-  ) nixosConfigurations;
+  tests =
+    lib.concatMapAttrs (
+      hostName: host:
+      lib.mapAttrs' (name: case: lib.nameValuePair "test ${hostName} ${name}" (case host)) cases
+    ) nixosConfigurations
+    // lib.mapAttrs' (name: case: lib.nameValuePair "test repo ${name}" case) repoCases;
 
   failures = lib.debug.runTests tests;
 in

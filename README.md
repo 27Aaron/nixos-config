@@ -41,6 +41,8 @@ A flake for NixOS hosts.
 | [`modules/`](modules/README.md) | NixOS modules grouped by purpose; user-level settings live beside the system ones |
 | [`vars/`](vars/) | shared non-secret values such as the user name and SSH public keys |
 | [`tests/`](tests/README.md) | eval tests for security settings, run by `just check` |
+| [`scripts/`](scripts/) | small checks run by `just check` |
+| [`.githooks/`](.githooks/) | Git hooks installed by `just hooks` |
 | [`lib/`](lib/) | the module collector and the shared nixpak sandbox module |
 
 ## Security

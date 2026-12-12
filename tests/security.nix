@@ -359,6 +359,23 @@ in
       };
     };
 
+  # core/ 的模組一律生效,不提供 enable;出現 enable 就代表放錯了層級。
+  core-no-enable =
+    { config, ... }:
+    let
+      findEnable =
+        path: value:
+        if builtins.isAttrs value then
+          lib.optionals (value ? enable) [ path ]
+          ++ lib.concatLists (lib.mapAttrsToList (name: v: findEnable (path ++ [ name ]) v) value)
+        else
+          [ ];
+    in
+    {
+      expr = findEnable [ ] config.core';
+      expected = [ ];
+    };
+
   # 模組只靠 blacklist 擋不住明確的 modprobe,要同時有 install 規則。
   kernel =
     host@{ config, ... }:
@@ -388,6 +405,40 @@ in
         protectKernelImage = false;
         hostOverride = 1;
       };
+    };
+
+  # `~/.cache` 整個持久化會留下每個程式一次性的快取;只登記需要的子路徑。
+  cache-persistence =
+    { config, ... }:
+    let
+      preserved = config.preservation.preserveAt."/persistent" or { users = { }; };
+      user = preserved.users.${vars.username} or { directories = [ ]; };
+      home = config.users.users.${vars.username}.home;
+      # preservation 會自動補上父目錄,那些不是我們宣告的。
+      declared = lib.filter (entry: entry.how != "_intermediate") user.directories;
+      directories = map (entry: if builtins.isString entry then entry else entry.directory) declared;
+    in
+    {
+      expr = lib.filter (dir: dir == ".cache" || dir == "${home}/.cache") directories;
+      expected = [ ];
+    };
+
+  # nix-direnv 3.x 的 GC root 在 direnv 的 layout 目錄;模組把 layout 改到家目錄
+  # 快取。不登記的話每次開機都要重建所有專案環境。只有啟用 project-env 而且
+  # 持久化的主機需要。
+  nix-direnv-cache =
+    { config, ... }:
+    let
+      enabled = config.development'.project-env.enable && config.hardware'.persistence.enable;
+      preserved = config.preservation.preserveAt."/persistent" or { users = { }; };
+      user = preserved.users.${vars.username} or { directories = [ ]; };
+      home = config.users.users.${vars.username}.home;
+      declared = lib.filter (entry: entry.how != "_intermediate") user.directories;
+      directories = map (entry: if builtins.isString entry then entry else entry.directory) declared;
+    in
+    {
+      expr = lib.optionalAttrs enabled (lib.elem "${home}/.cache/direnv/layouts" directories);
+      expected = lib.optionalAttrs enabled true;
     };
 
   # preservation 對未宣告的目錄每次開機都套用 0755。
