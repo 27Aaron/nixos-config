@@ -10,6 +10,7 @@
 
   services' = {
     avahi.enable = true;
+    switch-inhibitors.enable = true;
 
     magpie = {
       enable = true;

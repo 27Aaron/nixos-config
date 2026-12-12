@@ -99,6 +99,8 @@ just switch [target]                # 在本機套用主機設定
 just deploy <target> root@<host>    # 遠端部署；目標需要 services'.openssh.rootLogin
 ```
 
+遠端主機開啟 switch 保護後，核心、initrd、systemd 或網路變更要用 `just deploy <target> root@<host> boot`，重開機後生效。
+
 與持久化相關的變更要重開機才生效，重開機之後再相信它們。
 
 ## Commit messages

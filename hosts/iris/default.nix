@@ -6,6 +6,7 @@
 
   services' = {
     avahi.enable = true;
+    switch-inhibitors.enable = true;
 
     adguardhome = {
       enable = true;

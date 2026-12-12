@@ -19,5 +19,5 @@ hosts/
 
 1. 建立 `hosts/<名稱>/default.nix`。
 2. 在 `tests/security.nix` 的 `openPorts` 登記它的對外連接埠，見 `tests/README.md`。
-3. 需要遠端部署的主機要開啟 `services'.openssh.rootLogin`；部署指令為 `just deploy <名稱> root@<位址>`。
+3. 需要遠端部署的主機要開啟 `services'.openssh.rootLogin` 與 `services'.switch-inhibitors.enable`；部署指令為 `just deploy <名稱> root@<位址>`，核心或網路變更時改用 `boot` 模式。
 4. 執行 `just build <名稱>` 確認能建置。
