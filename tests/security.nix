@@ -160,6 +160,13 @@ let
     "hydra"
   ];
 
+  # 20 GB 磁碟的 VM;store 的緊急回收門檻比桌機低。
+  smallDiskHosts = [
+    "janus"
+    "iris"
+    "hydra"
+  ];
+
   sorted = list: lib.sort lib.lessThan (lib.unique list);
 in
 {
@@ -368,6 +375,27 @@ in
         enabled = expectedOn;
         missing = if expectedOn then [ ] else critical;
         network = expectedOn;
+      };
+    };
+
+  # 排程清理之外,store 低於 min-free 時自動回收,max-free 是回收目標;
+  # 開機時清掉中斷的 build 目錄。
+  nix-store-floor =
+    { config, ... }:
+    let
+      small = lib.elem config.networking.hostName smallDiskHosts;
+      settings = config.nix.settings;
+    in
+    {
+      expr = {
+        min-free = settings."min-free";
+        max-free = settings."max-free";
+        builds = lib.any (rule: lib.hasPrefix "D! /nix/var/nix/builds " rule) config.systemd.tmpfiles.rules;
+      };
+      expected = {
+        min-free = if small then "2G" else "20G";
+        max-free = if small then "5G" else "50G";
+        builds = true;
       };
     };
 

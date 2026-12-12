@@ -4,6 +4,12 @@
     ./network.nix
   ];
 
+  # 20 GB 磁碟;store 的緊急回收門檻比桌機低。
+  nix.settings = {
+    min-free = "2G";
+    max-free = "5G";
+  };
+
   services' = {
     avahi.enable = true;
     switch-inhibitors.enable = true;
