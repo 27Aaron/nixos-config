@@ -1,4 +1,4 @@
-# river
+# hermes
 
 MECHREVO 無界 14XA（WUJIE 14X Blizzard）筆電，Ryzen 7 8845HS。
 

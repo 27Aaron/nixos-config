@@ -6,7 +6,7 @@ let
   # 每臺都開 sshd 與 avahi 的 mDNS。interfaces 是只對特定介面開的埠,rules 是
   # extraInputRules 的每一行。
   openPorts = {
-    river = {
+    hermes = {
       tcp = [ 233 ];
       udp = [ 5353 ];
       # podman 模組只對 rootful 容器的橋接網路開放,讓 aardvark-dns 能回應。
