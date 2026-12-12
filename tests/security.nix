@@ -151,6 +151,7 @@ let
   sandboxedApps = {
     nagram = "nagram.*";
     firefox = "firefox.*";
+    chrome = "google-chrome.*";
   };
 
   # 以 root 遠端部署、必須開啟 switch 保護的主機。核心、initrd、systemd

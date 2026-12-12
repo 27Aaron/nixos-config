@@ -8,7 +8,7 @@ let
   cfg = config.desktop'.mime-apps;
 
   browser = [
-    "google-chrome.desktop"
+    "com.google.Chrome.desktop"
     "org.mozilla.firefox.desktop"
   ];
   editor = [

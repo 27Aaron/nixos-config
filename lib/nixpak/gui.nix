@@ -57,6 +57,11 @@ in
       WAYLAND_DISPLAY = sloth.envOr "WAYLAND_DISPLAY" "wayland-0";
       # 沙箱裡沒有 X11 socket,Qt 只能走 Wayland。
       QT_QPA_PLATFORM = "wayland";
+      # Chromium 系包裝器靠這個變數加 Wayland 旗標;沙箱沒有 X11 socket。
+      NIXOS_OZONE_WL = "1";
+      # 檔案選擇器與開啟連結走 portal,不直接碰 host 的 xdg-open。
+      GTK_USE_PORTAL = "1";
+      NIXOS_XDG_OPEN_USE_PORTAL = "1";
       # gui.nix 綁定 host 的 /etc/fonts,沿用同一份 fontconfig。
       FONTCONFIG_FILE = "/etc/fonts/fonts.conf";
     }
@@ -81,7 +86,6 @@ in
       "XMODIFIERS"
       "XCURSOR_THEME"
       "XCURSOR_SIZE"
-      "GTK_USE_PORTAL"
       "NO_AT_BRIDGE"
     ] (name: sloth.envOr name "");
 
