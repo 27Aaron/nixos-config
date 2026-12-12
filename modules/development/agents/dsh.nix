@@ -8,6 +8,8 @@
 }:
 let
   cfg = config.development'.dsh;
+  home = config.users.users.${vars.username}.home;
+  hardening = import ../../../lib/systemd-hardening.nix { inherit lib; };
 
   dsh = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh;
 
@@ -88,7 +90,7 @@ in
           After = [ "network-online.target" ];
         };
 
-        Service = {
+        Service = hardening.mkDefaults hardening.service // {
           Type = "simple";
           ExecStart = lib.escapeShellArgs (
             [
@@ -112,6 +114,14 @@ in
           # 每次啟動都會產生新的登入權杖並印在 `dsh web:` 那行;服務沒有終端機,
           # 要用 `journalctl --user -u dsh-web -o cat` 讀取。API 金鑰放在
           # ~/.dsh/.credentials.yaml,隨 .dsh 持久化,絕不寫進這份設定。
+
+          # dsh 是 Node/V8:JIT 需要可寫可執行的記憶體,而且 Node 會讀
+          # /proc/cpuinfo;只寫 ~/.dsh。
+          MemoryDenyWriteExecute = false;
+          ProcSubset = "all";
+          ProtectHome = "read-only";
+          ReadWritePaths = [ "${home}/.dsh" ];
+          RemoveIPC = false;
         };
 
         Install.WantedBy = [ "default.target" ];
