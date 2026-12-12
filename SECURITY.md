@@ -28,6 +28,7 @@
 | btrbk 依賴 sudo 期間 `execWheelOnly` 保持關閉 | [`modules/services/storage/btrbk.nix`](modules/services/storage/btrbk.nix) | `btrbk-sudo` |
 | 沙箱化的程式只以 nixpak 版本安裝 | [`modules/desktop/nagram.nix`](modules/desktop/nagram.nix)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps` |
 | 沙箱只綁個別 socket，不綁整個 `$XDG_RUNTIME_DIR`，也不放行 systemd 使用者管理器 | [`lib/nixpak/`](lib/nixpak/) | `sandbox-policy` |
+| 回收桶清理服務套用 systemd 沙箱，只保留使用者資料的寫入權限 | [`modules/desktop/files/trash.nix`](modules/desktop/files/trash.nix)、[`lib/systemd-hardening.nix`](lib/systemd-hardening.nix) | `trash-hardening` |
 | 所有 flake 輸入共用根 nixpkgs，輸入清單固定 | [`flake.nix`](flake.nix)、[`flake.lock`](flake.lock) | `flake-inputs` |
 
 程式同時符合三點時就放進 nixpak 沙箱：來自第三方、處理不受信任的內容、不需要使用者的檔案。
@@ -43,6 +44,7 @@ sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication) '   # no / no
 sudo nft list chain inet nixos-fw input-allow      # 只有預期的連接埠
 sudo nft list chain inet podman-published forward  # 啟用 podman 的主機：有 ct status dnat 的 drop 規則
 systemctl --failed                                 # 沒有失敗的單元
+systemctl show trash-empty -p NoNewPrivileges -p PrivateDevices -p ProtectSystem  # true true strict
 bootctl status | grep 'Secure Boot'                # Secure Boot 主機：enabled (user)
 sudo sbctl verify                                  # Secure Boot 主機：每個 stub 都已簽章
 ```

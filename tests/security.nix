@@ -399,6 +399,48 @@ in
       };
     };
 
+  # 回收桶清理只碰使用者資料;沙箱限制它載入模組、開裝置或使用網路。
+  trash-hardening =
+    { config, ... }:
+    let
+      enabled = config.desktop'.trash.enable;
+      user = config.users.users.${vars.username};
+      unit = config.systemd.services.trash-empty.serviceConfig;
+    in
+    {
+      expr = lib.optionalAttrs enabled {
+        inherit (unit)
+          NoNewPrivileges
+          PrivateDevices
+          PrivateTmp
+          ProtectKernelModules
+          ProtectSystem
+          ProtectHome
+          ProcSubset
+          CapabilityBoundingSet
+          ReadWritePaths
+          RestrictAddressFamilies
+          RemoveIPC
+          ;
+      };
+      expected = lib.optionalAttrs enabled {
+        NoNewPrivileges = true;
+        PrivateDevices = true;
+        PrivateTmp = true;
+        ProtectKernelModules = true;
+        ProtectSystem = "strict";
+        ProtectHome = false;
+        ProcSubset = "all";
+        CapabilityBoundingSet = [ "" ];
+        ReadWritePaths = [
+          user.home
+          "/persistent"
+        ];
+        RestrictAddressFamilies = [ "AF_UNIX" ];
+        RemoveIPC = false;
+      };
+    };
+
   # podman 群組能經由 rootful socket 取得 root;docker 群組同理。登入帳號
   # 只用 rootless 容器,不加入這兩個群組,也不開 /run/docker.sock。
   container-socket =
