@@ -29,7 +29,7 @@ in
       platformTheme.name = "gtk3";
       style.name = "kvantum";
 
-      # 目錄名由打包腳本決定:themes/catppuccin-<風味>-<強調色>。
+      # 目錄名由打包腳本決定:themes/catppuccin-<flavor>-<accent>。
       kvantum = {
         enable = true;
         settings.General.theme = "catppuccin-${flavor}-${accent}";

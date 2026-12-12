@@ -131,12 +131,12 @@ in
 
   config = lib.mkIf cfg.enable {
     # 與 full.nix 分工:那份用 sops 的訂閱做完整分流;這份種下同一套基礎
-    # 設定,但只有廣告、私有網域與中國大陸直連,以及單一 Proxy 群組,之後手動編輯。
-    # 兩者同時啟用會在 configFile 等選項直接合併衝突,錯誤訊息會點名兩個
-    # 檔案,因此不另加互斥斷言。
+    # 設定,但只有廣告、私有網域與中國大陸直連,以及單一 Proxy 群組,
+    # 之後手動編輯。兩者同時啟用會在 configFile 等選項直接合併衝突,
+    # 錯誤訊息會點名兩個檔案,因此不另加互斥斷言。
 
-    # 只種一次,之後 /etc/mihomo/config.yaml 是權威設定,rebuild 與重開機都
-    # 不會覆寫。上游模組以 LoadCredential 在啟動時請 root 讀取 configFile,
+    # 只種一次,之後 /etc/mihomo/config.yaml 是權威設定,rebuild 與重開機
+    # 都不會覆寫。上游模組以 LoadCredential 在啟動時請 root 讀取 configFile,
     # 再交給 DynamicUser 的 mihomo,因此 0600 的檔案與 0700 的目錄不影響
     # 服務讀取;訂閱連結等機密只存在 LUKS 加密的持久卷上,不走 sops。
     # 種子不走 activationScripts:live switch 時 preservation 的 bind mount

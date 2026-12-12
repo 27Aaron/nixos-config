@@ -1,6 +1,6 @@
-# janus
+# Janus
 
-Proxmox 上的 NixOS 虛擬機。mihomo 以 TUN 接管本機流量。區網機器可以把這臺設成閘道，也可以把代理指到這臺。
+Proxmox 上的 NixOS 虛擬機。mihomo 以 TUN 接管本機流量。區網機器可以把這臺設為閘道，或把代理指向這臺。
 
 ## 硬體
 
@@ -13,7 +13,7 @@ Proxmox 上的 NixOS 虛擬機。mihomo 以 TUN 接管本機流量。區網機�
 
 ## 部署
 
-在其他主機上建置，以 root 連入部署：
+在其他主機上建置，再以 root 連入部署：
 
 ```bash
 just deploy janus root@<位址>

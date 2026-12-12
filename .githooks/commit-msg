@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# `just hooks` 把 core.hooksPath 指向 .githooks。規則見 AGENTS.md 的 Commit messages 一節。
 set -euo pipefail
 
+# `just hooks` 把 core.hooksPath 指向 .githooks。規則見 AGENTS.md 的 Commit messages 一節。
 message_file=$1
 header=$(head -n 1 "$message_file")
 

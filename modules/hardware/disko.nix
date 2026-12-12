@@ -24,7 +24,8 @@ let
       mountOptions = btrfsOptions;
     };
 
-    # /tmp 放在磁碟而非根 tmpfs,解壓大檔時才不會撐滿根目錄;開機時由 cleanOnBoot 清空。
+    # /tmp 放在磁碟而非根 tmpfs,解壓大檔時才不會撐滿根目錄;
+    # 開機時由 cleanOnBoot 清空。
     "@tmp" = {
       mountpoint = "/tmp";
       mountOptions = btrfsOptions ++ [
@@ -75,7 +76,8 @@ let
     ];
     inherit subvolumes;
   };
-  # GPT partlabel 由屬性名生成(disk-main-<name>),改名會讓 fstab 與 crypttab 找不到裝置。
+  # GPT partlabel 由屬性名生成(disk-main-<name>),
+  # 改名會讓 fstab 與 crypttab 找不到裝置。
   dataPartitionName = if cfg.luks.enable then "luks" else "root";
 in
 {
@@ -154,7 +156,7 @@ in
 
     # FIDO2 解鎖需要 USB HID 驅動。
     #
-    # 登記對分割區操作,不是 /dev/mapper/crypted。開機依序嘗試 TPM2、FIDO2,
+    # 登記的對象是分割區,不是 /dev/mapper/crypted。開機依序嘗試 TPM2、FIDO2,
     # 最後才問密碼;密碼槽位要保留作備援。
     #
     # FIDO2 一次只插一把,預設要 PIN 與觸摸;沒有鍵盤的主機加上

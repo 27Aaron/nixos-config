@@ -28,7 +28,7 @@ let
     selene = {
       tcp = [
         233
-        # dsh's web GUI binds a LAN address so other machines can reach it.
+        # dsh 的網頁介面綁定 LAN 位址,讓其他機器能連上。
         3080
       ];
       udp = [ 5353 ];

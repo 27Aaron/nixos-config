@@ -62,13 +62,16 @@ let
   # 註解不算綁定,否則說明規則的文字會讓測試失敗。
   codeLines = file: lib.filter (line: !(lib.hasPrefix "#" (lib.trim line))) (lines file);
 
-  # README 的主機表要與 hosts/ 目錄一致,新增或移除主機時才不會漏改。
+  # README 的主機表要與 hosts/ 目錄一致,新增或移除主機時才不會漏改;顯示名可大寫,
+  # 比對前轉成小寫。
   hostDirs = lib.attrNames (
     lib.filterAttrs (
       name: type: type == "directory" && builtins.pathExists (root + "/hosts/${name}/default.nix")
     ) (builtins.readDir (root + "/hosts"))
   );
-  documentedHosts = lib.unique (matches "[|] `([a-z0-9-]+)` [|]" (read "README.md"));
+  documentedHosts = lib.unique (
+    map lib.toLower (matches "[|] `([A-Za-z0-9-]+)` [|]" (read "README.md"))
+  );
 in
 {
   # 每個 WA 編號都要有對應的表格列,而且該列連結的程式碼裡要提到它。
