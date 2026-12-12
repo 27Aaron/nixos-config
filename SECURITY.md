@@ -31,6 +31,7 @@
 | 回收桶清理服務套用 systemd 沙箱，只保留使用者資料的寫入權限 | [`modules/desktop/files/trash.nix`](modules/desktop/files/trash.nix)、[`lib/systemd-hardening.nix`](lib/systemd-hardening.nix) | `trash-hardening` |
 | 鍵盤背光服務只保留 `CAP_SYS_MODULE`、module syscall 與可寫的 `/proc/acpi`，其餘套用 systemd 沙箱 | [`hosts/hermes/keyboard-backlight.nix`](hosts/hermes/keyboard-backlight.nix)、[`lib/systemd-hardening.nix`](lib/systemd-hardening.nix) | `keyboard-backlight-hardening` |
 | magpie 使用者服務只寫自己的設定、快取與狀態目錄，保留網路 | [`modules/services/magpie.nix`](modules/services/magpie.nix)、[`lib/systemd-hardening.nix`](lib/systemd-hardening.nix) | `magpie-hardening` |
+| dsh 網頁服務套用 systemd 沙箱，只寫 `~/.dsh`，保留網路；Node/V8 關閉 W^X 限制 | [`modules/development/agents/dsh.nix`](modules/development/agents/dsh.nix)、[`lib/systemd-hardening.nix`](lib/systemd-hardening.nix) | `dsh-web-hardening` |
 | 所有 flake 輸入共用根 nixpkgs，輸入清單固定 | [`flake.nix`](flake.nix)、[`flake.lock`](flake.lock) | `flake-inputs` |
 
 程式同時符合三點時就放進 nixpak 沙箱：來自第三方、處理不受信任的內容、不需要使用者的檔案。
@@ -49,6 +50,7 @@ systemctl --failed                                 # 沒有失敗的單元
 systemctl show trash-empty -p NoNewPrivileges -p PrivateDevices -p ProtectSystem  # true true strict
 systemctl show keyboard-backlight-off -p NoNewPrivileges -p ProtectKernelModules -p ProtectKernelTunables -p CapabilityBoundingSet  # true false false CAP_SYS_MODULE
 systemctl --user show magpie -p NoNewPrivileges -p ProtectSystem -p ProtectHome  # true strict read-only
+systemctl --user show dsh-web -p NoNewPrivileges -p ProtectSystem -p ProtectHome -p MemoryDenyWriteExecute  # true strict read-only no
 bootctl status | grep 'Secure Boot'                # Secure Boot 主機：enabled (user)
 sudo sbctl verify                                  # Secure Boot 主機：每個 stub 都已簽章
 ```

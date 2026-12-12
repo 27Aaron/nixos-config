@@ -527,6 +527,49 @@ in
       };
     };
 
+  # dsh-web 是 Node/V8:關閉 W^X 限制,保留 /proc 與網路,只寫 ~/.dsh。
+  dsh-web-hardening =
+    { config, ... }:
+    let
+      enabled = config.development'.dsh.web.enable;
+      home = config.users.users.${vars.username}.home;
+      unit = config.home-manager.users.${vars.username}.systemd.user.services.dsh-web.Service;
+    in
+    {
+      expr = lib.optionalAttrs enabled {
+        inherit (unit)
+          NoNewPrivileges
+          PrivateDevices
+          PrivateTmp
+          ProtectSystem
+          ProtectHome
+          MemoryDenyWriteExecute
+          ProcSubset
+          CapabilityBoundingSet
+          RestrictAddressFamilies
+          ReadWritePaths
+          RemoveIPC
+          ;
+      };
+      expected = lib.optionalAttrs enabled {
+        NoNewPrivileges = true;
+        PrivateDevices = true;
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+        ProtectHome = "read-only";
+        MemoryDenyWriteExecute = false;
+        ProcSubset = "all";
+        CapabilityBoundingSet = [ "" ];
+        RestrictAddressFamilies = [
+          "AF_UNIX"
+          "AF_INET"
+          "AF_INET6"
+        ];
+        ReadWritePaths = [ "${home}/.dsh" ];
+        RemoveIPC = false;
+      };
+    };
+
   # podman 群組能經由 rootful socket 取得 root;docker 群組同理。登入帳號
   # 只用 rootless 容器,不加入這兩個群組,也不開 /run/docker.sock。
   container-socket =
