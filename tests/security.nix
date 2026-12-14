@@ -44,8 +44,9 @@ let
     };
     hydra = {
       tcp = [
-        80
         233
+        # magpie 監聽 3430;80 由 nftables redirect 轉入,不經 input 過濾。
+        3430
         7890
         9090
       ];
@@ -248,6 +249,14 @@ in
         jailPort =
           if enabled then lib.concatMapStringsSep "," toString config.services.openssh.ports else null;
       };
+    };
+
+  # 不得為單一服務調降全系統的特權埠門檻;需要 80 的服務改用 nftables redirect。
+  unprivileged-port-start =
+    { config, ... }:
+    {
+      expr = config.boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" or null;
+      expected = null;
     };
 
   firewall =
