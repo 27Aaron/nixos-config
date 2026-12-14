@@ -5,6 +5,7 @@
 }:
 let
   cfg = config.desktop'.zed;
+  theme = config.desktop'.theme;
 in
 {
   options.desktop'.zed.enable = lib.mkEnableOption "the Zed editor";
@@ -41,19 +42,19 @@ in
 
         theme = {
           mode = "system";
-          dark = "Catppuccin Mocha";
-          light = "Catppuccin Latte";
+          dark = "Catppuccin ${theme.flavorTitle}";
+          light = "Catppuccin ${theme.lightFlavorTitle}";
         };
         icon_theme = {
           mode = "system";
-          dark = "Catppuccin Mocha";
-          light = "Catppuccin Latte";
+          dark = "Catppuccin ${theme.flavorTitle}";
+          light = "Catppuccin ${theme.lightFlavorTitle}";
         };
 
-        ui_font_family = "LXGW WenKai TC";
-        agent_ui_font_family = "LXGW WenKai TC";
+        ui_font_family = theme.fonts.ui;
+        agent_ui_font_family = theme.fonts.ui;
 
-        buffer_font_family = "Maple Mono NF";
+        buffer_font_family = theme.fonts.mono;
         buffer_font_size = 14;
         cursor_blink = false;
 
@@ -67,7 +68,7 @@ in
 
         terminal = {
           dock = "bottom";
-          font_family = "Maple Mono NF";
+          font_family = theme.fonts.mono;
           font_size = 14;
           blinking = "off";
         };

@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.desktop'.fcitx5;
+  theme = config.desktop'.theme;
 
   # fcitx5 以 themes/<目錄名>/theme.conf 識別主題,目錄名須與下方 Theme 的值一致。
   mellow-themes = pkgs.fetchFromGitHub {
@@ -58,8 +59,8 @@ in
             Theme = "mellow-wechat";
             DarkTheme = "mellow-wechat-dark";
             UseDarkTheme = true;
-            Font = "LXGW WenKai 12";
-            MenuFont = "LXGW WenKai 12";
+            Font = "${theme.fonts.ui} ${toString theme.fonts.size}";
+            MenuFont = "${theme.fonts.ui} ${toString theme.fonts.size}";
           };
         };
       };

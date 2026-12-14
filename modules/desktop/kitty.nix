@@ -5,6 +5,7 @@
 }:
 let
   cfg = config.desktop'.kitty;
+  theme = config.desktop'.theme;
 in
 {
   options.desktop'.kitty.enable = lib.mkEnableOption "the kitty terminal";
@@ -13,12 +14,12 @@ in
     hm'.programs.kitty = {
       enable = true;
 
-      themeFile = "Catppuccin-Mocha";
+      themeFile = "Catppuccin-${theme.flavorTitle}";
 
       # 字型由 desktop'.fonts 安裝,這裡只指定家族名。
       font = {
-        name = "Maple Mono NF";
-        size = 12;
+        name = theme.fonts.mono;
+        inherit (theme.fonts) size;
       };
 
       settings = {
