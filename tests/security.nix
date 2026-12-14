@@ -32,15 +32,16 @@ let
       udp = [ 5353 ];
     };
     iris = {
-      tcp = [
-        53
-        233
-        80
-      ];
-      udp = [
-        53
-        5353
-      ];
+      tcp = [ 233 ];
+      udp = [ 5353 ];
+      # AdGuard Home 的 DNS 與網頁只對區網介面開放。
+      interfaces.eth0 = {
+        tcp = [
+          53
+          80
+        ];
+        udp = [ 53 ];
+      };
     };
     hydra = {
       tcp = [
@@ -74,6 +75,7 @@ let
     ".config/magpie"
     ".cache/magpie"
     ".local/share/magpie"
+    ".local/state/magpie"
     ".config/mozilla"
     ".cache/mozilla"
     ".config/google-chrome"
@@ -257,6 +259,16 @@ in
     {
       expr = config.boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" or null;
       expected = null;
+    };
+
+  # mDNS 只發布主機名稱;使用者程序不得自行廣播服務。
+  mdns =
+    { config, ... }:
+    {
+      expr = lib.optionalAttrs config.services'.avahi.enable (
+        config.services.avahi.settings.publish.disable-user-service-publishing or null
+      );
+      expected = lib.optionalAttrs config.services'.avahi.enable true;
     };
 
   firewall =

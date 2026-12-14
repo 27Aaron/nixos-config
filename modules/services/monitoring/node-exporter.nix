@@ -32,6 +32,7 @@ in
     services.prometheus.exporters.node = {
       enable = true;
       inherit (cfg) port;
+      # 明示關閉;僅由下方 tailscale0 規則開放,避免上游預設變更時全域開埠。
       openFirewall = false;
       enabledCollectors = [
         "processes"

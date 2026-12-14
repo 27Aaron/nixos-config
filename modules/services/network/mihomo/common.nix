@@ -46,7 +46,8 @@ in
   inherit mrsProvider metaRules;
 
   # 此版 nixpkgs 的 toYAML 即 toJSON,改於建置期轉區塊式 YAML(無 IFD);
-  # quoteSops 為 <SOPS:…> 加引號以防含冒號破壞語法。
+  # quoteSops 為 <SOPS:…> 加引號以防含冒號破壞語法。secret 值若含引號、反斜線或換行仍會破壞 YAML,
+  # 因此 sops 內請使用 URL 或 hex 等格式。
   toBlockYaml =
     {
       pkgs,

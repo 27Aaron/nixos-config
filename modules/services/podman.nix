@@ -50,16 +50,15 @@ in
       # 以 root 執行,僅清理 rootful 儲存。
       autoPrune = {
         enable = true;
-        dates = "weekly";
         flags = pruneFlags;
       };
     };
 
     virtualisation.containers = {
-      # k8s-file 預設無大小上限;改走 journald 共用容量上限。
+      # 固定 journald,避免上游回退到無大小上限的 k8s-file,並共用 journal 容量上限。
       containersConf.settings.containers.log_driver = "journald";
 
-      # 上游預設無搜尋清單,短名稱(如 nginx)會解析失敗。
+      # shortnames 只涵蓋常見官方映像;其餘 user/image 短名稱需要預設搜尋清單。
       registries.settings.unqualified-search-registries = [ "docker.io" ];
     };
 
