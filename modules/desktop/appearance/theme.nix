@@ -114,6 +114,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    desktop'.dconf.enable = lib.mkDefault true;
+
     hm'.qt = {
       enable = true;
       platformTheme.name = "gtk3";

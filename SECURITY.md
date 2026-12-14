@@ -9,7 +9,7 @@
 | 控制 | 位置 | 測試 |
 |---|---|---|
 | 沒有 Nix 受信任使用者，daemon 只限 `@wheel`，必須有簽章 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-trust`、`daemon-access` |
-| 受信任 substituter 與金鑰的清單 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-caches` |
+| 受信任 substituter 與金鑰的清單（`numtide` 只在使用 `llm-agents` 的主機啟用） | [`modules/core/nix.nix`](modules/core/nix.nix)、[`modules/development/agents/default.nix`](modules/development/agents/default.nix) | `nix-caches` |
 | sshd：只接受金鑰，除非 `services'.openssh.rootLogin` 否則不允許 root 登入，不允許 X11 轉送 | [`modules/services/network/openssh.nix`](modules/services/network/openssh.nix) | `ssh` |
 | 各主機防火牆對外連接埠與 `extraInputRules` 的清單 | 開啟連接埠的服務 | `firewall` |
 | 設定裡沒有密碼或雜湊；密碼在建立使用者之前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |

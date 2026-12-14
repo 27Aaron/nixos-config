@@ -1,7 +1,4 @@
 {
-  config,
-  lib,
-  pkgs,
   vars,
   ...
 }:
@@ -13,7 +10,7 @@
       settings = {
         user = {
           name = vars.fullName;
-          email = "85681241+27Aaron@users.noreply.github.com";
+          inherit (vars) email;
         };
 
         fetch.prune = true;
@@ -35,17 +32,5 @@
     };
   };
 
-  hm'.home.packages = [
-    pkgs.gh
-    pkgs.git-trim
-  ];
-
   hm'.home.shellAliases.gs = "git status";
-
-  preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
-    {
-      directory = ".config/gh";
-      mode = "0700";
-    }
-  ];
 }

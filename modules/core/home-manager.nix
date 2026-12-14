@@ -24,9 +24,6 @@
     };
 
     programs.home-manager.enable = true;
-
-    programs.man.enable = false;
-    manual.manpages.enable = false;
   };
 
   preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [

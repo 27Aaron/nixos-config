@@ -13,6 +13,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    desktop'.dconf.enable = lib.mkDefault true;
+
     # programs.niri 只註冊 Nautilus 的 D-Bus 服務;須裝進系統,.desktop 檔
     # 才會出現在 XDG_DATA_DIRS,供 mime-apps 與 portal 使用。
     environment.systemPackages = [
