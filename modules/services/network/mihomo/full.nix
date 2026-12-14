@@ -11,6 +11,7 @@ let
     testUrl
     mrsProvider
     metaRules
+    toBlockYaml
     base
     rejectRuleProviders
     rejectRules
@@ -110,7 +111,7 @@ let
     "RULE-SET,twitter_ip,Twitter,no-resolve"
   ];
 
-  mihomoConfig = lib.generators.toYAML { } (
+  mihomoConfig =
     base {
       inherit (cfg)
         port
@@ -175,24 +176,14 @@ let
           "RULE-SET,proxy,Proxies"
           "MATCH,Proxies"
         ];
-    }
-  );
+    };
 
-  # toYAML 在這版 nixpkgs 就是 toJSON,模板會是一行。sops 讀的是 file,
-  # 佔位符在啟動時才替換,所以建置期轉成區塊式 YAML 不用 IFD。
-  # yj 不會給 <SOPS:…> 加引號,替換進來的網址或密鑰若含冒號會弄壞 YAML。
-  mihomoConfigFile =
-    pkgs.runCommand "mihomo.yaml"
-      {
-        nativeBuildInputs = [ pkgs.yj ];
-        passAsFile = [ "json" ];
-        json = mihomoConfig;
-      }
-      ''
-        yj -jy < "$jsonPath" \
-          | sed -e 's/<SOPS:\([0-9a-f]\{64\}\):PLACEHOLDER>/"<SOPS:\1:PLACEHOLDER>"/g' \
-          > "$out"
-      '';
+  mihomoConfigFile = toBlockYaml {
+    inherit pkgs;
+    name = "mihomo.yaml";
+    data = mihomoConfig;
+    quoteSops = true;
+  };
 in
 {
   options.services'.mihomo = {

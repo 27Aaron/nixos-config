@@ -13,7 +13,10 @@
     gaming.enable = true;
   };
 
-  hardware'.yubikey.enable = true;
+  hardware'.yubikey = {
+    enable = true;
+    gui.enable = true;
+  };
 
   desktop' = {
     claude-desktop.enable = true;

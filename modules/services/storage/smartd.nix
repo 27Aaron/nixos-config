@@ -13,12 +13,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = with pkgs; [
-      dmidecode
-      lm_sensors
-      smartmontools
-      usbutils
-    ];
+    environment.systemPackages = [ pkgs.smartmontools ];
 
     services.smartd = {
       enable = true;
@@ -27,7 +22,8 @@ in
         "--interval=21600"
         "--savestates=/var/lib/smartmontools/smartd."
       ];
-      notifications.systembus-notify.enable = true;
+      # 桌面主機才轉送通知到桌面環境,伺服器不帶入桌面相依。
+      notifications.systembus-notify.enable = lib.mkDefault config.profiles'.desktop.enable;
     };
 
     systemd.services.smartd.serviceConfig = {
