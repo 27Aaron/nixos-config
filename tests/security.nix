@@ -158,6 +158,8 @@ let
 
   # 必須包在 nixpak 沙箱裡安裝的程式,值為比對套件名稱的正規表示式。
   sandboxedApps = {
+    chrome = "google-chrome.*";
+    firefox = "firefox.*";
     nagram = "nagram.*";
   };
 
