@@ -11,7 +11,7 @@ in
       programs.dconf.enable = true;
     })
 
-    # GTK 應用與 Nautilus 執行時寫入的狀態;未以 dconf.settings 宣告,無法由設定重建。
+    # GTK 應用與 Nautilus 執行期狀態(非宣告式,無法重建)。
     (lib.mkIf (cfg.enable || config.programs.dconf.enable) {
       preservation'.user.directories = [
         {

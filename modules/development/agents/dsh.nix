@@ -10,7 +10,7 @@ let
 
   dsh = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh;
 
-  # dsh 不接受萬用字元位址,--host 一律指定單一具體的本機 IP。
+  # dsh 僅接受單一具體本機 IP,不接受萬用字元。
   webOnLan =
     !(builtins.elem cfg.web.bind [
       "localhost"
@@ -31,10 +31,9 @@ in
         default = "127.0.0.1";
         example = "10.10.10.254";
         description = ''
-          Address for `dsh --profile web --host`. dsh accepts one concrete local
-          IP and rejects wildcards. A non-loopback address is served over plain
-          HTTP, and the startup token is its only gate, so the network it is
-          reachable from has to be trusted.
+          Local IP for `dsh --profile web --host` (wildcards are rejected).
+          Non-loopback binds serve plain HTTP gated only by the startup token;
+          use only on a trusted network.
         '';
       };
 
@@ -49,9 +48,8 @@ in
         default = [ ];
         example = [ "selene.local" ];
         description = ''
-          Extra authorities for `dsh --profile web --trusted-host`, one flag per
-          entry. The Host/Origin fence accepts the bind address itself; browsing
-          by hostname requires naming that hostname here.
+          Extra authorities passed via `--trusted-host`. Required when browsing
+          by hostname rather than the bind address.
         '';
       };
     };
@@ -90,7 +88,7 @@ in
     })
 
     (lib.mkIf (cfg.enable && cfg.web.enable) {
-      # 使用者服務要在沒有人登入時於開機就啟動。
+      # 無人登入時於開機即啟動使用者服務。
       user'.linger = lib.mkDefault true;
 
       hm'.systemd.user.services.dsh-web = {
@@ -119,9 +117,8 @@ in
           RestartSec = 5;
           NoNewPrivileges = true;
           UMask = "0077";
-          # 每次啟動都會產生新的登入權杖並印在 `dsh web:` 行;服務沒有終端,
-          # 用 `journalctl --user -u dsh-web -o cat` 檢視。API 金鑰留在
-          # ~/.dsh/.credentials.yaml,隨 .dsh 持久化,絕不放進這份設定。
+          # 每次啟動產生新登入權杖,以 journalctl --user -u dsh-web -o cat 檢視;
+          # API key 隨 ~/.dsh 持久化。
         };
 
         Install.WantedBy = [ "default.target" ];

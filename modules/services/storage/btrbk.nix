@@ -23,10 +23,9 @@ in
       }
     ];
 
-    # 上游模組以 btrbk 帳號執行,經由 sudo 規則呼叫 btrfs;因此不能開啟
-    # security.sudo.execWheelOnly,否則快照會失敗。
+    # 上游以 btrbk 帳號透過 sudo 呼叫 btrfs,故不可開啟 security.sudo.execWheelOnly。
     services.btrbk = {
-      # 降低清理舊快照時的優先權,開機補跑時才不會拖慢系統。
+      # 降低清理舊快照優先權,避免開機補跑拖慢系統。
       niceness = 15;
       ioSchedulingClass = "idle";
 
@@ -51,7 +50,7 @@ in
       "/snapshots"
     ];
 
-    # 服務使用者 btrbk 的家目錄,同時是它的 systemd StateDirectory。
+    # btrbk 服務帳號家目錄兼 systemd StateDirectory。
     preservation'.os.directories = [
       {
         directory = "/var/lib/btrbk";

@@ -15,15 +15,15 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether to apply the nixos-bootstrap disk layout: one plain Btrfs disk
-        on /dev/sda with GRUB and no encryption, built by hardware'.disko.
+        Whether to apply the plain Btrfs /dev/sda + GRUB layout via
+        hardware'.disko.
       '';
     };
 
     zramMemoryMax = lib.mkOption {
       type = lib.types.ints.positive;
       default = 2 * 1024 * 1024 * 1024 + 1024 * 1024;
-      description = "zram swap cap in bytes. Defaults to 2049 MiB (2 GiB + 1 MiB).";
+      description = "zram swap cap in bytes (default: 2049 MiB).";
     };
   };
 
@@ -35,7 +35,7 @@ in
       useNetworkd = lib.mkDefault true;
     };
 
-    # networkd 模組以 mkDefault(1000)開啟 resolved;用 999 蓋過它,同時讓主機仍可用一般賦值開啟。
+    # networkd 以 mkDefault(1000)開啟 resolved;用 999 關閉且仍允許主機直接覆寫。
     services.resolved.enable = lib.mkOverride 999 false;
 
     boot = {
@@ -46,15 +46,12 @@ in
       ];
 
       initrd = {
-        # -19 對這份 virtio initrd 只少幾個 MiB,每次重建卻慢一截。預設等級
-        # 加上 -T0 用滿核心即可。
+        # 預設壓縮等級加 -T0 即可;-19 只省數 MiB 卻大幅拖慢重建。
         compressor = "zstd";
         compressorArgs = [ "-T0" ];
 
-        # 內容同 profiles/qemu-guest.nix,但拿掉 virtio_balloon:下方的 install
-        # 規則會讓 modprobe 成功卻不載入,留在清單裡只是每次開機空跑一次。
-        # 不直接匯入那份設定:它沒有條件,所有主機都會帶進來,實體機的 initrd
-        # 就多了 virtio 驅動,並在開機時載入 virtio_gpu 等模組。
+        # 比照 profiles/qemu-guest.nix 並移除 virtio_balloon(見下方 install 規則);
+        # 不直接匯入因該設定會無條件套用至所有主機。
         availableKernelModules = [
           "virtio_net"
           "virtio_pci"
@@ -88,7 +85,7 @@ in
       memoryMax = lib.mkDefault cfg.zramMemoryMax;
     };
 
-    # /run 是 tmpfs,易失日誌直接吃客體機記憶體;持久日誌的模組預設 2G 對小磁碟的 VM 也偏多。
+    # /run 為 tmpfs,收緊日誌上限避免佔滿 VM 記憶體與小磁碟。
     core'.logging = {
       journalMaxUse = lib.mkDefault "256M";
       journalRuntimeMaxUse = lib.mkDefault "16M";
@@ -96,14 +93,13 @@ in
 
     hardware'.persistence.enable = lib.mkDefault true;
 
-    # 宿主機透過 balloon 回收記憶體時,會讓記憶體本來就少的 VM 不夠用。
-    # 只靠 blacklist 擋不住明確的 modprobe,要同時有 install 規則。
+    # 停用 balloon 避免宿主機回收低記憶體 VM;僅 blacklist 無法擋住明確 modprobe,須加 install 規則。
     boot.blacklistedKernelModules = [ "virtio_balloon" ];
     boot.extraModprobeConfig = ''
       install virtio_balloon ${pkgs.coreutils}/bin/true
     '';
 
-    # Proxmox 透過 guest agent 正常關機並回報 IP。
+    # 供 Proxmox 正常關機與回報 IP。
     services.qemuGuest.enable = true;
   };
 }

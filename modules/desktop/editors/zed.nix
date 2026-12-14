@@ -23,9 +23,9 @@ in
         "toml"
       ];
 
-      # 與既有 settings.json 合併,同名項目以此為準。
+      # 與既有 settings.json 合併,同名鍵以此為準。
       userSettings = {
-        # 由 Nix 負責更新。
+        # 由 Nix 管理更新。
         auto_update = false;
 
         telemetry = {
@@ -36,8 +36,7 @@ in
         base_keymap = "Zed";
         hour_format = "hour24";
 
-        # 全部信任的話,開啟惡意倉庫就會套用它的設定並啟動語言與 MCP 伺服器。
-        # 須明確寫 false:合併不會移除 settings.json 裡既有的鍵。
+        # 停用全域信任以防開啟惡意倉庫直接啟動語言或 MCP 伺服器;須明寫 false(合併不刪既有鍵)。
         session.trust_all_worktrees = false;
 
         theme = {
@@ -75,8 +74,7 @@ in
 
         load_direnv = "shell_hook";
 
-        # 語言伺服器優先使用 PATH 上的版本;Zed 自行下載的二進位在 NixOS 上
-        # 通常無法執行。
+        # 優先使用 PATH 上的語言伺服器,Zed 自行下載的二進位在 NixOS 上通常無法執行。
         lsp =
           lib.genAttrs
             [
@@ -99,7 +97,7 @@ in
           ];
           formatter.external = {
             command = "nixfmt";
-            # 從標準輸入讀取需明確傳入 '-'。
+            # 從 stdin 讀取須明確傳入 '-'。
             arguments = [ "-" ];
           };
           format_on_save = "on";

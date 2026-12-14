@@ -37,11 +37,10 @@ let
   '';
 in
 {
-  # 只在呼叫期間載入:acpi_call 讓 root 能執行任意 ACPI 方法。
+  # 僅於執行期間載入:acpi_call 允許 root 呼叫任意 ACPI 方法。
   boot.extraModulePackages = [ config.boot.kernelPackages.acpi_call ];
 
-  # EC 每次上電都把燈打開,休眠恢復也是重新上電。睡眠類 target 要等系統醒來
-  # 才算到達,排在它們之後就會在恢復時執行。
+  # EC 每次上電(含休眠恢復)皆開啟背光;排在睡眠 target 之後於恢復時執行。
   systemd.services.keyboard-backlight-off = {
     description = "Turn off the keyboard backlight";
     wantedBy = [ "multi-user.target" ] ++ sleepTargets;

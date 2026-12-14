@@ -128,12 +128,11 @@ in
       };
     };
 
-    # Kvantum 只掃描設定目錄下的主題子目錄,因此直接連結主題目錄。
+    # Kvantum 僅掃描設定目錄下的主題子目錄,故直接連結。
     hm'.xdg.configFile."Kvantum/catppuccin-${cfg.flavor}-${cfg.accent}".source =
       "${kvantumTheme}/share/Kvantum/catppuccin-${cfg.flavor}-${cfg.accent}";
 
-    # 圖示用 Papirus-Dark(nixpkgs 沒有 Catppuccin 圖示)。GTK3 的深色偏好寫在
-    # extraConfig;GTK4 不讀這個鍵,深淺色由 Noctalia 決定。
+    # 圖示用 Papirus-Dark(nixpkgs 無 Catppuccin 圖示)。GTK3 深色偏好寫在 extraConfig;GTK4 由 Noctalia 決定。
     hm'.gtk = {
       enable = true;
 

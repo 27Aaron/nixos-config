@@ -15,7 +15,7 @@ in
     services.fail2ban = {
       enable = true;
       bantime = "1h";
-      # 十分鐘內失敗五次才封禁;密碼登入已關閉,放寬次數以免誤封。
+      # 10 分鐘內失敗 5 次封禁(已關密碼登入,放寬以免誤封)。
       maxretry = 5;
       bantime-increment = {
         enable = true;
@@ -25,7 +25,7 @@ in
       jails.DEFAULT.settings.findtime = "10m";
     };
 
-    # 保留封禁紀錄,遞增的封禁時間才不會在重開機後歸零。
+    # 保留封禁紀錄,使遞增封禁時間跨重開機延續。
     preservation'.os.directories = [
       {
         directory = "/var/lib/fail2ban";

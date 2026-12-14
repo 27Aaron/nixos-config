@@ -24,7 +24,7 @@ let
       mountOptions = btrfsOptions;
     };
 
-    # /tmp 放在磁碟而非根 tmpfs,解壓大檔時才不會撐滿根目錄;開機時由 cleanOnBoot 清空。
+    # /tmp 放磁碟以免大檔撐滿根 tmpfs,開機由 cleanOnBoot 清空。
     "@tmp" = {
       mountpoint = "/tmp";
       mountOptions = btrfsOptions ++ [
@@ -39,8 +39,7 @@ let
       mountOptions = btrfsOptions;
     };
   }
-  # 遊戲庫可以重新下載,獨立成 subvolume 才不會被 btrbk 隨 @persistent 快照,
-  # 每次遊戲更新都留下數十 GB 的舊版本。安裝後要把根目錄交給使用者一次:
+  # 遊戲庫獨立為 subvolume 以避開 @persistent 快照。安裝後執行一次:
   #   sudo chown <user>:users /btr_pool/@games && sudo chmod 0700 /btr_pool/@games
   // lib.optionalAttrs cfg.games.enable {
     "@games" = {
@@ -75,7 +74,7 @@ let
     ];
     inherit subvolumes;
   };
-  # GPT partlabel 由屬性名生成(disk-main-<name>),改名會讓 fstab 與 crypttab 找不到裝置。
+  # GPT partlabel 由屬性名生成(disk-main-<name>),改名會破壞 fstab 與 crypttab。
   dataPartitionName = if cfg.luks.enable then "luks" else "root";
 in
 {
@@ -121,9 +120,8 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether to enable FIDO2 unlocking for the LUKS partition. This only
-        lets the initrd use a key that is already enrolled; enroll one by hand
-        with systemd-cryptenroll, as the comment in this module describes.
+        Whether to enable FIDO2 LUKS unlock in initrd. Enroll a key manually
+        with systemd-cryptenroll.
       '';
     };
 
@@ -131,10 +129,8 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether to enable TPM2 unlocking for the LUKS partition, tried before
-        FIDO2 and the passphrase. Like FIDO2, this only lets the initrd use a
-        key that is already enrolled, bound to PCR 7, so it requires Secure
-        Boot through hardware'.lanzaboote.
+        Whether to enable TPM2 LUKS unlock in initrd (tried before FIDO2 and
+        passphrase). Bound to PCR 7; requires hardware'.lanzaboote.
       '';
     };
 
@@ -152,7 +148,7 @@ in
         message = "hardware'.disko.luks.tpm2.enable requires hardware'.disko.luks.enable.";
       }
       {
-        # 沒有 Secure Boot 時,PCR 7 不會因換掉 initrd 而改變,TPM 會照樣交出金鑰。
+        # 無 Secure Boot 時更換 initrd 不會改變 PCR 7,TPM 仍會釋放金鑰。
         assertion = cfg.luks.tpm2.enable -> config.hardware'.lanzaboote.enable;
         message = "hardware'.disko.luks.tpm2.enable requires Secure Boot through hardware'.lanzaboote.";
       }
@@ -160,24 +156,14 @@ in
 
     boot.tmp.cleanOnBoot = true;
 
-    # 磁碟 swap 只給休眠用,執行期換頁走 zram。預設 image_size 只允許映像佔
-    # RAM 的 2/5;凍結裝置時 amdgpu 會把 VRAM 搬回系統記憶體,再多用數 GiB
-    # 就以 ENOMEM 失敗。0 表示盡量寫進 swap,代價是恢復後要從 swap 讀回。
+    # 磁碟 swap 僅供休眠(執行期走 zram)。amdgpu 凍結時會將 VRAM 搬回系統記憶體,
+    # 預設 image_size(2/5 RAM)易觸發 ENOMEM,設 0 改以盡量寫入 swap。
     boot.kernel.sysfs.power.image_size = lib.mkIf (cfg.swapSize != null) 0;
 
-    # FIDO2 解鎖需要 USB HID 驅動。
-    #
-    # 登記對分割區操作,不是 /dev/mapper/crypted。開機依序嘗試 TPM2、FIDO2,
-    # 最後才問密碼;密碼槽位要保留作備援。
-    #
-    # FIDO2 一次只插一把,預設要 PIN 與觸摸;沒有鍵盤的主機加上
-    # --fido2-with-client-pin=no:
-    #   sudo systemd-cryptenroll --fido2-device=auto /dev/disk/by-partlabel/disk-main-luks
-    #
-    # TPM2 只綁 PCR 7,系統更新不必重新登記;換 Secure Boot 金鑰後加上
-    # --wipe-slot=tpm2 重新登記。不加 --tpm2-with-pin=yes 時開機不需任何秘密
-    # (見 WA-022、WA-023),主機就不能自動登入,睡眠前也必須鎖定:
-    #   sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
+    # FIDO2 解鎖需 USB HID 驅動。登記對分割區操作(開機依序嘗試 TPM2、FIDO2、密碼):
+    #   FIDO2: sudo systemd-cryptenroll --fido2-device=auto /dev/disk/by-partlabel/disk-main-luks
+    #   TPM2:  sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
+    # 無鍵盤主機 FIDO2 加 --fido2-with-client-pin=no;無 PIN 的 TPM2 見 WA-022、WA-023 與 SECURITY.md。
     boot.initrd.availableKernelModules = lib.optionals cfg.luks.fido2.enable [
       "usbhid"
       "hid_generic"
@@ -228,7 +214,7 @@ in
               ${dataPartitionName} = {
                 priority = 2;
                 size = "100%";
-                # 8309 = Linux LUKS;無加密時為 8300 = Linux filesystem。
+                # 8309 = Linux LUKS; 8300 = Linux filesystem。
                 type = if cfg.luks.enable then "8309" else "8300";
                 content =
                   if cfg.luks.enable then
@@ -245,7 +231,7 @@ in
                         ++ lib.optionals cfg.luks.tpm2.enable [ "tpm2-device=auto" ]
                         ++ lib.optionals cfg.luks.fido2.enable [
                           "fido2-device=auto"
-                          # 未插鑰匙時 5 秒後改用密碼,預設要等 30 秒。
+                          # 未插金鑰時 5 秒後改以密碼解鎖(預設 30 秒)。
                           "token-timeout=5"
                         ];
                       };

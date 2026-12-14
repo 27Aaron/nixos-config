@@ -3,9 +3,8 @@ let
   cfg = config.profiles'.desktop;
 in
 {
-  options.profiles'.desktop.enable = lib.mkEnableOption "the standard niri desktop profile (individual modules stay overridable)";
+  options.profiles'.desktop.enable = lib.mkEnableOption "the standard niri desktop profile";
 
-  # 全部使用 lib.mkDefault,主機可用一般賦值單獨關閉任一模組,不需 mkForce。
   config = lib.mkIf cfg.enable {
     desktop' = {
       greetd.enable = lib.mkDefault true;

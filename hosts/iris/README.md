@@ -1,6 +1,6 @@
 # iris
 
-Proxmox 上的 NixOS 虛擬機，擔任區網的 DNS 伺服器：AdGuard Home 對區網監聽 53，過濾廣告後轉給本機的 mosdns 做中國/國外分流。國外解析直連 Google 與 Cloudflare DoH。
+Proxmox 上的 NixOS 虛擬機，擔任區網 DNS 伺服器：AdGuard Home 對區網監聽 53 埠，過濾廣告後轉送本機 mosdns 做中國／國外分流，國外查詢直連 Google 與 Cloudflare DoH。
 
 ## 硬體
 
@@ -18,4 +18,4 @@ Proxmox 上的 NixOS 虛擬機，擔任區網的 DNS 伺服器：AdGuard Home �
 just deploy iris root@10.10.10.9
 ```
 
-初次啟動後照 `modules/services/network/adguardhome.nix` 開頭的清單完成 AdGuard Home 的精靈頁設定。
+初次啟動後依 `modules/services/network/adguardhome.nix` 註解完成 AdGuard Home 精靈設定。

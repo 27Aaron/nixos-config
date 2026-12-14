@@ -9,8 +9,7 @@ let
   runtime = path: sloth.concat' sloth.runtimeDir path;
 in
 {
-  # 程式只看得到過濾後的 D-Bus 代理:systemd 使用者服務、鑰匙圈等未列出的
-  # 服務都碰不到,否則沙箱內的程式可以請 systemd 在外面執行指令。
+  # 僅暴露過濾後的 D-Bus 代理,隔離 systemd 使用者服務與鑰匙圈,避免沙箱內透過 systemd 在外部執行指令。
   dbus.policies = {
     ${appId} = "own";
     "${appId}.*" = "own";
@@ -18,15 +17,14 @@ in
     "ca.desrt.dconf" = "talk";
     "org.freedesktop.Notifications" = "talk";
     "org.kde.StatusNotifierWatcher" = "talk";
-    # 檔案選擇器、開啟連結、深淺色設定都經過 portal;截圖、相機這類敏感操作
-    # 由 portal 詢問使用者。
+    # 檔案選擇、開啟連結與深淺色偏好經由 portal;截圖與相機等敏感權限由 portal 確認。
     "org.freedesktop.portal.Desktop" = "talk";
     "org.freedesktop.portal.Documents" = "talk";
     "org.freedesktop.portal.Fcitx" = "talk";
     "org.freedesktop.portal.Fcitx.*" = "talk";
     "org.a11y.Bus" = "see";
   }
-  # 系統匣圖示以 StatusNotifierItem-<PID>-<n> 註冊,沙箱內的 PID 很小。
+  # 系統匣以 StatusNotifierItem-<PID>-<n> 註冊,沙箱內 PID 較小。
   // lib.listToAttrs (
     map (pid: lib.nameValuePair "org.kde.StatusNotifierItem-${toString pid}-1" "own") (lib.range 2 29)
   );
@@ -48,9 +46,8 @@ in
       (sloth.concat' sloth.xdgCacheHome "/mesa_shader_cache")
     ];
 
-    # 只掛這兩個 socket,不掛整個 $XDG_RUNTIME_DIR:裡面還有 niri 的控制
-    # socket(可執行任意程式)、ssh-agent 與 GPG agent。PulseAudio 不用內建的
-    # sockets.pulse:它以唯讀掛載目錄,libpulse 會因無法 chmod 而失敗。
+    # 僅掛載此二 socket,不掛整個 $XDG_RUNTIME_DIR(內含 niri 控制 socket 與
+    # SSH/GPG agent)。不用 sockets.pulse,因其唯讀掛載會導致 libpulse chmod 失敗。
     sockets = {
       wayland = true;
       pipewire = true;

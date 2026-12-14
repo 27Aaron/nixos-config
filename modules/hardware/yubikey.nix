@@ -19,12 +19,12 @@ in
     programs.yubikey-touch-detector.enable = lib.mkIf cfg.gui.enable true;
 
     environment.systemPackages = [
-      # 提供 fido2-token:查看 FIDO2 憑證、設定 PIN。
+      # 提供 fido2-token。
       pkgs.libfido2
     ]
     ++ lib.optional cfg.gui.enable pkgs.yubioath-flutter;
 
-    # OATH 憑證存於鑰匙本身,這裡只保留應用程式設定。
+    # OATH 憑證存於硬體金鑰,此處僅保留 App 設定。
     preservation'.user.directories = lib.mkIf cfg.gui.enable [
       {
         directory = ".local/share/com.yubico.yubioath";
@@ -32,11 +32,10 @@ in
       }
     ];
 
-    # 通用 U2F/FIDO 裝置權限;YubiKey 專用規則由 yubikey-manager 提供。
+    # 通用 U2F/FIDO 權限(YubiKey 規則由 yubikey-manager 提供)。
     services.udev.packages = [ pkgs.libfido2 ];
 
-    # libfido2 的 udev 規則指定 GROUP="plugdev",存取權實際由 uaccess 授予;
-    # 見 WA-011。
+    # libfido2 udev 規則引用 GROUP="plugdev"(實際權限由 uaccess 授予);見 WA-011。
     users.groups.plugdev = { };
   };
 }

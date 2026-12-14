@@ -18,7 +18,7 @@ in
 
     hm'.xdg.mimeApps.defaultApplicationPackages = [ magpie ];
 
-    # 系統匣程式同時提供本機閘道,關掉視窗也要繼續跑。
+    # 系統匣程式兼任本機閘道,關閉視窗仍須背景常駐。
     hm'.systemd.user.services.magpie = {
       Unit = {
         Description = "magpie menu bar and local model gateway";
@@ -35,10 +35,9 @@ in
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
-    # 同時擔任本機模型閘道與系統匣服務,不放進 nixpak 沙箱。
-    # 金鑰與用量在 .config/magpie,WebKit 資料在 .local/share/magpie;
-    # ~/.cache/magpie 含 agents/sessions 狀態,清理時保留 agents-state.json
-    # 與 sessions.json 即可。
+    # 兼任本機模型閘道與系統匣服務,不放進 nixpak 沙箱。
+    # 金鑰與用量位於 .config/magpie,WebKit 資料位於 .local/share/magpie;
+    # 清理 .cache/magpie 時保留 agents-state.json 與 sessions.json。
     preservation'.user.directories = [
       {
         directory = ".config/magpie";

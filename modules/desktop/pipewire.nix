@@ -21,7 +21,7 @@ in
 
     security.rtkit.enable = lib.mkIf cfg.enable true;
 
-    # 依服務的最終狀態而非本模組開關,上游模組也可能啟用它。
+    # 依最終服務狀態判斷,上游模組亦可能啟用。
     preservation'.user.directories = lib.mkIf config.services.pipewire.enable [
       {
         directory = ".config/pulse";

@@ -19,8 +19,7 @@ in
       enable = lib.mkEnableOption "Preservation for an ephemeral NixOS root";
     };
 
-    # 各模組直接登記到 preservation'.os / preservation'.user,不必各自重複檢查
-    # hardware'.persistence.enable;未啟用持久化時不會轉送到 preservation。
+    # 各模組直接登記於此,由本模組在 persistence 啟用時統一轉送。
     preservation' = {
       os = {
         directories = lib.mkOption {
@@ -51,7 +50,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # initrd 就要掛上持久分割區,才能及早提供 machine-id。
+    # 須於 initrd 掛載以提早提供 machine-id。
     fileSystems."/persistent".neededForBoot = true;
 
     preservation = {
@@ -87,7 +86,7 @@ in
         }
         "/var/log"
         {
-          # 放在持久卷以免佔用根 tmpfs;所有人可寫,比照 /tmp 加上 nosuid、nodev。
+          # 置於持久卷避開根 tmpfs,比照 /tmp 加 nosuid、nodev。
           directory = "/var/tmp";
           mode = "1777";
           mountOptions = [
@@ -110,12 +109,12 @@ in
       # Managed by Preservation.
     '';
 
-    # /var/tmp 在持久卷上,開機時清空(systemd 預設只清 30 天前的檔案)。
+    # 持久卷上的 /var/tmp 於開機清空(systemd 預設僅清 30 天前檔案)。
     systemd.tmpfiles.rules = [
       "D! /var/tmp 1777 root root"
     ];
 
-    # bind 掛載配方下 systemd-machine-id-commit 必然失敗且無作用,予以抑制。
+    # bind mount 下 systemd-machine-id-commit 必然失敗,予以抑制。
     systemd.suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];
   };
 }

@@ -15,8 +15,7 @@ let
 
   nagram = inputs.nagram.packages.${pkgs.stdenv.hostPlatform.system}.nagram-desktop;
 
-  # FHS 環境本身會掛入整個家目錄與 /run,不是沙箱;包在 nixpak 裡之後,
-  # 內層只看得到外層放行的路徑。其他檔案經檔案選擇器的 portal 取用。
+  # FHS 環境本身會掛入整個家目錄與 /run;外層包 nixpak 後僅可見放行路徑,其餘檔案經 portal 取用。
   sandboxed = mkNixPak {
     config =
       { sloth, ... }:
@@ -32,8 +31,7 @@ let
 
         bubblewrap.bind.rw = [
           (sloth.mkdir (sloth.concat' sloth.xdgDataHome "/NagramDesktop"))
-          # Nagram 設定裡的下載位置要指向這裡;沙箱內的家目錄是 tmpfs,存到
-          # 其他路徑的檔案會在關閉後消失。
+          # 下載路徑須指向此目錄,沙箱內家目錄為 tmpfs,存他處關閉即遺失。
           (sloth.mkdir (sloth.concat' sloth.xdgDownloadDir "/Telegram"))
         ];
       };
@@ -43,10 +41,10 @@ in
   options.desktop'.nagram.enable = lib.mkEnableOption "the Nagram Telegram client";
 
   config = lib.mkIf cfg.enable {
-    # env 會把桌面捷徑與 D-Bus 服務檔裡的執行檔換成沙箱版本。
+    # env 將桌面捷徑與 D-Bus 服務檔的執行檔替換為沙箱版本。
     hm'.home.packages = [ sandboxed.config.env ];
 
-    # 工作階段與設定;tdata 等同帳號登入權限。
+    # 工作階段與設定(tdata 等同帳號登入權限)。
     preservation'.user.directories = [
       {
         directory = ".local/share/NagramDesktop";

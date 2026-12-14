@@ -18,7 +18,7 @@ in
       interval = "*-*-01 04:00:00";
     };
 
-    # 上次掃描的結果存在這裡,重開機後 `btrfs scrub status` 才查得到。
+    # 保留掃描紀錄,供重開機後執行 btrfs scrub status 查詢。
     preservation'.os.directories = [
       "/var/lib/btrfs"
     ];

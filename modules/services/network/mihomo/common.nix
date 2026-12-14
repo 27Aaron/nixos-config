@@ -2,8 +2,7 @@
 let
   metaRules = "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo";
 
-  # behavior 是必填欄位,缺少會在啟動時直接失敗;geosite 的 .mrs 是
-  # domain 集合,geoip 的 .mrs 是 ipcidr 集合,兩種二進位格式不能混用。
+  # behavior 為必填(缺則啟動失敗):geosite .mrs 為 domain 集合,geoip .mrs 為 ipcidr 集合,不可混用。
   mrsProvider = name: behavior: url: {
     inherit name behavior url;
     type = "http";
@@ -22,7 +21,7 @@ let
     "https://doh.pub/dns-query#DIRECT"
   ];
 
-  # 區網與鏈路本地位址不進 TUN,SSH 與內部服務才不會被繞進代理。
+  # 區網與鏈路本地位址略過 TUN,避免 SSH 與內部服務繞進代理。
   tunExcludes = [
     "10.0.0.0/8"
     "100.64.0.0/10"
@@ -46,9 +45,8 @@ in
 {
   inherit mrsProvider metaRules;
 
-  # toYAML 在這版 nixpkgs 就是 toJSON,建置期轉成區塊式 YAML 不用 IFD。
-  # quoteSops 為 true 時替 <SOPS:…> 加上引號,避免替換進來的網址或密鑰含冒號
-  # 破壞 YAML 語法。
+  # 此版 nixpkgs 的 toYAML 即 toJSON,改於建置期轉區塊式 YAML(無 IFD);
+  # quoteSops 為 <SOPS:…> 加引號以防含冒號破壞語法。
   toBlockYaml =
     {
       pkgs,

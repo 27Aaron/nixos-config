@@ -1,6 +1,6 @@
 { lib }:
 let
-  # 遞迴收集模組:一般 .nix 檔,以及含 default.nix 的子目錄(不再深入)。
+  # 遞迴收集一般 .nix 檔與含 default.nix 的子目錄(不深入該目錄)。
   listModules =
     dir:
     lib.pipe (builtins.readDir dir) [

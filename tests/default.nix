@@ -6,7 +6,7 @@
 let
   cases = import ./security.nix { inherit lib; };
 
-  # 每個案例套用到每一臺主機;runTests 只執行名稱以 test 開頭的項目。
+  # 套用全部案例至各主機;runTests 僅執行 test 開頭項目。
   tests = lib.concatMapAttrs (
     hostName: host:
     lib.mapAttrs' (name: case: lib.nameValuePair "test ${hostName} ${name}" (case host)) cases
@@ -14,8 +14,7 @@ let
 
   failures = lib.debug.runTests tests;
 in
-# just check 以 --no-build 執行 flake check,建置階段才失敗的 check 不會被
-# 發現,因此在求值階段就丟出錯誤。
+# just check 使用 --no-build,須於求值階段 throw 才能攔截失敗。
 if failures == [ ] then
   pkgs.writeText "eval-tests" (lib.concatLines (lib.attrNames tests))
 else

@@ -8,7 +8,7 @@ let
   cfg = config.desktop'.fcitx5;
   theme = config.desktop'.theme;
 
-  # fcitx5 以 themes/<目錄名>/theme.conf 識別主題,目錄名須與下方 Theme 的值一致。
+  # 主題以 themes/<目錄名>/theme.conf 識別,目錄名須與下方 Theme 一致。
   mellow-themes = pkgs.fetchFromGitHub {
     owner = "sanweiya";
     repo = "fcitx5-mellow-themes";
@@ -66,7 +66,7 @@ in
       };
     };
 
-    # 只連結主題目錄;fcitx5 的使用者資料目錄保持可寫,詞庫才能存下來。
+    # 僅連結主題目錄,維持資料目錄可寫以保存詞庫。
     hm'.xdg.dataFile = {
       "fcitx5/themes/mellow-wechat".source = "${mellow-themes}/mellow-wechat";
       "fcitx5/themes/mellow-wechat-dark".source = "${mellow-themes}/mellow-wechat-dark";
@@ -79,7 +79,7 @@ in
           - schema: rime_ice
     '';
 
-    # Rime 詞庫保存使用者打字歷史,只限本人讀取。
+    # Rime 詞庫含輸入歷史,設 0700。
     preservation'.user.directories = [
       {
         directory = ".config/fcitx5";

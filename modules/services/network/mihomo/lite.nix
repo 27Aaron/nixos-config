@@ -31,11 +31,11 @@ let
         tun
         ;
       inherit foreignDNS;
-      # 首次種入時由 mihomo-config 換成隨機密鑰,不把機密寫進 Nix store。
+      # 首次初始化時由 mihomo-config 替換為隨機密鑰,不進 Nix store。
       secret = "__MIHOMO_SECRET_PLACEHOLDER__";
     }
     // {
-      # 沒有訂閱。節點之後直接寫進種下的檔案,include-all 會帶進 Proxy。
+      # 不帶訂閱;節點直接寫入初始化後的設定檔,由 include-all 帶入 Proxy。
       proxy-groups = [
         {
           name = "Proxy";
@@ -53,7 +53,7 @@ let
       rules = rejectRules ++ directRules ++ [ "MATCH,Proxy" ];
     };
 
-  # 檔首說明留給之後手動改的人;屬性集沒有書寫順序,鍵會按名稱排序。
+  # 檔首說明供後續手動維護參考;屬性集鍵會依名稱排序。
   initialConfig = toBlockYaml {
     inherit pkgs;
     name = "mihomo-lite-initial.yaml";
@@ -71,10 +71,9 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether to run mihomo as a plain global proxy (basic ad, private, and
-        China-direct rules, everything else into a single Proxy group). The
-        config is seeded once at /etc/mihomo/config.yaml and hand-edited
-        afterwards.
+        Whether to run mihomo as a plain global proxy (ad, private, and
+        China-direct rules, plus a single Proxy group). Seeded once at
+        /etc/mihomo/config.yaml and hand-edited afterwards.
       '';
     };
 
@@ -82,9 +81,8 @@ in
       type = lib.types.port;
       default = 7890;
       description = ''
-        Mixed (HTTP/SOCKS) proxy port; baked into the seeded config and
-        opened in the firewall when allowLan is on. After the seed exists,
-        change the port in the file itself.
+        Mixed (HTTP/SOCKS) proxy port baked into the initial config and opened
+        when allowLan is on; edit the config file directly after seeding.
       '';
     };
 
@@ -92,9 +90,8 @@ in
       type = lib.types.port;
       default = 9090;
       description = ''
-        external-controller port; zashboard is served on the same port under
-        /ui. Baked into the seeded config and opened in the firewall when
-        allowLan is on.
+        external-controller port (zashboard at /ui), baked into the initial
+        config and opened when allowLan is on.
       '';
     };
 
@@ -102,9 +99,8 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Listen on all interfaces and open the firewall, so LAN clients can
-        use this host as their proxy and reach the dashboard. Also baked into
-        the seeded config.
+        Listen on all interfaces and open the firewall for LAN clients; baked
+        into the initial config.
       '';
     };
 
@@ -112,9 +108,8 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-        Whether the seeded config enables TUN and the service is granted
-        CAP_NET_ADMIN. After the seed exists the file is authoritative; this
-        only matters for fresh installs.
+        Enable TUN in the initial config and grant CAP_NET_ADMIN; only applies
+        before the config is seeded.
       '';
     };
 
@@ -122,10 +117,8 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether mihomo resolves AAAA and connects over IPv6, baked into the
-        seeded config. Only turn on when the host itself has working IPv6 at
-        the kernel level; otherwise connections black-hole. After the seed
-        exists, change it in the file.
+        Resolve AAAA and connect over IPv6 in the initial config. Enable only
+        with working host IPv6; edit the file directly after seeding.
       '';
     };
   };
@@ -142,16 +135,10 @@ in
       }
     ];
 
-    # 與 full.nix 分工:那份用 sops 的訂閱做完整分流;這份種下同一套基礎
-    # 設定,但只有廣告、私有網域與中國大陸直連,以及單一 Proxy 群組,之後手動編輯。
-
-    # 只種一次,之後 /etc/mihomo/config.yaml 是權威設定,rebuild 與重開機都
-    # 不會覆寫。上游模組以 LoadCredential 在啟動時請 root 讀取 configFile,
-    # 再交給 DynamicUser 的 mihomo,因此 0600 的檔案與 0700 的目錄不影響
-    # 服務讀取;訂閱連結等機密只存在 LUKS 加密的持久卷上,不走 sops。
-    # 種子不走 activationScripts:live switch 時 preservation 的 bind mount
-    # 晚於 activation 啟動,種下的檔案會被掛載遮蔽,LoadCredential 讀不到;
-    # 改用 oneshot,明確排在掛載之後、mihomo 之前。
+    # 與 full.nix 區隔:僅初始化基礎規則與單一 Proxy 群組,之後以 /etc/mihomo/config.yaml 為準,
+    # rebuild 與重開機皆不覆寫。上游以 LoadCredential 由 root 讀取後交給 DynamicUser,故 0600/0700 不影響啟動。
+    # 不走 activationScripts(live switch 時 preservation bind mount 晚於 activation 會遮蔽檔案),
+    # 改以 oneshot 排在掛載後、mihomo 前。
     systemd.services.mihomo-config = {
       description = "Seed the hand-edited mihomo config once";
       wantedBy = [ "mihomo.service" ];
@@ -197,8 +184,7 @@ in
       tunMode = cfg.tun.enable;
     };
 
-    # 持久化整個目錄而非單一檔案:編輯器以 rename() 原子寫入,單檔 bind
-    # mount 會以 EBUSY 失敗。檔案含訂閱連結與控制器密鑰,目錄維持 0700。
+    # 持久化整個目錄以支援編輯器 rename() 原子寫入(單檔 bind mount 會報 EBUSY);含訂閱與密鑰,設 0700。
     preservation'.os.directories = [
       {
         directory = "/etc/mihomo";
@@ -213,7 +199,6 @@ in
       ];
     };
 
-    # 不需要另外登記持久化:上游模組用 DynamicUser,狀態在
-    # /var/lib/private/mihomo,已由 hardware'.persistence 涵蓋。
+    # 不另登記持久化:DynamicUser 狀態位於 /var/lib/private/mihomo(已由 hardware'.persistence 涵蓋)。
   };
 }

@@ -23,13 +23,12 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ pkgs.trash-cli ];
 
-    # 家目錄的回收桶在 tmpfs 上,重開機即清空;各持久化目錄中的 .Trash-$uid
-    # 則會一直累積,檔案總管也不會一併顯示,因此定期清理。
+    # 家目錄回收桶在 tmpfs 上會隨重開機清空,但持久目錄的 .Trash-$uid 會持續累積且
+    # 不顯示於檔案總管,故定期清理。
     systemd.services.trash-empty = {
       description = "Purge trash items older than ${toString cfg.retentionDays} days";
 
-      # .Trash-$uid 位於 preservation 的 bind 掛載內,而這些掛載不排在
-      # local-fs.target 之後,所以兩者都要等。
+      # .Trash-$uid 位於 preservation bind mount 內(不排在 local-fs.target 之後),須同時等待兩者。
       after = [
         "local-fs.target"
       ]
