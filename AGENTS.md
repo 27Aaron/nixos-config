@@ -1,6 +1,6 @@
 # Agent Instructions
 
-這個儲存庫是 NixOS 主機的 Nix flake。根目錄是 tmpfs：每次開機都會清空，只有登記到 [preservation](https://github.com/nix-community/preservation) 模組的狀態會留下，存放在以 LUKS 加密的 Btrfs 磁碟區上。設定要保持宣告式、可組合，並且在部署前就能驗證。
+這個儲存庫是 NixOS 主機的 Nix flake。根目錄是 tmpfs：每次開機都會清空，只有登記到 [preservation](https://github.com/nix-community/preservation) 模組的狀態會留下，存放在 Btrfs 磁碟區上（實體機以 LUKS 加密，KVM 虛擬機為不加密 Btrfs）。設定要保持宣告式、可組合，並且在部署前就能驗證。
 
 ## Repository layout
 
@@ -14,6 +14,7 @@
 | [`modules/hardware/`](modules/hardware/)、[`modules/services/`](modules/services/) | 伺服器也可能用到的系統模組，可開關 |
 | [`modules/development/`](modules/development/) | 開發環境、工具鏈與 AI agent，伺服器與桌面都能用，可開關 |
 | [`modules/desktop/`](modules/desktop/) | 只有桌面才用的模組，可開關 |
+| [`modules/profiles/`](modules/profiles/) | 以 `lib.mkDefault` 組合的主機角色預設，可開關 |
 | [`tests/`](tests/) | `just check` 執行的 eval 測試 |
 | [`vars/`](vars/) | 共用的非機密值 |
 | [`SECURITY.md`](SECURITY.md) | 安全控制與對應測試、flake 輸入、機密與更新流程 |
@@ -29,7 +30,7 @@
 
 - 模組由 [`lib/default.nix`](lib/default.nix) 的 `listModules` 自動收集；含 `default.nix` 的子目錄只透過該檔載入。
 - 模組放在它能運作的最通用層級，順序見 [`modules/README.md`](modules/README.md)。
-- 所有模組都是 NixOS 模組。使用者層的設定透過 `hm'`（`home-manager.users.<使用者>` 的別名）寫在同一個檔案裡，與該程式的系統設定和持久化放在一起，不另外分出 Home Manager 模組。
+- 所有模組都是 NixOS 模組。使用者層的設定透過 `hm'`（`home-manager.users.<使用者>` 的別名）與 `user'`（`users.users.<使用者>` 的別名）寫在同一個檔案裡，與該程式的系統設定和持久化放在一起，不另外分出 Home Manager 模組。
 - `core/` 底下的模組一律生效，沒有 `enable` 選項。其他模組預設關閉，選項命名空間與 `enable` 開關比照相鄰的模組。
 - 一個檔案只放一個程式或一件事。一個檔案放不下時，改成以 `default.nix` 為入口的目錄。
 

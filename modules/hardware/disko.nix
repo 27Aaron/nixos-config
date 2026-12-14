@@ -171,12 +171,12 @@ in
     # 最後才問密碼;密碼槽位要保留作備援。
     #
     # FIDO2 一次只插一把,預設要 PIN 與觸摸;沒有鍵盤的主機加上
-    # --fido2-with-client-pin=no(見 WA-022):
+    # --fido2-with-client-pin=no:
     #   sudo systemd-cryptenroll --fido2-device=auto /dev/disk/by-partlabel/disk-main-luks
     #
     # TPM2 只綁 PCR 7,系統更新不必重新登記;換 Secure Boot 金鑰後加上
-    # --wipe-slot=tpm2 重新登記。不加 --tpm2-with-pin=yes 時開機不需任何秘密,
-    # 主機就不能自動登入,睡眠前也必須鎖定:
+    # --wipe-slot=tpm2 重新登記。不加 --tpm2-with-pin=yes 時開機不需任何秘密
+    # (見 WA-022、WA-023),主機就不能自動登入,睡眠前也必須鎖定:
     #   sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
     boot.initrd.availableKernelModules = lib.optionals cfg.luks.fido2.enable [
       "usbhid"

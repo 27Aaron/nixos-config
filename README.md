@@ -30,7 +30,7 @@ A flake for NixOS hosts.
 | `hermes` | MECHREVO WUJIE 14XA, Ryzen 7 8845HS | laptop, niri desktop |
 | `janus` | Proxmox VM, 4 vCPU, 1 GB | headless server, LAN proxy with mihomo |
 | `selene` | Beelink SER6 Pro VEST, Ryzen 7 7735HS | niri desktop, also reached over SSH |
-| `hydra` | Proxmox VM, home lab | headless AI gateway with magpie and mihomo |
+| `hydra` | Proxmox VM, home lab | headless AI gateway with magpie and mihomo-lite |
 | `iris` | Proxmox VM | headless LAN DNS server with AdGuard Home and mosdns |
 
 ## Layout
