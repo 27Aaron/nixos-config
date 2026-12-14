@@ -8,14 +8,62 @@ let
   cfg = config.desktop'.mime-apps;
   d = config.desktop';
 
-  browser =
-    lib.optional d.chrome.enable "google-chrome.desktop"
-    ++ lib.optional d.firefox.enable "firefox.desktop";
-  editor =
-    lib.optional d.zed.enable "dev.zed.Zed.desktop" ++ lib.optional d.vscode.enable "code.desktop";
+  # 偏好程式排最前,其餘已啟用的程式保留為 fallback。
+  ordered =
+    preferred: candidates:
+    let
+      partitions = lib.partition (c: c.name == preferred) (lib.filter (c: c.enabled) candidates);
+    in
+    map (c: c.desktop) (partitions.right ++ partitions.wrong);
+
+  browser = ordered cfg.preferredBrowser [
+    {
+      name = "chrome";
+      enabled = d.chrome.enable;
+      desktop = "google-chrome.desktop";
+    }
+    {
+      name = "firefox";
+      enabled = d.firefox.enable;
+      desktop = "firefox.desktop";
+    }
+  ];
+
+  editor = ordered cfg.preferredEditor [
+    {
+      name = "zed";
+      enabled = d.zed.enable;
+      desktop = "dev.zed.Zed.desktop";
+    }
+    {
+      name = "vscode";
+      enabled = d.vscode.enable;
+      desktop = "code.desktop";
+    }
+  ];
 in
 {
-  options.desktop'.mime-apps.enable = lib.mkEnableOption "default applications for MIME types";
+  options.desktop'.mime-apps = {
+    enable = lib.mkEnableOption "default applications for MIME types";
+
+    preferredBrowser = lib.mkOption {
+      type = lib.types.enum [
+        "chrome"
+        "firefox"
+      ];
+      default = "chrome";
+      description = "Preferred browser for web and PDF MIME types when both Chrome and Firefox are enabled; the other stays as fallback.";
+    };
+
+    preferredEditor = lib.mkOption {
+      type = lib.types.enum [
+        "zed"
+        "vscode"
+      ];
+      default = "zed";
+      description = "Preferred editor for text and JSON MIME types when both Zed and VS Code are enabled; the other stays as fallback.";
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     # 僅綁定主機已啟用的程式,避免懸空 desktop 項目。
