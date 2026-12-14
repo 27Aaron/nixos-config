@@ -1,6 +1,6 @@
 # hydra
 
-Proxmox 上的 NixOS 虛擬機，作為家用實驗室主機：以 magpie 提供 AI 閘道與網頁介面，並以 mihomo-lite 提供代理。
+Proxmox 上的 NixOS 虛擬機，作為家用實驗室主機：magpie 提供 AI 閘道與網頁介面，mihomo-lite 提供代理。
 
 ## 硬體
 
@@ -18,7 +18,7 @@ Proxmox 上的 NixOS 虛擬機，作為家用實驗室主機：以 magpie 提供
 
 ## 部署
 
-在其他主機上建置，以 root 連入部署：
+在其他主機建置後，以 root 連入部署：
 
 ```bash
 just deploy hydra root@10.10.10.254

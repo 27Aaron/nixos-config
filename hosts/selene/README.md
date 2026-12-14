@@ -15,7 +15,7 @@ Beelink SER6 Pro VEST 迷你主機，開發與娛樂用，本機以 niri 桌面�
 
 以 lanzaboote 搭配自產金鑰簽章開機，設定步驟見 [SECURITY.md（Secure Boot）](../../SECURITY.md#secure-boot)。
 
-- 出廠韌體即處於 Setup Mode（無 PK、KEK、db，保留 dbx），不必於 BIOS 清除金鑰。
+- 出廠韌體即為 Setup Mode（無 PK、KEK、db，保留 dbx），不必在 BIOS 清除金鑰。
 - 僅登記自產金鑰（不含 Microsoft 金鑰）：TPM 事件紀錄共 125 筆，無 `EV_EFI_BOOT_SERVICES_DRIVER`，開機不載入外部 option ROM；內顯 GOP 內建於 BIOS。
 
 磁碟以 TPM2 解鎖（綁定 PCR 7，無 PIN），開機免輸入密碼或 PIN（例外紀錄見 [WORKAROUNDS.md（WA-022）](../../WORKAROUNDS.md#security-exceptions)）。

@@ -53,7 +53,7 @@ in
         "vm.unprivileged_userfaultfd" = 0;
         # 一般使用者曾藉此載入有漏洞的 n_hdlc。
         "dev.tty.ldisc_autoload" = 0;
-        # 2 連群組可寫的黏滯目錄也涵蓋。
+        # symlinks/hardlinks 用 1;fifos/regular 用 2,連群組可寫的黏滯目錄也涵蓋。
         "fs.protected_symlinks" = 1;
         "fs.protected_hardlinks" = 1;
         "fs.protected_fifos" = 2;

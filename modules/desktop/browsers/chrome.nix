@@ -48,7 +48,7 @@ in
     sandbox = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Run Google Chrome in the nixpak sandbox. 1Password must use its standalone browser extension; the desktop app helper is unavailable inside the sandbox.";
+      description = "Run Google Chrome in the nixpak sandbox. 1Password must use its standalone browser extension; the desktop helper cannot run sandboxed.";
     };
   };
 

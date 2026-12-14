@@ -1,6 +1,6 @@
 # 模組
 
-所有可重用的設定都在這裡，依用途分目錄。主機只負責開關，實作都在模組裡。
+所有可重用設定集中於此，依用途分目錄；主機只負責開關，實作都在模組裡。
 
 ```text
 modules/
@@ -22,7 +22,7 @@ modules/
 └── profiles/        # 可組合的主機角色預設（desktop、workstation、gaming、server）
 ```
 
-每個目錄都由 `hosts/default.nix` 以 `lib/default.nix` 的 `listModules` 自動收集，不必手動匯入；子目錄若含 `default.nix`，只載入該檔。
+每個目錄都由 `hosts/default.nix` 透過 `lib/default.nix` 的 `listModules` 自動收集，不必手動匯入；子目錄若含 `default.nix`，只載入該檔。
 
 ## 分類原則
 
@@ -35,7 +35,7 @@ modules/
 5. 僅桌面環境適用（登入畫面、視窗管理器、輸入法、瀏覽器等）→ `desktop/`
 6. 跨主機共用的角色組合（僅以 `lib.mkDefault` 啟用上述模組）→ `profiles/`
 
-選項命名空間取自目錄名並加單引號與上游區隔（如 `hardware'.*`、`development'.*`、`profiles'.*`）。子目錄僅作分組，不增加命名空間層級。
+選項命名空間取自目錄名，加上單引號與上游區隔（如 `hardware'.*`、`development'.*`、`profiles'.*`）；子目錄僅作分組，不增加命名空間層級。
 
 ## 使用者層設定
 
@@ -53,8 +53,8 @@ config = lib.mkIf cfg.enable {
 
 ## 開關
 
-`core/` 模組固定啟用、不設開關，僅放全主機必備項目。其餘模組預設關閉，由主機在 `default.nix` 開啟，避免伺服器引入不需要的功能。
+`core/` 模組固定啟用、不設開關，僅放全主機必備項目；其餘模組預設關閉，由主機在 `default.nix` 開啟，避免伺服器引入不需要的功能。
 
 ## 持久化
 
-根目錄為 tmpfs，僅已登記路徑會保留。系統狀態登記於 `preservation'.os`，使用者狀態登記於 `preservation'.user`，由 `hardware/persistence.nix` 在 `hardware'.persistence.enable` 為真時統一轉送，各模組不必重複判斷。狀態登記在對應程式的模組內；`hardware/persistence.nix` 僅負責 NixOS 與 systemd 自身狀態（`/var/lib/nixos`、`/var/log`、machine-id 等）。`~/.cache` 不整體保留，僅登記必要快取。含金鑰、憑證、工作階段或歷史紀錄的目錄須加 `mode = "0700"`。
+根目錄為 tmpfs，僅已登記路徑會保留。系統與使用者狀態分別登記於 `preservation'.os` 與 `preservation'.user`，由 `hardware/persistence.nix` 在 `hardware'.persistence.enable` 為真時統一轉送，各模組不必重複判斷。狀態登記在對應程式的模組內；`hardware/persistence.nix` 僅負責 NixOS 與 systemd 自身狀態（`/var/lib/nixos`、`/var/log`、machine-id 等）。`~/.cache` 不整體保留，僅登記必要快取。含金鑰、憑證、工作階段或歷史紀錄的目錄須加 `mode = "0700"`。

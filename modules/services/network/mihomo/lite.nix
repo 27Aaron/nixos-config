@@ -99,8 +99,8 @@ in
       }
     ];
 
-    # 與 full.nix 區隔:僅初始化基礎規則與單一 Proxy 群組,之後以 /etc/mihomo/config.yaml 為準,
-    # rebuild 與重開機皆不覆寫。上游以 LoadCredential 由 root 讀取後交給 DynamicUser,故 0600/0700 不影響啟動。
+    # 與 full.nix 區隔:僅初始化基礎規則與單一 Proxy 群組,之後以 /etc/mihomo/config.yaml 為準,rebuild 與重開機皆不覆寫。
+    # 上游以 LoadCredential 由 root 讀取後交給 DynamicUser,故 0600/0700 不影響啟動。
     # 不走 activationScripts(live switch 時 preservation bind mount 晚於 activation 會遮蔽檔案),
     # 改以 oneshot 排在掛載後、mihomo 前。
     systemd.services.mihomo-config = {

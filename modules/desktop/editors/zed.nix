@@ -25,7 +25,6 @@ in
 
       # 與既有 settings.json 合併,同名鍵以此為準。
       userSettings = {
-        # 由 Nix 管理更新。
         auto_update = false;
 
         telemetry = {

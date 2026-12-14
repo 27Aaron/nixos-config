@@ -1,6 +1,6 @@
 # charon
 
-Proxmox 上的 NixOS 虛擬機，以 mihomo TUN 模式接管本機流量，供區網裝置作為閘道或代理伺服器使用。
+Proxmox 上的 NixOS 虛擬機，以 mihomo TUN 模式接管本機流量，供區網裝置作為閘道或代理伺服器。
 
 ## 硬體
 
@@ -13,7 +13,7 @@ Proxmox 上的 NixOS 虛擬機，以 mihomo TUN 模式接管本機流量，供�
 
 ## 部署
 
-在其他主機上建置，以 root 連入部署：
+在其他主機建置後，以 root 連入部署：
 
 ```bash
 just deploy charon root@<位址>
