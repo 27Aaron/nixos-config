@@ -6,7 +6,7 @@ Proxmox 上的 NixOS 虛擬機，作為家用實驗室主機：以 magpie 提供
 
 | 項目 | 規格 |
 |---|---|
-| 平臺 | Proxmox VE 虛擬機（QEMU/KVM，與 iris 同一部主機） |
+| 平臺 | Proxmox VE 虛擬機（QEMU/KVM，與 argus 同一部主機） |
 | 磁碟 | `/dev/sda`（不加密，ESP 256M） |
 | 網路 | `eth0` 靜態 `10.10.10.254/24`（閘道 `10.10.10.1`），不啟用 IPv6，名稱伺服器為閘道 `10.10.10.1` |
 
