@@ -8,6 +8,7 @@ in
   config = lib.mkIf cfg.enable {
     services' = {
       avahi.enable = lib.mkDefault true;
+      fail2ban.enable = lib.mkDefault true;
       openssh = {
         enable = lib.mkDefault true;
         rootLogin = lib.mkDefault true;

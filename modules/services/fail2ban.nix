@@ -23,6 +23,12 @@ in
         rndtime = "10m";
       };
       jails.DEFAULT.settings.findtime = "10m";
+
+      # 內建 sshd jail 的 port 預設解析為 22;本儲存庫的 sshd 改用 233,不覆寫只會封鎖 22。
+      jails.sshd.settings = {
+        enabled = true;
+        port = lib.concatMapStringsSep "," toString config.services.openssh.ports;
+      };
     };
 
     # 保留封禁紀錄,使遞增封禁時間跨重開機延續。

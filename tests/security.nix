@@ -231,6 +231,24 @@ in
       };
     };
 
+  # 遠端部署主機須封禁 SSH 失敗;jail 也須監看實際 sshd 埠(預設 jail.conf 只封鎖 22)。
+  ssh-bruteforce =
+    { config, ... }:
+    let
+      enabled = config.services'.fail2ban.enable;
+    in
+    {
+      expr = {
+        serverCovered = !config.profiles'.server.enable || enabled;
+        jailPort = if enabled then config.services.fail2ban.jails.sshd.settings.port or null else null;
+      };
+      expected = {
+        serverCovered = true;
+        jailPort =
+          if enabled then lib.concatMapStringsSep "," toString config.services.openssh.ports else null;
+      };
+    };
+
   firewall =
     { config, ... }:
     let
