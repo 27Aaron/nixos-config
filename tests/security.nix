@@ -13,7 +13,7 @@ let
         udp = [ 53 ];
       };
     };
-    janus = {
+    charon = {
       tcp = [
         233
         7890
@@ -31,7 +31,7 @@ let
       ];
       udp = [ 5353 ];
     };
-    iris = {
+    argus = {
       tcp = [ 233 ];
       udp = [ 5353 ];
       # AdGuard Home 的 DNS 與網頁只對區網介面開放。

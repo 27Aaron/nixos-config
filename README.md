@@ -27,11 +27,11 @@ A flake for NixOS hosts.
 
 | Host | Machine | Role |
 |---|---|---|
-| `hermes` | MECHREVO WUJIE 14XA, Ryzen 7 8845HS | laptop, niri desktop |
-| `janus` | Proxmox VM, 4 vCPU, 1 GB | headless server, LAN proxy with mihomo |
-| `selene` | Beelink SER6 Pro VEST, Ryzen 7 7735HS | niri desktop, also reached over SSH |
-| `hydra` | Proxmox VM, home lab | headless AI gateway with magpie and mihomo-lite |
-| `iris` | Proxmox VM | headless LAN DNS server with AdGuard Home and mosdns |
+| Argus | Proxmox VM | LAN DNS filter (AdGuard Home, mosdns) |
+| Charon | Proxmox VM | LAN gateway and proxy (mihomo) |
+| Hydra | Proxmox VM | AI gateway (magpie, mihomo-lite) |
+| Hermes | MECHREVO WUJIE 14XA | niri laptop |
+| Selene | Beelink SER6 Pro VEST | niri desktop |
 
 ## Layout
 
