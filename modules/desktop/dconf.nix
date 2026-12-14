@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.desktop'.dconf;
 in
@@ -11,8 +16,15 @@ in
       programs.dconf.enable = true;
     })
 
-    # GTK 應用與 Nautilus 執行期狀態(非宣告式,無法重建)。
-    (lib.mkIf (cfg.enable || config.programs.dconf.enable) {
+    (lib.mkIf config.programs.dconf.enable {
+      # gsettings 需要 org.gnome.desktop.interface schema(Noctalia 用它同步 color-scheme)。
+      environment.systemPackages = [
+        pkgs.glib.bin
+        pkgs.gsettings-desktop-schemas
+      ];
+      environment.pathsToLink = [ "/share/glib-2.0/schemas" ];
+
+      # GTK 應用與 Nautilus 執行期狀態(非宣告式,無法重建)。
       preservation'.user.directories = [
         {
           directory = ".config/dconf";

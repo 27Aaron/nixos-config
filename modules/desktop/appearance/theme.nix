@@ -13,57 +13,22 @@ let
     macchiato = "Macchiato";
     mocha = "Mocha";
   };
-
-  gtkTheme = pkgs.catppuccin-gtk.override {
-    variant = cfg.flavor;
-    accents = [ cfg.accent ];
-  };
-
-  gtkThemeSpec = {
-    package = gtkTheme;
-    name = "catppuccin-${cfg.flavor}-${cfg.accent}-standard";
-  };
-
-  kvantumTheme = pkgs.catppuccin-kvantum.override {
-    variant = cfg.flavor;
-    inherit (cfg) accent;
-  };
 in
 {
   options.desktop'.theme = {
-    enable = lib.mkEnableOption "the GTK and Qt theme";
+    enable = lib.mkEnableOption "the desktop appearance defaults";
 
+    # GTK/Qt 的顏色由 Noctalia 的 palette 決定;以下 flavor 供 Zed 與 kitty 使用。
     flavor = lib.mkOption {
       type = lib.types.enum (lib.attrNames flavorTitles);
       default = "mocha";
-      description = "Dark Catppuccin flavor shared across desktop modules.";
+      description = "Dark Catppuccin flavor for Zed and kitty.";
     };
 
     lightFlavor = lib.mkOption {
       type = lib.types.enum (lib.attrNames flavorTitles);
       default = "latte";
-      description = "Light Catppuccin flavor for apps that switch with system appearance.";
-    };
-
-    accent = lib.mkOption {
-      type = lib.types.enum [
-        "rosewater"
-        "flamingo"
-        "pink"
-        "mauve"
-        "red"
-        "maroon"
-        "peach"
-        "yellow"
-        "green"
-        "teal"
-        "sky"
-        "sapphire"
-        "blue"
-        "lavender"
-      ];
-      default = "mauve";
-      description = "Catppuccin accent color.";
+      description = "Light Catppuccin flavor for Zed.";
     };
 
     flavorTitle = lib.mkOption {
@@ -116,28 +81,17 @@ in
   config = lib.mkIf cfg.enable {
     desktop'.dconf.enable = lib.mkDefault true;
 
+    # 讓 Noctalia 的 GTK templates 找到 adw-gtk3 主題。
+    environment.systemPackages = [ pkgs.adw-gtk3 ];
+
     hm'.qt = {
       enable = true;
       platformTheme.name = "gtk3";
-      style.name = "kvantum";
-
-      # 目錄名由打包腳本決定:themes/catppuccin-<風味>-<強調色>。
-      kvantum = {
-        enable = true;
-        settings.General.theme = "catppuccin-${cfg.flavor}-${cfg.accent}";
-      };
     };
 
-    # Kvantum 僅掃描設定目錄下的主題子目錄,故直接連結。
-    hm'.xdg.configFile."Kvantum/catppuccin-${cfg.flavor}-${cfg.accent}".source =
-      "${kvantumTheme}/share/Kvantum/catppuccin-${cfg.flavor}-${cfg.accent}";
-
-    # 圖示用 Papirus-Dark(nixpkgs 無 Catppuccin 圖示)。GTK3 深色偏好寫在 extraConfig;GTK4 由 Noctalia 決定。
+    # GTK 3/4 的亮暗主題由 Noctalia templates 管理;這裡只設定字型與圖示。
     hm'.gtk = {
       enable = true;
-
-      theme = gtkThemeSpec;
-      gtk4.theme = gtkThemeSpec;
 
       iconTheme = {
         package = pkgs.papirus-icon-theme;
@@ -148,8 +102,6 @@ in
         name = cfg.fonts.ui;
         inherit (cfg.fonts) size;
       };
-
-      gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
     };
   };
 }
