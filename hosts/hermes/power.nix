@@ -51,7 +51,4 @@
       echo "$name" > /sys/bus/i2c/drivers/i2c_hid_acpi/bind || true
     done
   '';
-
-  desktop'.power-profiles-daemon.enable = true;
-  desktop'.upower.enable = true;
 }
