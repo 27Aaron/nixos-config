@@ -15,7 +15,11 @@ in
       enable = true;
 
       profiles.default = {
-        # 釘選工作區信任提示為 true:因 .config/Code 持久化,避免 UI 關閉後跨重開機保留。
+        # HM 預設把 settings.json 做成唯讀連結;改為可變才能在 UI 改設定,
+        # 宣告的鍵於 activation 合併時仍優先。
+        mutableUserSettings = true;
+
+        # 工作區信任提示維持開啟;宣告值會覆蓋 UI 的改動。
         userSettings."security.workspace.trust.enabled" = true;
 
         extensions = [
