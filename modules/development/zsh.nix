@@ -23,7 +23,7 @@ in
       syntaxHighlighting.enable = true;
     };
 
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".cache/zsh";
         mode = "0700";

@@ -17,7 +17,7 @@ in
   config = lib.mkIf cfg.enable {
     hm'.home.packages = [ dsh-desktop ];
 
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".config/@deepseek-ai/dsh-desktop";
         mode = "0700";

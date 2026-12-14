@@ -81,7 +81,7 @@ in
     (lib.mkIf cfg.enable {
       hm'.home.packages = [ dsh ];
 
-      preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+      preservation'.user.directories = [
         {
           directory = ".dsh";
           mode = "0700";

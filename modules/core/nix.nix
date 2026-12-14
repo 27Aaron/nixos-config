@@ -45,7 +45,7 @@
 
   nixpkgs.config.allowUnfree = lib.mkDefault true;
 
-  preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+  preservation'.user.directories = [
     ".local/share/nix"
     ".local/state/nix/profiles"
   ];

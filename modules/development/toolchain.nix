@@ -49,7 +49,7 @@ in
     # 根目錄是 tmpfs,這些快取沒登記的話每次開機都要重下。建置快取在
     # ~/.cache/go-build,與 GOPATH 分開。pnpm 的 node_modules 以硬連結指回
     # ~/.local/share/pnpm/store。~/.cargo 可能含 credentials.toml。
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       ".cache/go-build"
       ".local/share/go"
       {

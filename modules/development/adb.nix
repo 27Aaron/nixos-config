@@ -22,7 +22,7 @@ in
     '';
 
     # 主機金鑰在這裡。根目錄是 tmpfs,不留下的話每次開機都要重新授權。
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".android";
         mode = "0700";

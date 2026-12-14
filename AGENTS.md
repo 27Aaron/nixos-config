@@ -36,7 +36,7 @@
 
 ## Persistence
 
-- 根目錄是 tmpfs，沒登記的路徑重開機後就不見了。模組把系統狀態登記在 `preservation'.os`、家目錄狀態登記在 `preservation'.user`，並以 `lib.mkIf config.hardware'.persistence.enable` 包起來。
+- 根目錄是 tmpfs，沒登記的路徑重開機後就不見了。模組把系統狀態登記在 `preservation'.os`、家目錄狀態登記在 `preservation'.user`；[`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) 會在 `hardware'.persistence.enable` 為真時統一轉送到 `preservation`，模組本身不必再包 `lib.mkIf config.hardware'.persistence.enable`。
 - 狀態在產生它的模組裡登記。`~/.cache` 從不整個持久化，只列出值得保留的快取。
 - 存放憑證、工作階段、金鑰或歷史紀錄的目錄要設 `mode = "0700"`。preservation 的預設是 `0755`，而且每次開機都會重新套用。
 - 某個服務也可能由上游模組啟用時，要依它的最終狀態（例如 `config.hardware.bluetooth.enable`）決定是否持久化，而不是依這個模組的開關。

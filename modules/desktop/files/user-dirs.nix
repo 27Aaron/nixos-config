@@ -29,7 +29,7 @@ in
     };
 
     # x-gvfs-trash 讓檔案總管為這些掛載點啟用回收桶。
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable (
+    preservation'.user.directories =
       map
         (directory: {
           inherit directory;
@@ -42,7 +42,6 @@ in
           "Music"
           "Pictures"
           "Videos"
-        ]
-    );
+        ];
   };
 }

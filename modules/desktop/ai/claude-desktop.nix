@@ -17,7 +17,7 @@ in
   config = lib.mkIf cfg.enable {
     hm'.home.packages = [ claude-desktop ];
 
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".config/Claude";
         mode = "0700";

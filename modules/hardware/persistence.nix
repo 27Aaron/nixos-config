@@ -12,15 +12,42 @@ in
 {
   imports = [
     inputs.preservation.nixosModules.preservation
-    (lib.mkAliasOptionModule [ "preservation'" "os" ] [ "preservation" "preserveAt" "/persistent" ])
-    (lib.mkAliasOptionModule
-      [ "preservation'" "user" ]
-      [ "preservation" "preserveAt" "/persistent" "users" user ]
-    )
   ];
 
-  options.hardware'.persistence = {
-    enable = lib.mkEnableOption "Preservation for an ephemeral NixOS root";
+  options = {
+    hardware'.persistence = {
+      enable = lib.mkEnableOption "Preservation for an ephemeral NixOS root";
+    };
+
+    # 各模組直接登記到 preservation'.os / preservation'.user,不必各自重複檢查
+    # hardware'.persistence.enable;未啟用持久化時不會轉送到 preservation。
+    preservation' = {
+      os = {
+        directories = lib.mkOption {
+          type = lib.types.listOf lib.types.anything;
+          default = [ ];
+          description = "System directories preserved at /persistent when hardware'.persistence.enable is true.";
+        };
+        files = lib.mkOption {
+          type = lib.types.listOf lib.types.anything;
+          default = [ ];
+          description = "System files preserved at /persistent when hardware'.persistence.enable is true.";
+        };
+      };
+
+      user = {
+        directories = lib.mkOption {
+          type = lib.types.listOf lib.types.anything;
+          default = [ ];
+          description = "Primary user directories preserved at /persistent when hardware'.persistence.enable is true.";
+        };
+        files = lib.mkOption {
+          type = lib.types.listOf lib.types.anything;
+          default = [ ];
+          description = "Primary user files preserved at /persistent when hardware'.persistence.enable is true.";
+        };
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -29,10 +56,16 @@ in
 
     preservation = {
       enable = true;
-      preserveAt."/persistent".commonMountOptions = [
-        "x-gdu.hide"
-        "x-gvfs-hide"
-      ];
+      preserveAt."/persistent" = {
+        commonMountOptions = [
+          "x-gdu.hide"
+          "x-gvfs-hide"
+        ];
+        inherit (config.preservation'.os) directories files;
+        users.${user} = {
+          inherit (config.preservation'.user) directories files;
+        };
+      };
     };
 
     preservation'.os = {

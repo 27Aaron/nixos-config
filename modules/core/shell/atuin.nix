@@ -1,4 +1,3 @@
-{ config, lib, ... }:
 {
   hm'.programs.atuin = {
     enable = true;
@@ -16,7 +15,7 @@
     };
   };
 
-  preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+  preservation'.user.directories = [
     {
       directory = ".atuin";
       mode = "0700";

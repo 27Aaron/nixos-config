@@ -23,7 +23,7 @@ in
 
     user'.extraGroups = [ "networkmanager" ];
 
-    preservation'.os.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.os.directories = [
       {
         directory = "/etc/NetworkManager/system-connections";
         mode = "0700";

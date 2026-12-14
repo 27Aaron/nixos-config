@@ -19,7 +19,7 @@ in
     };
 
     # 上次掃描的結果存在這裡,重開機後 `btrfs scrub status` 才查得到。
-    preservation'.os.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.os.directories = [
       "/var/lib/btrfs"
     ];
   };

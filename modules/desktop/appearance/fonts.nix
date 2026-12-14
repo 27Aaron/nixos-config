@@ -47,7 +47,7 @@ in
     };
 
     # 系統字型快取在 store 裡,使用者快取仍會在第一次畫字時重建。
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       ".cache/fontconfig"
     ];
   };

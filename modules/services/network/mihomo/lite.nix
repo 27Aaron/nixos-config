@@ -199,7 +199,7 @@ in
 
     # 持久化整個目錄而非單一檔案:編輯器以 rename() 原子寫入,單檔 bind
     # mount 會以 EBUSY 失敗。檔案含訂閱連結與控制器密鑰,目錄維持 0700。
-    preservation'.os.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.os.directories = [
       {
         directory = "/etc/mihomo";
         mode = "0700";

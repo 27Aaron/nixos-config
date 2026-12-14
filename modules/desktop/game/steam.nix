@@ -36,7 +36,7 @@ in
 
     # Steam 本體、登入憑證與 Proton prefix 都在 .local/share/Steam;.steam 是指向它的
     # 連結與 registry.vdf。
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".local/share/Steam";
         mode = "0700";

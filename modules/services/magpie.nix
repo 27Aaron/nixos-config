@@ -139,7 +139,7 @@ in
       "net.ipv4.ip_unprivileged_port_start" = lib.mkDefault cfg.web.port;
     };
 
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".config/magpie";
         mode = "0700";

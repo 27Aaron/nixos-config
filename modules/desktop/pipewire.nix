@@ -22,17 +22,15 @@ in
     security.rtkit.enable = lib.mkIf cfg.enable true;
 
     # 依服務的最終狀態而非本模組開關,上游模組也可能啟用它。
-    preservation'.user.directories =
-      lib.mkIf (config.hardware'.persistence.enable && config.services.pipewire.enable)
-        [
-          {
-            directory = ".config/pulse";
-            mode = "0700";
-          }
-          {
-            directory = ".local/state/wireplumber";
-            mode = "0700";
-          }
-        ];
+    preservation'.user.directories = lib.mkIf config.services.pipewire.enable [
+      {
+        directory = ".config/pulse";
+        mode = "0700";
+      }
+      {
+        directory = ".local/state/wireplumber";
+        mode = "0700";
+      }
+    ];
   };
 }

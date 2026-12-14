@@ -19,7 +19,7 @@ in
     };
 
     # 本機的加密保險庫副本、裝置金鑰與設定。
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".config/1Password";
         mode = "0700";

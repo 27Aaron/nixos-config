@@ -31,7 +31,7 @@ in
       };
     };
 
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".config/Code";
         mode = "0700";
