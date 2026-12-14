@@ -8,13 +8,7 @@ let
   cfg = config.desktop'.fcitx5;
   theme = config.desktop'.theme;
 
-  # 主題以 themes/<目錄名>/theme.conf 識別,目錄名須與下方 Theme 一致。
-  mellow-themes = pkgs.fetchFromGitHub {
-    owner = "sanweiya";
-    repo = "fcitx5-mellow-themes";
-    rev = "2c93b0ea3418a55c03f526d963c84a7ccde2c1e9";
-    hash = "sha256-y7Q7BgObG99l0+8UVn24TibmUK3Xdq+/1N/G4o9eYAY=";
-  };
+  mellow-themes = "${pkgs.fcitx5-mellow-themes}/share/fcitx5/themes";
 in
 {
   options.desktop'.fcitx5 = {
