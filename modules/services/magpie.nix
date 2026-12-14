@@ -14,7 +14,13 @@ let
       "localhost"
       "127.0.0.1"
       "::1"
+      "[::1]"
     ]);
+  webBindHost =
+    if lib.hasInfix ":" cfg.web.bind && !lib.hasPrefix "[" cfg.web.bind then
+      "[${cfg.web.bind}]"
+    else
+      cfg.web.bind;
 in
 {
   # 桌面托盤版在 desktop'.magpie;這裡是無螢幕主機上以使用者服務常駐的
@@ -61,16 +67,6 @@ in
         default = 3430;
         description = "Port passed to `magpie serve --web`.";
       };
-
-      key = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = null;
-        description = ''
-          MAGPIE_WEB_KEY. Null lets magpie mint a new key on every start,
-          which signs browsers out. At least 16 characters from
-          [A-Za-z0-9._~-].
-        '';
-      };
     };
   };
 
@@ -84,17 +80,14 @@ in
         assertion = cfg.address == null || lib.hasInfix ":" cfg.address;
         message = "services'.magpie.address must be host:port.";
       }
-      {
-        assertion = cfg.web.key == null || (builtins.stringLength cfg.web.key >= 16);
-        message = "services'.magpie.web.key must be at least 16 characters.";
-      }
     ];
 
     hm'.home.packages = [ cfg.package ];
 
     # 使用者服務要在沒有人登入時於開機就啟動。
-    users.users.${vars.username}.linger = lib.mkDefault true;
+    user'.linger = lib.mkDefault true;
 
+    # MAGPIE_WEB_KEY 等機密統一放在 sops 加密的 magpie.env,不經 Nix 選項寫進 store。
     sops.secrets."magpie/env" = {
       sopsFile = inputs.secrets + "/services/magpie.env";
       format = "dotenv";
@@ -107,33 +100,34 @@ in
       description = "Restart the magpie user service after its env file changes";
       serviceConfig = {
         Type = "oneshot";
-        ExecStart = "${pkgs.systemd}/bin/systemctl --user -M ${vars.username}@ restart magpie.service";
+        ExecStart = "${config.systemd.package}/bin/systemctl --user -M ${vars.username}@ try-restart magpie.service";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectHome = true;
+        ProtectSystem = "strict";
       };
     };
 
     hm'.systemd.user.services.magpie = {
-      Unit = {
-        Description = "magpie gateway";
-        Wants = [ "network-online.target" ];
-        After = [ "network-online.target" ];
-      };
+      Unit.Description = "magpie gateway";
 
       Service = {
         Type = "simple";
-        ExecStart = lib.concatStringsSep " " (
+        ExecStart = lib.escapeShellArgs (
           [
             (lib.getExe cfg.package)
             "serve"
           ]
-          ++ lib.optional cfg.web.enable "--web=${cfg.web.bind}:${toString cfg.web.port}"
+          ++ lib.optional cfg.web.enable "--web=${webBindHost}:${toString cfg.web.port}"
         );
         Restart = "on-failure";
         RestartSec = 5;
+        NoNewPrivileges = true;
+        UMask = "0077";
         EnvironmentFile = [ config.sops.secrets."magpie/env".path ];
         Environment =
           lib.optional (cfg.address != null) "MAGPIE_ADDR=${cfg.address}"
-          ++ lib.optional (cfg.publicUrl != null) "MAGPIE_PUBLIC_URL=${cfg.publicUrl}"
-          ++ lib.optional (cfg.web.enable && cfg.web.key != null) "MAGPIE_WEB_KEY=${cfg.web.key}";
+          ++ lib.optional (cfg.publicUrl != null) "MAGPIE_PUBLIC_URL=${cfg.publicUrl}";
       };
 
       Install.WantedBy = [ "default.target" ];
@@ -141,8 +135,8 @@ in
 
     networking.firewall.allowedTCPPorts = lib.optional webOnLan cfg.web.port;
 
-    boot.kernel.sysctl = lib.mkIf (webOnLan && cfg.web.port < 1024) {
-      "net.ipv4.ip_unprivileged_port_start" = cfg.web.port;
+    boot.kernel.sysctl = lib.mkIf (cfg.web.enable && cfg.web.port < 1024) {
+      "net.ipv4.ip_unprivileged_port_start" = lib.mkDefault cfg.web.port;
     };
 
     preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
