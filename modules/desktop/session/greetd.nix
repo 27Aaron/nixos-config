@@ -40,7 +40,7 @@ in
       settings = {
         default_session.command = lib.mkIf (
           cfg.sessionCommand != null
-        ) "${lib.getExe pkgs.tuigreet} --remember --time --cmd ${cfg.sessionCommand}";
+        ) "${lib.getExe pkgs.tuigreet} --remember --time --cmd ${lib.escapeShellArg cfg.sessionCommand}";
 
         # 缺少 sessionCommand 時交由上方斷言報錯。
         initial_session = lib.mkIf (cfg.autoLogin && cfg.sessionCommand != null) {
@@ -56,6 +56,7 @@ in
         directory = "/var/cache/tuigreet";
         user = "greeter";
         group = "greeter";
+        mode = "0750";
       }
     ];
   };

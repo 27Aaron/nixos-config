@@ -28,20 +28,17 @@ in
     systemd.services.trash-empty = {
       description = "Purge trash items older than ${toString cfg.retentionDays} days";
 
-      script = ''
-        ${pkgs.trash-cli}/bin/trash-empty ${toString cfg.retentionDays} -f
-      '';
-
       # .Trash-$uid 位於 preservation 的 bind 掛載內,而這些掛載不排在
       # local-fs.target 之後,所以兩者都要等。
       after = [
         "local-fs.target"
-        "preservation.target"
-      ];
+      ]
+      ++ lib.optional config.hardware'.persistence.enable "preservation.target";
 
       serviceConfig = {
         Type = "oneshot";
         User = vars.username;
+        ExecStart = "${lib.getExe' pkgs.trash-cli "trash-empty"} ${toString cfg.retentionDays} -f";
         Environment = [
           "HOME=${home}"
           "XDG_DATA_HOME=${home}/.local/share"
