@@ -36,6 +36,8 @@
   };
 
   development' = {
+    cli.enable = true;
+    zsh.enable = true;
     project-env.enable = true;
     toolchain.enable = true;
     adb.enable = true;

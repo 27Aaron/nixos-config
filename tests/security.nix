@@ -152,15 +152,13 @@ let
 
   # 每個快取都能把任意 store 路徑送進系統並以 root 執行;新增時要同時改
   # modules/core/nix.nix(或啟用它的模組)與這裡。
-  caches = {
-    substituters = [
-      "https://cache.nixos.org/"
-      "https://cache.numtide.com"
-    ];
-    keys = [
-      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
-    ];
+  baseCaches = {
+    substituters = [ "https://cache.nixos.org/" ];
+    keys = [ "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=" ];
+  };
+  numtideCache = {
+    substituters = [ "https://cache.numtide.com" ];
+    keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
   };
 
   # 必須包在 nixpak 沙箱裡安裝的程式,值為比對套件名稱的正規表示式。
@@ -194,18 +192,26 @@ in
       expected = [ "@wheel" ];
     };
 
-  # 上游模組或 flake 輸入新增的快取也會被抓到。
+  # 上游模組或 flake 輸入新增的快取也會被抓到;numtide 快取只允許在使用
+  # llm-agents 的主機上出現。
   nix-caches =
     { config, ... }:
     let
       s = config.nix.settings;
+      usesLlmAgents = config.development'.claude-code.enable || config.development'.dsh.enable;
+      expectedCaches = {
+        substituters = baseCaches.substituters ++ lib.optionals usesLlmAgents numtideCache.substituters;
+        keys = baseCaches.keys ++ lib.optionals usesLlmAgents numtideCache.keys;
+      };
     in
     {
       expr = {
-        substituters = sorted (s.substituters ++ s.extra-substituters ++ s.trusted-substituters);
-        keys = sorted (s.trusted-public-keys ++ s.extra-trusted-public-keys);
+        substituters = sorted (
+          s.substituters ++ (s.extra-substituters or [ ]) ++ (s.trusted-substituters or [ ])
+        );
+        keys = sorted (s.trusted-public-keys ++ (s.extra-trusted-public-keys or [ ]));
       };
-      expected = lib.mapAttrs (_: sorted) caches;
+      expected = lib.mapAttrs (_: sorted) expectedCaches;
     };
 
   # 只有宣告 rootLogin 的主機接受 root;一律只接受公鑰。直接啟用上游

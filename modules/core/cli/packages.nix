@@ -1,25 +1,16 @@
 { pkgs, ... }:
 {
-  hm'.home.packages = with pkgs; [
-    fastfetch
+  hm'.home.packages = [
+    pkgs.dust
+    pkgs.duf
 
-    dust
-    duf
+    pkgs.fd
+    pkgs.fzf
+    pkgs.jq
+    pkgs.ripgrep
 
-    fd
-    fzf
-    gawk
-    gnugrep
-    gnused
-    jq
-    ripgrep
-
-    just
-
-    curl
-    iperf3
-    nmap
-    socat
-    wget
+    pkgs.curl
+    pkgs.socat
+    pkgs.wget
   ];
 }
