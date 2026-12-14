@@ -11,6 +11,7 @@
 | Nix 受信任使用者僅限 `root`，daemon 只限 `@wheel`，必須有簽章 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-trust`、`daemon-access` |
 | 受信任 substituter 與金鑰的清單（`numtide` 只在使用 `llm-agents` 的主機啟用） | [`modules/core/nix.nix`](modules/core/nix.nix)、[`modules/development/agents/default.nix`](modules/development/agents/default.nix) | `nix-caches` |
 | sshd：只接受金鑰，除非 `services'.openssh.rootLogin` 否則不允許 root 登入，不允許 X11 轉送 | [`modules/services/network/openssh.nix`](modules/services/network/openssh.nix) | `ssh` |
+| 伺服器 profile 預設以 fail2ban 封禁 SSH 失敗，jail 監看實際 sshd 埠；封禁紀錄以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/profiles/server.nix`](modules/profiles/server.nix) | `ssh-bruteforce`、`private-state` |
 | 各主機防火牆對外連接埠與 `extraInputRules` 的清單 | 開啟連接埠的服務 | `firewall` |
 | 設定裡沒有密碼或雜湊；密碼在建立使用者之前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |
 | sops 只用使用者的 SSH 金鑰解密，沒有金鑰檔 | [`modules/core/sops.nix`](modules/core/sops.nix) | `sops-key` |
@@ -40,6 +41,7 @@
 nix config show trusted-users                      # root
 nix config show allowed-users                      # @wheel
 sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication) '   # no / no（開啟 rootLogin 的主機為 prohibit-password / no）
+sudo fail2ban-client status sshd                     # 伺服器：jail 已啟用且監看 233 埠
 sudo nft list chain inet nixos-fw input-allow      # 只有預期的連接埠
 sudo nft list chain inet podman-published forward  # 啟用 podman 的主機：有 ct status dnat 的 drop 規則
 systemctl --failed                                 # 沒有失敗的單元
