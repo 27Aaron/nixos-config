@@ -78,9 +78,16 @@ in
           - schema: rime_ice
     '';
 
+    # Rime 詞庫保存使用者打字歷史,只限本人讀取。
     preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
-      ".config/fcitx5"
-      ".local/share/fcitx5"
+      {
+        directory = ".config/fcitx5";
+        mode = "0700";
+      }
+      {
+        directory = ".local/share/fcitx5";
+        mode = "0700";
+      }
     ];
   };
 }

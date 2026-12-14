@@ -28,7 +28,7 @@ let
     selene = {
       tcp = [
         233
-        # dsh's web GUI binds a LAN address so other machines can reach it.
+        # dsh 的網頁介面綁在區網位址,供其他機器連線。
         3080
       ];
       udp = [ 5353 ];
@@ -94,15 +94,30 @@ let
     ".local/state/zsh"
     ".cache/zsh"
     ".cache/thumbnails"
+    ".cache/nix"
+    ".config/dconf"
+    ".config/fcitx5"
+    ".local/share/fcitx5"
+    ".local/share/zoxide"
+    ".local/share/com.yubico.yubioath"
+    ".config/noctalia"
+    ".local/state/noctalia"
+    ".local/share/noctalia"
+    ".cache/noctalia"
+    ".local/share/gvfs-metadata"
+    ".local/share/nautilus"
+    ".config/pulse"
+    ".local/state/wireplumber"
     ".cargo"
     ".local/share/Steam"
     ".steam"
     "nixos-config"
   ];
-  privateFiles = [ ".claude.json" ];
+  privateFiles = [ ];
   privateSystemDirs = [
     "/var/lib/bluetooth"
     "/var/lib/containers"
+    "/var/lib/fail2ban"
     "/var/lib/machines"
     "/var/lib/private"
     "/var/lib/sbctl"
@@ -456,7 +471,7 @@ in
           trust_all_worktrees = zed.userSettings.session.trust_all_worktrees or null;
         };
         vscode = lib.optionalAttrs vscode.enable {
-          workspaceTrust = vscode.profiles.default.userSettings."security.workspace.trust.enabled" or true;
+          workspaceTrust = vscode.profiles.default.userSettings."security.workspace.trust.enabled" or null;
         };
         bypassAliases = lib.filterAttrs (_: bypasses) aliases;
       };

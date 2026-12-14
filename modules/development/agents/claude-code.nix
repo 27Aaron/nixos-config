@@ -22,19 +22,15 @@ in
       cc = "claude --permission-mode auto";
     };
 
-    preservation'.user = lib.mkIf config.hardware'.persistence.enable {
-      directories = [
-        {
-          directory = ".claude";
-          mode = "0700";
-        }
-      ];
-      files = [
-        {
-          file = ".claude.json";
-          mode = "0600";
-        }
-      ];
-    };
+    # Claude Code 以暫存檔加 rename() 寫入設定檔,單檔 bind mount 會以 EBUSY
+    # 失敗;把設定收進已持久化的 0700 目錄 ~/.claude。
+    hm'.home.sessionVariables.CLAUDE_CONFIG_DIR = "$HOME/.claude";
+
+    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+      {
+        directory = ".claude";
+        mode = "0700";
+      }
+    ];
   };
 }

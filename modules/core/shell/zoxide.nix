@@ -5,6 +5,9 @@
   };
 
   preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
-    ".local/share/zoxide"
+    {
+      directory = ".local/share/zoxide";
+      mode = "0700";
+    }
   ];
 }
