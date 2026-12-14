@@ -4,13 +4,11 @@
     ./network.nix
   ];
 
-  time.timeZone = "Asia/Tokyo";
+  profiles'.server.enable = true;
 
   development'.claude-code.enable = true;
 
   services' = {
-    avahi.enable = true;
-
     magpie = {
       enable = true;
       publicUrl = "http://10.10.10.254";
@@ -21,20 +19,14 @@
       };
     };
 
-    openssh = {
-      enable = true;
-      rootLogin = true;
-    };
-
     mihomo-lite = {
       enable = true;
       allowLan = true;
     };
     tailscale.enable = true;
-
     node-exporter.enable = true;
-    vnstat.enable = true;
   };
 
+  time.timeZone = "Asia/Tokyo";
   system.stateVersion = "26.11";
 }
