@@ -118,6 +118,7 @@ let
     "/var/lib/private"
     "/var/lib/sbctl"
     "/var/lib/tailscale"
+    "/var/lib/vnstat"
     "/etc/NetworkManager/system-connections"
     "/etc/mihomo"
     "/var/lib/mosdns"
