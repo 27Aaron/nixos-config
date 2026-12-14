@@ -230,9 +230,9 @@ in
     enable = lib.mkEnableOption "mosdns DNS forwarder with China/foreign split";
 
     port = lib.mkOption {
-      type = lib.types.port;
+      type = lib.types.ints.between 1024 65535;
       default = 5335;
-      description = "Loopback UDP/TCP port mosdns listens on.";
+      description = "Unprivileged loopback UDP/TCP port mosdns listens on.";
     };
   };
 

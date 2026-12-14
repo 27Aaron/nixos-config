@@ -8,10 +8,14 @@ let
 in
 {
   options.hardware'.grub = {
-    enable = lib.mkEnableOption ''
-      GRUB installed as a removable EFI bootloader, for firmware whose EFI
-      variables cannot be trusted to keep the entries systemd-boot writes
-    '';
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether to install GRUB as a removable EFI bootloader, for firmware
+        whose EFI variables cannot be trusted to keep systemd-boot entries.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -21,7 +25,7 @@ in
         message = "hardware'.grub replaces systemd-boot; disable hardware'.systemd-boot.";
       }
       {
-        assertion = !config.hardware'.lanzaboote.enable;
+        assertion = !config.boot.lanzaboote.enable;
         message = "hardware'.grub and hardware'.lanzaboote are exclusive bootloaders.";
       }
     ];

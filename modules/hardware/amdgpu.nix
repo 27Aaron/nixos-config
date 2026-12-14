@@ -23,14 +23,14 @@ in
     environment = {
       sessionVariables.RUSTICL_ENABLE = "radeonsi";
 
-      systemPackages = with pkgs; [
-        amdgpu_top
-        clinfo
-        libva-utils
-        mesa-demos
-        nvtop
-        pciutils
-        vulkan-tools
+      systemPackages = [
+        pkgs.amdgpu_top
+        pkgs.clinfo
+        pkgs.libva-utils
+        pkgs.mesa-demos
+        pkgs.nvtop
+        pkgs.pciutils
+        pkgs.vulkan-tools
       ];
     };
 

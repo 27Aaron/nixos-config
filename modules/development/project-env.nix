@@ -17,21 +17,10 @@ in
     };
 
     # mise 只管專案層級的工具版本,全域版本見 toolchain.nix。
-    hm'.programs.mise = {
-      enable = true;
-    };
+    hm'.programs.mise.enable = true;
 
+    # nixpkgs 的 uv 已內建 fish 與 zsh 的靜態補全,不必在每次開 shell 時重新產生。
     hm'.programs.uv.enable = true;
-
-    hm'.programs.fish.interactiveShellInit = ''
-      uv generate-shell-completion fish | source
-      uvx --generate-shell-completion fish | source
-    '';
-
-    hm'.programs.zsh.initContent = ''
-      eval "$(uv generate-shell-completion zsh)"
-      eval "$(uvx --generate-shell-completion zsh)"
-    '';
 
     # 下載快取不在 share 目錄。tmpfs 根目錄不登記的話,重開機就整份重抓。
     preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [

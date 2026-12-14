@@ -23,6 +23,17 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = !config.services.resolved.enable;
+        message = "services'.adguardhome listens on port 53 and conflicts with systemd-resolved.";
+      }
+      {
+        assertion = cfg.webPort != 53;
+        message = "services'.adguardhome.webPort cannot be 53 (reserved for DNS).";
+      }
+    ];
+
     # 首次設定(網頁精靈,http://<位址>:<webPort>/):`settings` 必須保持 null,
     # 否則模組先種了 yaml,精靈頁永不出現,AGH 會在 `users` 空著的情況下以
     # 未啟用驗證的狀態執行。二進位預設聽 3000,防火牆開的是 webPort,所以用
@@ -43,7 +54,7 @@ in
       ];
     };
 
-    systemd.services.adguardhome = {
+    systemd.services.adguardhome = lib.mkIf config.services'.mosdns.enable {
       after = [ "mosdns.service" ];
       wants = [ "mosdns.service" ];
     };

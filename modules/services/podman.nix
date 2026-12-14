@@ -26,6 +26,13 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = config.networking.nftables.enable;
+        message = "services'.podman relies on networking.nftables to block external access to rootful published ports.";
+      }
+    ];
+
     virtualisation.podman = {
       enable = true;
 

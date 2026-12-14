@@ -39,6 +39,8 @@ in
       ];
     };
 
-    networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ cfg.port ];
+    networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
+      cfg.port
+    ];
   };
 }
