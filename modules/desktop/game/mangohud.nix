@@ -7,7 +7,15 @@ let
   cfg = config.desktop'.mangohud;
 in
 {
-  options.desktop'.mangohud.enable = lib.mkEnableOption "the MangoHud performance overlay";
+  options.desktop'.mangohud = {
+    enable = lib.mkEnableOption "the MangoHud performance overlay";
+
+    fontSize = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 24;
+      description = "Overlay font size in pixels.";
+    };
+  };
 
   # 不設 enableSessionWide:那會讓每個 Vulkan 程式都顯示疊加層;遊戲改以
   # `mangohud %command%` 個別開啟。
@@ -16,8 +24,7 @@ in
       enable = true;
       settings = {
         position = "top-left";
-        # 2880x1800 的面板上預設字級太小。
-        font_size = 28;
+        font_size = cfg.fontSize;
         fps = true;
         frametime = true;
         frame_timing = true;

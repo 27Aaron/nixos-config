@@ -7,6 +7,7 @@
 }:
 let
   cfg = config.desktop'.fonts;
+  theme = config.desktop'.theme;
 
   fonts = inputs.fonts.packages.${pkgs.stdenv.hostPlatform.system};
 in
@@ -20,28 +21,28 @@ in
       enableDefaultPackages = false;
       fontDir.enable = true;
 
-      packages = with pkgs; [
-        maple-mono.NF-unhinted
-        nerd-fonts.symbols-only
+      packages = [
+        pkgs.maple-mono.NF-unhinted
+        pkgs.nerd-fonts.symbols-only
 
         fonts.lxgw-wenkai-tc
         fonts.lxgw-wenkai
 
-        noto-fonts
-        noto-fonts-color-emoji
+        pkgs.noto-fonts
+        pkgs.noto-fonts-color-emoji
       ];
 
       fontconfig.defaultFonts = {
         serif = [
-          "LXGW WenKai TC"
-          "LXGW WenKai"
+          theme.fonts.ui
+          theme.fonts.uiFallback
         ];
         sansSerif = [
-          "LXGW WenKai TC"
-          "LXGW WenKai"
+          theme.fonts.ui
+          theme.fonts.uiFallback
         ];
-        monospace = [ "Maple Mono NF" ];
-        emoji = [ "Noto Color Emoji" ];
+        monospace = [ theme.fonts.mono ];
+        emoji = [ theme.fonts.emoji ];
       };
     };
 

@@ -30,7 +30,11 @@
     dsh-desktop.enable = true;
     nagram.enable = true;
     magpie.enable = true;
-    mangohud.enable = true;
+    mangohud = {
+      enable = true;
+      # 2880x1800 面板上預設字級太小。
+      fontSize = 28;
+    };
     seahorse.enable = true;
     "1password".enable = true;
     theme.enable = true;
