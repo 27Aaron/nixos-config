@@ -7,12 +7,12 @@
 let
   cfg = config.desktop'.theme;
 
-  flavorTitles = {
-    latte = "Latte";
-    frappe = "Frappe";
-    macchiato = "Macchiato";
-    mocha = "Mocha";
-  };
+  flavors = [
+    "latte"
+    "frappe"
+    "macchiato"
+    "mocha"
+  ];
 in
 {
   options.desktop'.theme = {
@@ -20,13 +20,13 @@ in
 
     # GTK/Qt 的顏色由 Noctalia 的 palette 決定;以下 flavor 供 Zed 與 kitty 使用。
     flavor = lib.mkOption {
-      type = lib.types.enum (lib.attrNames flavorTitles);
+      type = lib.types.enum flavors;
       default = "mocha";
       description = "Dark Catppuccin flavor for Zed and kitty.";
     };
 
     lightFlavor = lib.mkOption {
-      type = lib.types.enum (lib.attrNames flavorTitles);
+      type = lib.types.enum flavors;
       default = "latte";
       description = "Light Catppuccin flavor for Zed.";
     };
@@ -34,14 +34,14 @@ in
     flavorTitle = lib.mkOption {
       type = lib.types.str;
       readOnly = true;
-      default = flavorTitles.${cfg.flavor};
+      default = lib.toSentenceCase cfg.flavor;
       description = "Title-cased Catppuccin flavor name for apps expecting capitalized names.";
     };
 
     lightFlavorTitle = lib.mkOption {
       type = lib.types.str;
       readOnly = true;
-      default = flavorTitles.${cfg.lightFlavor};
+      default = lib.toSentenceCase cfg.lightFlavor;
       description = "Title-cased light Catppuccin flavor name.";
     };
 

@@ -24,6 +24,7 @@ in
         waylandFrontend = true;
         addons = [
           pkgs.fcitx5-gtk
+          pkgs.qt6Packages.fcitx5-qt
           (pkgs.fcitx5-rime.override {
             rimeDataPkgs = [ pkgs.rime-ice ];
           })
