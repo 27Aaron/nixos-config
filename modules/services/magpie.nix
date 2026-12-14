@@ -73,6 +73,10 @@ in
         assertion = cfg.address == null || lib.hasInfix ":" cfg.address;
         message = "services'.magpie.address must be host:port.";
       }
+      {
+        assertion = !cfg.web.enable || cfg.web.port >= 1024;
+        message = "services'.magpie.web.port must be 1024 or above; privileged ports would require lowering net.ipv4.ip_unprivileged_port_start for the whole system.";
+      }
     ];
 
     hm'.home.packages = [ cfg.package ];
@@ -127,10 +131,6 @@ in
     };
 
     networking.firewall.allowedTCPPorts = lib.optional webOnLan cfg.web.port;
-
-    boot.kernel.sysctl = lib.mkIf (cfg.web.enable && cfg.web.port < 1024) {
-      "net.ipv4.ip_unprivileged_port_start" = lib.mkDefault cfg.web.port;
-    };
 
     preservation'.user.directories = [
       {

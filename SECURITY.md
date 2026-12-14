@@ -21,7 +21,7 @@
 | 核心 sysctl 基準、KSPP 開機參數、禁止載入的模組、保留 user namespace、相容休眠 | [`modules/core/kernel-hardening.nix`](modules/core/kernel-hardening.nix) | `kernel` |
 | 編輯器與代理的信任提示保持開啟 | [`modules/desktop/editors/`](modules/desktop/editors/)、[`modules/development/agents/`](modules/development/agents/) | `editor-and-agent-trust` |
 | 監控端點只對 tailnet 開放，不對其他網路開放 | [`modules/services/monitoring/node-exporter.nix`](modules/services/monitoring/node-exporter.nix) | `firewall` |
-| magpie 的環境金鑰由 sops 以 `0400` 解密，網頁介面開的埠列入防火牆清單 | [`modules/services/magpie.nix`](modules/services/magpie.nix) | `firewall`、`private-state` |
+| magpie 的環境金鑰由 sops 以 `0400` 解密；網頁介面只用非特權埠，hydra 對外的 80 由 nftables redirect 轉入 | [`modules/services/magpie.nix`](modules/services/magpie.nix)、[`hosts/hydra/network.nix`](hosts/hydra/network.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
 | dsh 網頁介面僅綁定指定位址（selene 為區網），開埠列入防火牆清單；API key 隨 `0700` 的 `~/.dsh` 持久化 | [`modules/development/agents/dsh.nix`](modules/development/agents/dsh.nix) | `firewall`、`private-state` |
 | 憑證與歷史紀錄目錄以 `0700` 持久化 | 各模組的 `preservation'.user` 項目 | `private-state` |
 | 登入帳號不在 `podman`、`docker` 群組，不開放 `/run/docker.sock` | [`modules/services/podman.nix`](modules/services/podman.nix) | `container-socket` |
@@ -44,6 +44,7 @@ sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication) '   # no / no�
 sudo fail2ban-client status sshd                     # 伺服器：jail 已啟用且監看 233 埠
 sudo nft list chain inet nixos-fw input-allow      # 只有預期的連接埠
 sudo nft list chain inet podman-published forward  # 啟用 podman 的主機：有 ct status dnat 的 drop 規則
+sudo nft list chain inet magpie-web prerouting    # hydra：tcp/80 redirect 至 3430
 systemctl --failed                                 # 沒有失敗的單元
 bootctl status | grep 'Secure Boot'                # Secure Boot 主機：enabled (user)
 sudo sbctl verify                                  # Secure Boot 主機：每個 stub 都已簽章
