@@ -17,8 +17,21 @@ in
   config = lib.mkIf cfg.enable {
     hm'.programs.lazygit.enable = true;
 
+    hm'.programs.delta = {
+      enable = true;
+      enableGitIntegration = true;
+      options = {
+        diff-so-fancy = true;
+        line-numbers = true;
+      };
+    };
+
+    hm'.programs.git.lfs.enable = true;
+
     hm'.home.packages = [
       pkgs.dmidecode
+      pkgs.dust
+      pkgs.duf
       pkgs.fastfetch
       pkgs.gh
       pkgs.git-trim

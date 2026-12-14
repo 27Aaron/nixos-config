@@ -1,9 +1,6 @@
 { pkgs, ... }:
 {
   hm'.home.packages = [
-    pkgs.dust
-    pkgs.duf
-
     pkgs.fd
     pkgs.jq
     pkgs.ripgrep
