@@ -17,7 +17,7 @@
 | systemd-boot 編輯器關閉（lanzaboote 下也是），使用者不可變更 | [`modules/hardware/boot/`](modules/hardware/boot/)、[`users.nix`](modules/core/users.nix) | `boot-and-accounts` |
 | 以 lanzaboote 搭配擁有者自行產生的金鑰做 Secure Boot；金鑰以 `0700` 持久化（hermes、selene） | [`modules/hardware/boot/lanzaboote.nix`](modules/hardware/boot/lanzaboote.nix) | `boot-and-accounts`、`private-state` |
 | TPM2 磁碟解鎖只用於 Secure Boot 主機，綁定 PCR 7 | [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 模組 assertion |
-| 核心 sysctl 基準、禁止載入的模組、保留 user namespace、相容休眠 | [`modules/core/kernel-hardening.nix`](modules/core/kernel-hardening.nix) | `kernel` |
+| 核心 sysctl 基準、KSPP 開機參數、禁止載入的模組、保留 user namespace、相容休眠 | [`modules/core/kernel-hardening.nix`](modules/core/kernel-hardening.nix) | `kernel` |
 | 編輯器與代理的信任提示保持開啟 | [`modules/desktop/editors/`](modules/desktop/editors/)、[`modules/development/agents/`](modules/development/agents/) | `editor-and-agent-trust` |
 | 監控端點只對 tailnet 開放，不對其他網路開放 | [`modules/services/monitoring/node-exporter.nix`](modules/services/monitoring/node-exporter.nix) | `firewall` |
 | magpie 的環境金鑰由 sops 以 `0400` 解密，網頁介面開的埠列入防火牆清單 | [`modules/services/magpie.nix`](modules/services/magpie.nix) | `firewall`、`private-state` |

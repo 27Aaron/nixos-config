@@ -26,6 +26,19 @@ in
     '';
   };
 
+  options.core'.kernel.extraParams = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [
+      "slab_nomerge"
+      "page_alloc.shuffle=1"
+    ];
+    description = ''
+      Extra kernel command line parameters for the hardening baseline.
+      Set to [] on hosts that need the default slab merging or page
+      allocator behavior.
+    '';
+  };
+
   config = {
     # 明確宣告,不依賴核心編譯選項或 systemd 的預設。
     boot.kernel.sysctl =
@@ -50,6 +63,9 @@ in
         # nixpkgs 以 mkDefault(1000)設為 1;999 蓋過它且主機仍可直接覆寫。2 連 root 亦隱藏核心指標。
         "kernel.kptr_restrict" = lib.mkOverride 999 2;
       };
+
+    # 這兩項未由 nixpkgs 的預設核心設定啟用;其餘 KSPP 參數已含在編譯設定。
+    boot.kernelParams = cfg.extraParams;
 
     # blacklist 只擋自動載入;install 改成 false,明確的 modprobe 也會失敗。
     boot.blacklistedKernelModules = cfg.blockedModules;

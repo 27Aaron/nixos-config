@@ -383,6 +383,11 @@ in
       expr = {
         sysctl = lib.mapAttrs (key: _: config.boot.kernel.sysctl.${key} or null) kernelSysctl;
         modules = lib.genAttrs blockedModules blocked;
+        # 這兩項不在 nixpkgs 的預設核心設定內,須由模組補上。
+        params = lib.all (param: lib.elem param config.boot.kernelParams) [
+          "slab_nomerge"
+          "page_alloc.shuffle=1"
+        ];
         # Nix 的建置沙箱需要 user namespaces;休眠需要可寫入的核心映像。
         inherit (config.security) allowUserNamespaces;
         inherit (config.security) protectKernelImage;
@@ -395,6 +400,7 @@ in
       expected = {
         sysctl = kernelSysctl;
         modules = lib.genAttrs blockedModules (_: true);
+        params = true;
         allowUserNamespaces = true;
         protectKernelImage = false;
         hostOverride = 1;
