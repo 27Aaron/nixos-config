@@ -44,6 +44,12 @@ in
     # 避開家目錄頂層 ~/go,集中至 XDG 資料目錄。
     hm'.home.sessionVariables.GOPATH = "$HOME/.local/share/go";
 
+    # NixOS 與 Home Manager 預設不將這些目錄加入 PATH,go install 與 uv tool install 的產物會找不到。
+    hm'.home.sessionPath = [
+      "$HOME/.local/bin"
+      "$HOME/.local/share/go/bin"
+    ];
+
     # 保留建置與套件快取;~/.cargo 可能含 credentials.toml,須設 0700。
     preservation'.user.directories = [
       ".cache/go-build"
