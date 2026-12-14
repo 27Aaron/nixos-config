@@ -50,7 +50,7 @@ in
         compressor = "zstd";
         compressorArgs = [ "-T0" ];
 
-        # 比照 profiles/qemu-guest.nix 並移除 virtio_balloon(見下方 install 規則);
+        # 比照 nixpkgs 的 profiles/qemu-guest.nix 並移除 virtio_balloon(見下方 install 規則);
         # 不直接匯入因該設定會無條件套用至所有主機。
         availableKernelModules = [
           "virtio_net"
