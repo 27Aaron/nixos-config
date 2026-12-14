@@ -109,6 +109,7 @@ let
     "/var/lib/tailscale"
     "/etc/NetworkManager/system-connections"
     "/etc/mihomo"
+    "/var/lib/mosdns"
   ];
 
   kernelSysctl = {

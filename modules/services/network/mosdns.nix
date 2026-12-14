@@ -21,35 +21,50 @@ let
 
   ensureRules = pkgs.writeShellScript "mosdns-ensure-rules" ''
     set -eu
-    ${pkgs.coreutils}/bin/mkdir -p ${rulesDir}
+    ${pkgs.coreutils}/bin/mkdir -p "${rulesDir}"
     for f in ${lib.concatStringsSep " " (lib.attrNames ruleFiles)}; do
-      if [ ! -s ${rulesDir}/$f ]; then
-        ${pkgs.coreutils}/bin/touch ${rulesDir}/$f
+      if [ ! -s "${rulesDir}/$f" ]; then
+        ${pkgs.coreutils}/bin/touch "${rulesDir}/$f"
       fi
     done
   '';
 
+  changedFlag = "${stateDir}/.rules-changed";
+
   updateRules = pkgs.writeShellScript "mosdns-update-rules" ''
     set -eu
-    rules_dir=${rulesDir}
+    rules_dir="${rulesDir}"
+    ${pkgs.coreutils}/bin/mkdir -p "$rules_dir"
+    ${pkgs.coreutils}/bin/rm -f "${changedFlag}"
     tmp=$(${pkgs.coreutils}/bin/mktemp -d)
     trap '${pkgs.coreutils}/bin/rm -rf "$tmp"' EXIT
     changed=0
+    failed=0
     ${lib.concatStringsSep "\n" (
       lib.mapAttrsToList (name: url: ''
-            if ${lib.getExe pkgs.curl} -fsSL --max-time 90 -o "$tmp/${name}" "${url}" && [ -s "$tmp/${name}" ]; then
+        if ${lib.getExe pkgs.curl} -fsSL --max-time 90 -o "$tmp/${name}" "${url}" && [ -s "$tmp/${name}" ]; then
           if ! ${pkgs.diffutils}/bin/cmp -s "$tmp/${name}" "$rules_dir/${name}"; then
-            ${pkgs.coreutils}/bin/install -m 0644 "$tmp/${name}" "$rules_dir/${name}"
+            ${pkgs.coreutils}/bin/install -m 0640 "$tmp/${name}" "$rules_dir/${name}"
             changed=1
           fi
         else
           echo "mosdns-rules: failed to download ${name}" >&2
+          failed=1
         fi
       '') ruleFiles
     )}
     if [ "$changed" = 1 ]; then
+      ${pkgs.coreutils}/bin/touch "${changedFlag}"
+    fi
+    exit "$failed"
+  '';
+
+  restartIfChanged = pkgs.writeShellScript "mosdns-restart-if-changed" ''
+    set -eu
+    if [ -f "${changedFlag}" ] && [ ! -L "${changedFlag}" ]; then
+      ${pkgs.coreutils}/bin/rm -f "${changedFlag}"
       echo "mosdns-rules: rules changed, restarting mosdns"
-      ${config.systemd.package}/bin/systemctl try-restart mosdns.service || true
+      ${config.systemd.package}/bin/systemctl try-restart mosdns.service
     fi
   '';
 
@@ -229,8 +244,8 @@ in
     };
 
     systemd.tmpfiles.rules = [
-      "d ${stateDir} 0755 mosdns mosdns -"
-      "d ${rulesDir} 0755 mosdns mosdns -"
+      "d ${stateDir} 0700 mosdns mosdns -"
+      "d ${rulesDir} 0700 mosdns mosdns -"
     ];
 
     systemd.services.mosdns = {
@@ -242,32 +257,73 @@ in
       serviceConfig = {
         User = "mosdns";
         Group = "mosdns";
-        ExecStartPre = "+${ensureRules}";
+        ExecStartPre = ensureRules;
         ExecStart = "${lib.getExe pkgs.mosdns} start -c ${pkgs.writeText "mosdns-config.yaml" mosdnsConfig}";
         Restart = "on-failure";
         RestartSec = "5s";
         CapabilityBoundingSet = [ "" ];
         NoNewPrivileges = true;
         PrivateTmp = true;
+        PrivateDevices = true;
         ProtectHome = true;
         ProtectSystem = "strict";
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectKernelLogs = true;
+        ProtectControlGroups = true;
+        ProtectClock = true;
+        ProtectHostname = true;
         ReadWritePaths = [ stateDir ];
         RestrictAddressFamilies = [
           "AF_INET"
           "AF_INET6"
         ];
         RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
         LockPersonality = true;
+        MemoryDenyWriteExecute = true;
+        SystemCallArchitectures = "native";
+        UMask = "0027";
       };
     };
 
+    # 規則更新以 mosdns 身分執行並沙箱化,避免 root 下載後寫入 mosdns 擁有的
+    # 目錄;只有重新啟動服務本身在 ExecStartPost 透過 + 提權。
     systemd.services.mosdns-rules-update = {
       description = "Update mosdns rule files (geosite/geoip)";
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       serviceConfig = {
         Type = "oneshot";
+        User = "mosdns";
+        Group = "mosdns";
         ExecStart = updateRules;
+        ExecStartPost = "+${restartIfChanged}";
+        CapabilityBoundingSet = [ "" ];
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        PrivateDevices = true;
+        ProtectHome = true;
+        ProtectSystem = "strict";
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectKernelLogs = true;
+        ProtectControlGroups = true;
+        ProtectClock = true;
+        ProtectHostname = true;
+        ReadWritePaths = [ stateDir ];
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_UNIX"
+        ];
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        LockPersonality = true;
+        SystemCallArchitectures = "native";
+        UMask = "0027";
       };
     };
 
@@ -287,7 +343,7 @@ in
         directory = stateDir;
         user = "mosdns";
         group = "mosdns";
-        mode = "0755";
+        mode = "0700";
       }
     ];
   };
