@@ -86,7 +86,6 @@ let
     ".local/share/keyrings"
     ".local/share/NagramDesktop"
     ".atuin"
-    ".local/share/atuin"
     ".local/share/containers"
     ".local/share/fish"
     ".local/state/zsh"
