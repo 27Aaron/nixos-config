@@ -1,17 +1,59 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
 }:
 let
   cfg = config.desktop'.chrome;
+
+  mkNixPak = inputs.nixpak.lib.nixpak {
+    inherit (pkgs) lib;
+    inherit pkgs;
+  };
+
+  sandboxed = mkNixPak {
+    config =
+      { sloth, ... }:
+      {
+        imports = [
+          ../../../lib/nixpak/gui.nix
+          ../../../lib/nixpak/network.nix
+        ];
+
+        app.package = pkgs.google-chrome;
+        app.binPath = "bin/google-chrome-stable";
+        flatpak.appId = "com.google.Chrome";
+
+        bubblewrap = {
+          bind.rw = [
+            (sloth.concat' sloth.homeDir "/.config/google-chrome")
+            (sloth.concat' sloth.homeDir "/.cache/google-chrome")
+            (sloth.concat' sloth.homeDir "/.pki")
+            (sloth.concat' sloth.homeDir "/.local/share/pki")
+            (sloth.concat' sloth.homeDir "/Downloads")
+          ];
+
+          # Chrome 的包裝腳本只在 NIXOS_OZONE_WL 設定時啟用 Wayland。
+          env.NIXOS_OZONE_WL = "1";
+        };
+      };
+  };
 in
 {
-  options.desktop'.chrome.enable = lib.mkEnableOption "Google Chrome";
+  options.desktop'.chrome = {
+    enable = lib.mkEnableOption "Google Chrome";
+
+    sandbox = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Run Google Chrome in the nixpak sandbox. 1Password must use its standalone browser extension; the desktop app helper is unavailable inside the sandbox.";
+    };
+  };
 
   config = lib.mkIf cfg.enable {
-    hm'.home.packages = [ pkgs.google-chrome ];
+    hm'.home.packages = [ (if cfg.sandbox then sandboxed.config.env else pkgs.google-chrome) ];
 
     # 保留整個 profile:Chrome 混放使用者資料與可重建元件,且於目錄內原子替換寫檔。
     preservation'.user.directories = [

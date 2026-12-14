@@ -26,9 +26,11 @@
 | 登入帳號不在 `podman`、`docker` 群組，不開放 `/run/docker.sock` | [`modules/services/podman.nix`](modules/services/podman.nix) | `container-socket` |
 | rootful 容器發布的埠不接受外部連線；rootless 的埠受一般防火牆規則管制 | [`modules/services/podman.nix`](modules/services/podman.nix) | 執行期檢查 |
 | btrbk 依賴 sudo 期間 `execWheelOnly` 保持關閉 | [`modules/services/storage/btrbk.nix`](modules/services/storage/btrbk.nix) | `btrbk-sudo` |
-| 沙箱化的程式只以 nixpak 版本安裝 | [`modules/desktop/nagram.nix`](modules/desktop/nagram.nix)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps` |
+| 沙箱化的程式只以 nixpak 版本安裝 | [`modules/desktop/nagram.nix`](modules/desktop/nagram.nix)、[`modules/desktop/browsers/`](modules/desktop/browsers/)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps` |
 
 同時符合三項條件的程式放入 nixpak 沙箱：第三方來源、處理不受信任內容、不需存取使用者檔案。
+
+瀏覽器沙箱內沒有 1Password 的 native messaging helper；Chrome 與 Firefox 因此使用 standalone 擴充，解鎖後的 vault 會留在瀏覽器沙箱內。1Password 桌面 App 仍可獨立使用，但不參與瀏覽器自動填充。
 
 ### Runtime checks
 
