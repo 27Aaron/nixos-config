@@ -134,7 +134,15 @@ in
       '';
     };
 
-    bios.enable = lib.mkEnableOption "a BIOS boot partition for GRUB";
+    bios.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether to create a 1 MiB BIOS boot partition (EF02). Disko then
+        adds the disk to boot.loader.grub.devices, so GRUB installs the
+        BIOS bootloader alongside the EFI one.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
