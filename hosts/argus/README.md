@@ -1,21 +1,19 @@
-# argus
+# Argus
 
-Proxmox 上的 NixOS 虛擬機，擔任區網 DNS 伺服器：AdGuard Home 在區網監聽 53 埠，過濾廣告後轉送本機 mosdns 做中國／國外分流，國外查詢直連 Google 與 Cloudflare DoH。
+Proxmox 上的 NixOS 虛擬機，擔任區網 DNS 伺服器：AdGuard Home 在區網監聽 53 埠，過濾廣告後轉送本機 mosdns 做中國／國外分流；國外查詢直連 Google 與 Cloudflare DoH。
 
 ## 硬體
 
-| 項目 | 規格 |
+| 元件 | 規格 |
 |---|---|
-| 平臺 | Proxmox VE 虛擬機（QEMU/KVM，與 hydra 同一部主機） |
+| 平臺 | Proxmox VE 虛擬機（QEMU/KVM） |
 | 磁碟 | `/dev/sda`（SATA，不加密） |
 | 網路 | `eth0` 靜態 `10.10.10.9/24`（閘道 `10.10.10.1`），IPv6 由上游 DHCPv6 派發 |
 
 ## 部署
 
-在其他主機建置後，以 root 連入部署：
-
 ```bash
 just deploy argus root@10.10.10.9
 ```
 
-首次啟動後，依 `modules/services/network/adguardhome.nix` 註解完成 AdGuard Home 精靈設定。
+首次啟動後，依 `modules/services/network/adguardhome.nix` 的註解完成 AdGuard Home 精靈設定。
