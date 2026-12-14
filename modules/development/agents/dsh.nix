@@ -40,7 +40,7 @@ in
       port = lib.mkOption {
         type = lib.types.port;
         default = 3080;
-        description = "Port for `dsh --profile web --port`.";
+        description = "Port for `dsh --profile web --port` (1024 or above).";
       };
 
       trustedHosts = lib.mkOption {
@@ -61,6 +61,10 @@ in
         {
           assertion = !cfg.web.enable || cfg.enable;
           message = "development'.dsh.web runs the dsh package; enable development'.dsh too.";
+        }
+        {
+          assertion = !cfg.web.enable || cfg.web.port >= 1024;
+          message = "development'.dsh.web.port must be 1024 or above; privileged ports would require lowering net.ipv4.ip_unprivileged_port_start for the whole system.";
         }
         {
           assertion =
@@ -125,10 +129,6 @@ in
       };
 
       networking.firewall.allowedTCPPorts = lib.optional webOnLan cfg.web.port;
-
-      boot.kernel.sysctl = lib.mkIf (cfg.web.port < 1024) {
-        "net.ipv4.ip_unprivileged_port_start" = lib.mkDefault cfg.web.port;
-      };
     })
   ];
 }
