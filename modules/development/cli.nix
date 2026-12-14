@@ -12,7 +12,7 @@ let
   sshConfig = inputs.secrets + "/ssh/config";
 in
 {
-  options.development'.cli.enable = lib.mkEnableOption "workstation CLI tools, GitHub CLI, lazygit, and personal SSH aliases";
+  options.development'.cli.enable = lib.mkEnableOption "workstation CLI tools, Git tooling, GitHub CLI, and personal SSH aliases";
 
   config = lib.mkIf cfg.enable {
     hm'.programs.lazygit.enable = true;
