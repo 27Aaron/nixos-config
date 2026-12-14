@@ -16,7 +16,7 @@ in
       type = lib.types.nullOr lib.types.str;
       default = null;
       example = "niri-session";
-      description = "Command Tuigreet runs after login. Null uses the greeter default.";
+      description = "Command Tuigreet runs after login; must be set when greetd is enabled.";
     };
 
     autoLogin = lib.mkOption {
@@ -29,8 +29,8 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = !cfg.autoLogin || cfg.sessionCommand != null;
-        message = "desktop'.greetd.autoLogin requires desktop'.greetd.sessionCommand to be set";
+        assertion = cfg.sessionCommand != null;
+        message = "desktop'.greetd.sessionCommand must be set when greetd is enabled";
       }
     ];
 

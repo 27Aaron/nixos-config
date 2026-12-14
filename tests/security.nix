@@ -73,7 +73,6 @@ let
     ".config/magpie"
     ".cache/magpie"
     ".local/share/magpie"
-    ".local/state/magpie"
     ".config/mozilla"
     ".cache/mozilla"
     ".config/google-chrome"
