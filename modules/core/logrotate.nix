@@ -9,4 +9,9 @@
     "--state"
     "/var/lib/logrotate/status"
   ];
+
+  # 沒有持久化時仍須存在,否則 logrotate 無法寫入狀態檔。
+  systemd.tmpfiles.rules = lib.mkIf config.services.logrotate.enable [
+    "d /var/lib/logrotate 0755 root root -"
+  ];
 }
