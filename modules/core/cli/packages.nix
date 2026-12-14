@@ -5,7 +5,6 @@
     pkgs.duf
 
     pkgs.fd
-    pkgs.fzf
     pkgs.jq
     pkgs.ripgrep
 
