@@ -16,7 +16,7 @@ in
   config = lib.mkIf cfg.enable {
     programs.yubikey-manager.enable = true;
 
-    programs.yubikey-touch-detector.enable = lib.mkIf cfg.gui.enable true;
+    programs.yubikey-touch-detector.enable = cfg.gui.enable;
 
     environment.systemPackages = [
       # 提供 fido2-token。
