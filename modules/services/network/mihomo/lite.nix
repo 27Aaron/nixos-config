@@ -8,6 +8,7 @@ let
   cfg = config.services'.mihomo-lite;
   inherit (import ./common.nix { inherit lib; })
     testUrl
+    toBlockYaml
     base
     rejectRuleProviders
     rejectRules
@@ -20,7 +21,7 @@ let
     "https://dns.google/dns-query#Proxy"
   ];
 
-  mihomoConfig = lib.generators.toYAML { } (
+  mihomoConfig =
     base {
       inherit (cfg)
         port
@@ -50,29 +51,19 @@ let
 
       # 其餘全部走 Proxy。
       rules = rejectRules ++ directRules ++ [ "MATCH,Proxy" ];
-    }
-  );
+    };
 
-  # 檔首說明留給之後手動改的人。toYAML 在這版 nixpkgs 就是 toJSON,
-  # 種下去會是一行;這份是給人改的,建置時轉成區塊式 YAML。屬性集沒有
-  # 書寫順序,鍵會按名稱排序。
-  initialConfig =
-    pkgs.runCommand "mihomo-lite-initial.yaml"
-      {
-        nativeBuildInputs = [ pkgs.yj ];
-        passAsFile = [ "json" ];
-        json = mihomoConfig;
-      }
-      ''
-        {
-          cat <<'EOF'
-        # 首次部署自動生成,之後以這份檔案為準,直接手動編輯,rebuild 不會覆蓋。
-        # secret 已在首次部署時隨機產生;修改後執行 `systemctl restart mihomo` 生效。
-        # 加節點寫在 proxies: 或 proxy-providers:;Proxy 群組的 include-all 會帶入。
-        EOF
-          yj -jy < "$jsonPath"
-        } > "$out"
-      '';
+  # 檔首說明留給之後手動改的人;屬性集沒有書寫順序,鍵會按名稱排序。
+  initialConfig = toBlockYaml {
+    inherit pkgs;
+    name = "mihomo-lite-initial.yaml";
+    data = mihomoConfig;
+    header = ''
+      # 首次部署自動生成,之後以這份檔案為準,直接手動編輯,rebuild 不會覆蓋。
+      # secret 已在首次部署時隨機產生;修改後執行 `systemctl restart mihomo` 生效。
+      # 加節點寫在 proxies: 或 proxy-providers:;Proxy 群組的 include-all 會帶入。
+    '';
+  };
 in
 {
   options.services'.mihomo-lite = {

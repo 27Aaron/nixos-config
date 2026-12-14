@@ -11,10 +11,14 @@ in
   options.hardware'.kvm-guest = {
     enable = lib.mkEnableOption "the shared KVM guest baseline";
 
-    disk.enable = lib.mkEnableOption ''
-      the disk layout of the nixos-bootstrap image: one plain Btrfs disk
-      on /dev/sda with GRUB and no encryption, built by hardware'.disko
-    '';
+    disk.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether to apply the nixos-bootstrap disk layout: one plain Btrfs disk
+        on /dev/sda with GRUB and no encryption, built by hardware'.disko.
+      '';
+    };
 
     zramMemoryMax = lib.mkOption {
       type = lib.types.ints.positive;
@@ -27,14 +31,15 @@ in
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
     networking = {
-      useDHCP = false;
-      useNetworkd = true;
+      useDHCP = lib.mkDefault false;
+      useNetworkd = lib.mkDefault true;
     };
 
-    services.resolved.enable = false;
+    # networkd 模組以 mkDefault(1000)開啟 resolved;用 999 蓋過它,同時讓主機仍可用一般賦值開啟。
+    services.resolved.enable = lib.mkOverride 999 false;
 
     boot = {
-      kernelPackages = pkgs.linuxPackages_latest;
+      kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
       kernelParams = [
         "audit=0"
         "net.ifnames=0"
@@ -68,19 +73,19 @@ in
       };
     };
 
-    hardware'.grub.enable = true;
+    hardware'.grub.enable = lib.mkDefault true;
 
     hardware'.disko = lib.mkIf cfg.disk.enable {
-      enable = true;
-      device = "/dev/sda";
-      bios.enable = true;
-      tmpfsSize = "512M";
+      enable = lib.mkDefault true;
+      device = lib.mkDefault "/dev/sda";
+      bios.enable = lib.mkDefault true;
+      tmpfsSize = lib.mkDefault "512M";
     };
 
     services'.zram = {
-      enable = true;
-      memoryPercent = 500;
-      memoryMax = cfg.zramMemoryMax;
+      enable = lib.mkDefault true;
+      memoryPercent = lib.mkDefault 500;
+      memoryMax = lib.mkDefault cfg.zramMemoryMax;
     };
 
     # /run 是 tmpfs,易失日誌直接吃客體機記憶體;持久日誌的模組預設 2G 對小磁碟的 VM 也偏多。
@@ -89,7 +94,7 @@ in
       journalRuntimeMaxUse = lib.mkDefault "16M";
     };
 
-    hardware'.persistence.enable = true;
+    hardware'.persistence.enable = lib.mkDefault true;
 
     # 宿主機透過 balloon 回收記憶體時,會讓記憶體本來就少的 VM 不夠用。
     # 只靠 blacklist 擋不住明確的 modprobe,要同時有 install 規則。

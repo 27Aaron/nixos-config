@@ -46,6 +46,38 @@ in
 {
   inherit mrsProvider metaRules;
 
+  # toYAML 在這版 nixpkgs 就是 toJSON,建置期轉成區塊式 YAML 不用 IFD。
+  # quoteSops 為 true 時替 <SOPS:…> 加上引號,避免替換進來的網址或密鑰含冒號
+  # 破壞 YAML 語法。
+  toBlockYaml =
+    {
+      pkgs,
+      name,
+      data,
+      header ? "",
+      quoteSops ? false,
+    }:
+    pkgs.runCommand name
+      {
+        nativeBuildInputs = [ pkgs.yj ];
+        passAsFile = [
+          "json"
+          "header"
+        ];
+        json = lib.generators.toYAML { } data;
+        inherit header;
+      }
+      ''
+        {
+          if [ -s "$headerPath" ]; then
+            cat "$headerPath"
+          fi
+          yj -jy < "$jsonPath"${lib.optionalString quoteSops ''
+            \
+              | sed -e 's/<SOPS:\([0-9a-f]\{64\}\):PLACEHOLDER>/"<SOPS:\1:PLACEHOLDER>"/g' ''}
+        } > "$out"
+      '';
+
   testUrl = "http://cp.cloudflare.com/generate_204";
 
   # 擋廣告與境外 QUIC。

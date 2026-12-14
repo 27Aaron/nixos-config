@@ -19,14 +19,17 @@ in
     hm'.programs.lazygit.enable = true;
 
     hm'.home.packages = [
+      pkgs.dmidecode
       pkgs.fastfetch
       pkgs.gh
       pkgs.git-trim
       pkgs.iperf3
       pkgs.just
+      pkgs.lm_sensors
       pkgs.nmap
       pkgs.sops
       pkgs.ssh-to-age
+      pkgs.usbutils
     ];
 
     # OpenSSH 10 要求 ~/.ssh/config 屬於本人,store 連結屬於 root;見 WA-006。
