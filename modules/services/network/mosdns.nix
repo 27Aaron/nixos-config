@@ -35,17 +35,16 @@ let
     set -eu
     rules_dir="${rulesDir}"
     ${pkgs.coreutils}/bin/mkdir -p "$rules_dir"
-    ${pkgs.coreutils}/bin/rm -f "${changedFlag}"
     tmp=$(${pkgs.coreutils}/bin/mktemp -d)
     trap '${pkgs.coreutils}/bin/rm -rf "$tmp"' EXIT
-    changed=0
     failed=0
     ${lib.concatStringsSep "\n" (
       lib.mapAttrsToList (name: url: ''
         if ${lib.getExe pkgs.curl} -fsSL --max-time 90 -o "$tmp/${name}" "${url}" && [ -s "$tmp/${name}" ]; then
           if ! ${pkgs.diffutils}/bin/cmp -s "$tmp/${name}" "$rules_dir/${name}"; then
             ${pkgs.coreutils}/bin/install -m 0640 "$tmp/${name}" "$rules_dir/${name}"
-            changed=1
+            # 每寫入一個檔案就標記,程序被中斷時下輪仍會觸發重啟。
+            ${pkgs.coreutils}/bin/touch "${changedFlag}"
           fi
         else
           echo "mosdns-rules: failed to download ${name}" >&2
@@ -53,9 +52,6 @@ let
         fi
       '') ruleFiles
     )}
-    if [ "$changed" = 1 ]; then
-      ${pkgs.coreutils}/bin/touch "${changedFlag}"
-    fi
     exit "$failed"
   '';
 
@@ -288,7 +284,7 @@ in
       };
     };
 
-    # 以沙箱化的 mosdns 身分更新規則,僅在 ExecStartPost 以 + 提權重啟服務。
+    # 以沙箱化的 mosdns 身分更新規則,僅在 ExecStopPost 以 + 提權重啟服務。
     systemd.services.mosdns-rules-update = {
       description = "Update mosdns rule files (geosite/geoip)";
       after = [ "network-online.target" ];
@@ -298,7 +294,8 @@ in
         User = "mosdns";
         Group = "mosdns";
         ExecStart = updateRules;
-        ExecStartPost = "+${restartIfChanged}";
+        # ExecStartPost 只在 ExecStart 成功時執行;部分下載失敗仍須依已寫入的規則重啟。
+        ExecStopPost = "+${restartIfChanged}";
         CapabilityBoundingSet = [ "" ];
         NoNewPrivileges = true;
         PrivateTmp = true;
