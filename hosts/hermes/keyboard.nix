@@ -1,10 +1,10 @@
 let
-  # keyd 預設把右 Ctrl 轉成左 Ctrl,這裡還原;見 WA-008。
   keepRightControl = "rightcontrol";
 in
 {
   services.keyd.enable = true;
 
+  # keyd 預設將右 Ctrl 併入左 Ctrl,此處以 keepRightControl 還原;見 WA-008。
   services.keyd.keyboards = {
     # 內建鍵盤(AT Translated Set 2 keyboard)。
     default = {

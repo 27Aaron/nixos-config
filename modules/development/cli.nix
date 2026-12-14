@@ -8,8 +8,7 @@
 let
   cfg = config.development'.cli;
 
-  # 客戶端主機別名,來自 nix-secrets。檔案會複製進所有本機帳號都能讀取的
-  # /nix/store,只能放別名,不可放金鑰或密碼。
+  # 取自 nix-secrets 的主機別名;會複製進全域可讀的 /nix/store,嚴禁含金鑰或密碼。
   sshConfig = inputs.secrets + "/ssh/config";
 in
 {
@@ -32,7 +31,7 @@ in
       pkgs.usbutils
     ];
 
-    # OpenSSH 10 要求 ~/.ssh/config 屬於本人,store 連結屬於 root;見 WA-006。
+    # OpenSSH 10 要求 ~/.ssh/config 由本人擁有,store 連結屬 root;見 WA-006。
     hm'.home.activation.installSshConfig = lib.mkIf (builtins.pathExists sshConfig) (
       inputs.home-manager.lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         install -d -m 700 "$HOME/.ssh"
@@ -52,7 +51,7 @@ in
       }
       ".local/state/lazygit"
 
-      # nh 從固定路徑讀取 flake,倉庫本身與 eval 快取只在工作站持久化。
+      # nh 從固定路徑讀取 flake,僅於工作站持久化倉庫與 eval 快取。
       {
         directory = "nixos-config";
         mode = "0700";

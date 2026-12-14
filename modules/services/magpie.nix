@@ -23,8 +23,7 @@ let
       cfg.web.bind;
 in
 {
-  # 桌面托盤版在 desktop'.magpie;這裡是無螢幕主機上以使用者服務常駐的
-  # 閘道與網頁介面,同一個主機不要同時開啟兩者。
+  # 無螢幕主機常駐服務版,勿與桌面版 desktop'.magpie 同時啟用。
   options.services'.magpie = {
     enable = lib.mkEnableOption "the magpie gateway as a systemd user service";
 
@@ -36,20 +35,14 @@ in
       type = lib.types.nullOr lib.types.str;
       default = null;
       example = "127.0.0.1:3425";
-      description = ''
-        MAGPIE_ADDR. Null leaves the gateway on the address saved in its
-        settings, which is 127.0.0.1:3425 until changed.
-      '';
+      description = "MAGPIE_ADDR. Null keeps the saved gateway address (default: 127.0.0.1:3425).";
     };
 
     publicUrl = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
       example = "http://10.10.10.254:3430";
-      description = ''
-        MAGPIE_PUBLIC_URL: the address other machines use to reach the
-        gateway.
-      '';
+      description = "MAGPIE_PUBLIC_URL: externally reachable gateway address.";
     };
 
     web = {
@@ -84,10 +77,10 @@ in
 
     hm'.home.packages = [ cfg.package ];
 
-    # 使用者服務要在沒有人登入時於開機就啟動。
+    # 無人登入時於開機即啟動使用者服務。
     user'.linger = lib.mkDefault true;
 
-    # MAGPIE_WEB_KEY 等機密統一放在 sops 加密的 magpie.env,不經 Nix 選項寫進 store。
+    # MAGPIE_WEB_KEY 等機密由 sops 解密 magpie.env 注入,不進 store。
     sops.secrets."magpie/env" = {
       sopsFile = inputs.secrets + "/services/magpie.env";
       format = "dotenv";

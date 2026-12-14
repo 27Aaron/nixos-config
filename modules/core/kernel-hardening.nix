@@ -19,14 +19,10 @@ in
       "tipc"
     ];
     description = ''
-      Kernel modules that may not be loaded, not even with an explicit
-      modprobe. Linux loads protocol modules on demand, and unprivileged users
-      can trigger that through sockets or user namespaces, so a module nobody
-      uses is still attack surface until a fix is installed and booted. The
-      defaults are rarely used protocols with a record of privilege escalation
-      bugs: IPsec ESP and RxRPC (Dirty Frag, CVE-2026-43284 and
-      CVE-2026-43500), SCTP, RDS and TIPC. Remove a module on a host that needs
-      it, for example ESP for an IPsec VPN such as strongSwan.
+      Kernel modules blocked from loading, even via explicit modprobe.
+      Defaults cover rarely used protocols with privilege-escalation history
+      (IPsec ESP and RxRPC: CVE-2026-43284, CVE-2026-43500; SCTP, RDS, TIPC).
+      Remove entries on hosts that need them (e.g. ESP for strongSwan).
     '';
   };
 
@@ -51,8 +47,7 @@ in
         "fs.protected_regular" = 2;
       }
       // {
-        # nixpkgs 已用 mkDefault 設成 1,再寫一個 mkDefault 會衝突。
-        # 999 比一般定義弱,主機可以直接覆寫。2 連 root 也看不到核心指標。
+        # nixpkgs 以 mkDefault(1000)設為 1;999 蓋過它且主機仍可直接覆寫。2 連 root 亦隱藏核心指標。
         "kernel.kptr_restrict" = lib.mkOverride 999 2;
       };
 
@@ -62,7 +57,6 @@ in
       module: "install ${module} ${pkgs.coreutils}/bin/false\n"
     ) cfg.blockedModules;
 
-    # 刻意不做:不關 user namespaces(Nix 的建置沙箱需要)、不開
-    # security.protectKernelImage(會停用休眠)、不換 hardened kernel。
+    # 刻意排除:保留 user namespaces(Nix 建置沙箱需要)、不開 protectKernelImage(停用休眠)、不換 hardened 核心。
   };
 }

@@ -1,40 +1,39 @@
-# 預設主機為本機的主機名稱。
 host := env("HOST", `hostname -s`)
 
-# 列出所有可用的配方。
+# List all recipes
 default:
     @just --list
 
-# 格式化所有 Nix 檔案。
+# Format all Nix files
 fmt:
     @nix fmt .
 
-# 檢查格式與死碼,求值所有主機並執行 tests/ 的 eval 測試。
+# Check formatting, deadnix, and flake eval tests
 check:
     @nix fmt . -- --check
     @deadnix --fail .
     @nix flake check --no-build --all-systems
 
-# 建置主機設定,不啟用;顯示與目前系統的差異,結果連結至 ./result。
+# Build host configuration to ./result and show package diff
 build target=host:
     @nh os build path:. -H {{target}} --out-link result
 
-# 建置並啟用主機設定。
+# Build and activate host configuration
 switch target=host:
     @nh os switch path:. -H {{target}}
 
-# 部署遠端 NixOS 主機,於本機建置;以 root 連入,目標須開啟 services'.openssh.rootLogin。
+# Build locally and deploy to a remote host as root (requires services'.openssh.rootLogin)
 deploy target remote:
     @nixos-rebuild switch --flake .#{{target}} --target-host {{remote}}
 
-# 更新所有 flake 輸入。
+# Update all flake inputs
 update:
     @nix flake update
 
-# 更新單一 flake 輸入。
+# Update a single flake input
 update-input input:
     @nix flake update {{input}}
 
-# 清理舊的 generations 與不再被引用的 store 路徑。
+# Garbage-collect old generations and unreferenced store paths
 gc:
     @nh clean all --keep 8 --keep-since 14d --ask

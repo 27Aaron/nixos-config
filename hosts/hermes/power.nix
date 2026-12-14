@@ -1,10 +1,6 @@
 { pkgs, ... }:
 {
-  # 恢復位置由 systemd 休眠時寫進 EFI 變數 HibernateLocation,不必寫死 Btrfs
-  # swapfile 的 resume_offset;重新安裝後也不用重新量測。image_size 由
-  # hardware'.disko 在有 swapfile 時設為 0。
-
-  # 韌體只有 s2idle,沒有 S3,所以合蓋後一小時改為休眠。
+  # 僅支援 s2idle(無 S3),合蓋一小時後轉休眠;恢復位置由 systemd 寫入 EFI HibernateLocation。
   systemd.sleep.settings.Sleep = {
     AllowSuspendThenHibernate = "yes";
     HibernateMode = "shutdown";
@@ -18,9 +14,8 @@
     HandleLidSwitchDocked = "ignore";
   };
 
-  # 從休眠恢復後 _LID 仍是「關」,logind 會一再睡眠;見 WA-002。恢復必經
-  # 電源鍵,蓋子一定是開的。驅動在輸入裝置首次開啟時才回報初始狀態,所以
-  # open 要保留到下次睡眠前才還原。
+  # 休眠恢復後 _LID 殘留為關導致 logind 重複睡眠(見 WA-002);恢復時改寫為 open,
+  # 下次睡眠前才還原為 method。
   environment.etc."systemd/system-sleep/lid-after-hibernate".source =
     pkgs.writeShellScript "lid-after-hibernate" ''
       params=/sys/module/button/parameters/lid_init_state

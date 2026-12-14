@@ -205,8 +205,8 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Listen on all interfaces and open the firewall, so LAN clients can
-        use this host as their proxy and reach the dashboard.
+        Listen on all interfaces and open the firewall for LAN clients and the
+        dashboard.
       '';
     };
 
@@ -214,9 +214,8 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-        Take over this host's routing and DNS with TUN and fake-ip.
-        Turn off for a mixed-port proxy that should not redirect the
-        host's own traffic.
+        Route this host's traffic and DNS through TUN and fake-ip. Disable for
+        a mixed-port proxy that leaves host traffic untouched.
       '';
     };
 
@@ -224,8 +223,7 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether mihomo resolves AAAA and connects over IPv6. Only turn on
-        when the host itself has working IPv6 at the kernel level.
+        Resolve AAAA and connect over IPv6. Enable only with working host IPv6.
       '';
     };
 
@@ -233,12 +231,10 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Act as the gateway for other LAN hosts. Turns on
-        `net.ipv4.ip_forward`, and `net.ipv6.conf.all.forwarding` when
-        `ipv6` is on, and accepts mihomo's redirected TCP in the
-        firewall. Requires `tun.enable`. IPv6 forwarding makes
-        systemd-networkd ignore router advertisements unless the
-        interface sets `IPv6AcceptRA`.
+        Act as a LAN gateway: enables IP forwarding (`ipv6` also enables IPv6
+        forwarding) and accepts redirected TCP in the firewall. Requires
+        `tun.enable`. Note: IPv6 forwarding makes systemd-networkd ignore RAs
+        unless `IPv6AcceptRA` is set on the interface.
       '';
     };
   };
@@ -281,10 +277,8 @@ in
           cfg.controllerPort
         ];
       })
-      # auto-redirect 在 PREROUTING 把區網客戶端的 TCP 轉到本機臨時埠。
-      # 那個埠不在 allowedTCPPorts,防火牆會在 INPUT 丟掉;只開 ip_forward
-      # 不夠。UDP 與 DNS 則要轉送進 TUN,服務被 ProtectKernelTunables 擋住,
-      # 自己寫不了 sysctl。
+      # auto-redirect 於 PREROUTING 將區網 TCP 轉至本機臨時埠(須靠 DNAT 規則在 INPUT 放行);
+      # UDP/DNS 轉送進 TUN 需 ip_forward(服務受 ProtectKernelTunables 限制無法自設 sysctl)。
       (lib.mkIf cfg.gateway {
         extraInputRules = ''
           ct status dnat accept
@@ -316,7 +310,6 @@ in
       }
     ];
 
-    # 不需要另外登記持久化:上游模組用 DynamicUser,狀態在
-    # /var/lib/private/mihomo,已由 hardware'.persistence 涵蓋。
+    # 不另登記持久化:DynamicUser 狀態位於 /var/lib/private/mihomo(已由 hardware'.persistence 涵蓋)。
   };
 }

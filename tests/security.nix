@@ -2,14 +2,12 @@
 let
   vars = import ../vars;
 
-  # 各主機對外開放的連接埠。服務新開了埠,要在這裡登記才能通過測試。
-  # 每臺都開 sshd 與 avahi 的 mDNS。interfaces 是只對特定介面開的埠,rules 是
-  # extraInputRules 的每一行。
+  # 各主機對外連接埠清單(全主機皆含 sshd 與 mDNS);interfaces 為介面限定埠,rules 為 extraInputRules。
   openPorts = {
     hermes = {
       tcp = [ 233 ];
       udp = [ 5353 ];
-      # podman 模組只對 rootful 容器的橋接網路開放,讓 aardvark-dns 能回應。
+      # 供 rootful podman 橋接網路的 aardvark-dns 回應查詢。
       interfaces."podman*" = {
         tcp = [ 53 ];
         udp = [ 53 ];
@@ -28,7 +26,7 @@ let
     selene = {
       tcp = [
         233
-        # dsh 的網頁介面綁在區網位址,供其他機器連線。
+        # dsh 網頁介面(綁定區網)。
         3080
       ];
       udp = [ 5353 ];
@@ -55,7 +53,7 @@ let
         41641
         5353
       ];
-      # node_exporter 只對 tailnet 開放,由 services'.node-exporter 負責。
+      # node_exporter 僅對 tailnet 開放。
       interfaces.tailscale0 = {
         tcp = [ 9100 ];
       };
@@ -150,8 +148,7 @@ let
     "tipc"
   ];
 
-  # 每個快取都能把任意 store 路徑送進系統並以 root 執行;新增時要同時改
-  # modules/core/nix.nix(或啟用它的模組)與這裡。
+  # 受信任快取可匯入任意 store 路徑;新增須同步更新對應模組與此處。
   baseCaches = {
     substituters = [ "https://cache.nixos.org/" ];
     keys = [ "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=" ];
@@ -169,8 +166,7 @@ let
   sorted = list: lib.sort lib.lessThan (lib.unique list);
 in
 {
-  # 受信任的使用者能停用簽章檢查、匯入任意 store 路徑,等同免密碼 root。
-  # 誰能連上 daemon 見下方的 daemon-access。
+  # trusted-users 可關閉簽章並匯入任意 store 路徑,等同免密碼 root。
   nix-trust =
     { config, ... }:
     {
@@ -183,8 +179,7 @@ in
       };
     };
 
-  # 只有 wheel 能連上 daemon:服務帳號即使被攻破,也碰不到 daemon 的提權類
-  # 漏洞。root 一律可連線。
+  # 僅 @wheel(與 root)可連線 daemon,隔離遭入侵的服務帳號。
   daemon-access =
     { config, ... }:
     {
@@ -192,8 +187,7 @@ in
       expected = [ "@wheel" ];
     };
 
-  # 上游模組或 flake 輸入新增的快取也會被抓到;numtide 快取只允許在使用
-  # llm-agents 的主機上出現。
+  # 攔截上游新增的快取;numtide 僅限啟用 llm-agents 的主機。
   nix-caches =
     { config, ... }:
     let
@@ -214,8 +208,7 @@ in
       expected = lib.mapAttrs (_: sorted) expectedCaches;
     };
 
-  # 只有宣告 rootLogin 的主機接受 root;一律只接受公鑰。直接啟用上游
-  # services.openssh 而不經 services'.openssh 的主機也會在這裡失敗。
+  # 僅 rootLogin 主機允許 root,全主機限公鑰登入;繞過 services'.openssh 亦會失敗。
   ssh =
     { config, ... }:
     let
@@ -243,7 +236,7 @@ in
     let
       fw = config.networking.firewall;
       inherit (config.networking) hostName;
-      # 宣告了卻沒開任何埠的介面不算。
+      # 忽略未開埠的介面宣告。
       openOn = lib.filterAttrs (_: i: lib.any (l: l != [ ]) (lib.attrValues i)) fw.interfaces;
       ports = openPorts.${hostName} or (throw "tests/security.nix: 請在 openPorts 登記 ${hostName} 開放的連接埠");
     in
@@ -281,8 +274,7 @@ in
       };
     };
 
-  # systemd-boot 的編輯器能改核心參數(例如 init=/bin/sh),等同免密碼 root;
-  # lanzaboote 安裝的 systemd-boot 也一樣。帳號只能由設定宣告。
+  # 停用開機編輯器(防止修改核心參數提權),且帳號僅由設定宣告。
   boot-and-accounts =
     { config, ... }:
     let
@@ -300,8 +292,7 @@ in
       };
     };
 
-  # 密碼不可寫在設定裡(會進所有人可讀的 /nix/store),一律由 sops 在建立
-  # 帳號前解密;只比對是否設定,失敗訊息才不會印出雜湊。
+  # 密碼須由 sops 解密而非寫入設定(避免進 /nix/store);僅檢查是否為 null 以免失敗時印出雜湊。
   password-source =
     { config, ... }:
     let
@@ -335,7 +326,7 @@ in
       });
     };
 
-  # sops 只用使用者自己的 SSH 金鑰解密,不再有共用或自動產生的金鑰檔。
+  # sops 僅以使用者 SSH 金鑰解密,不留獨立金鑰檔。
   sops-key =
     { config, ... }:
     {
@@ -357,8 +348,7 @@ in
       expected = false;
     };
 
-  # podman 群組能經由 rootful socket 取得 root;docker 群組同理。登入帳號
-  # 只用 rootless 容器,不加入這兩個群組,也不開 /run/docker.sock。
+  # 避免經由 rootful socket 提權:登入帳號不加入 podman/docker 群組,亦不開 /run/docker.sock。
   container-socket =
     { config, ... }:
     let
@@ -459,8 +449,7 @@ in
       expected = lib.mapAttrs (_: _: [ ]) sandboxedApps;
     };
 
-  # 開啟倉庫不能直接執行程式碼:編輯器保持信任確認,代理不略過權限檢查。
-  # Zed 的值要明確寫 false,因為 Home Manager 只會合併、不會刪除既有的鍵。
+  # 維持編輯器信任確認且代理不略過權限檢查;Zed 須明寫 false(HM 只合併不刪鍵)。
   editor-and-agent-trust =
     { config, ... }:
     let

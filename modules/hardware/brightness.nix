@@ -13,8 +13,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Noctalia 直接寫入 /sys/class/backlight;brightnessctl 的 udev 規則讓
-    # video 群組可寫。
+    # Noctalia 直接寫入 /sys/class/backlight,需 brightnessctl udev 規則授予 video 群組權限。
     services.udev.packages = [ pkgs.brightnessctl ];
     environment.systemPackages = [
       pkgs.brightnessctl
@@ -26,7 +25,7 @@ in
       "video"
     ];
 
-    # 外接螢幕經 DDC/CI 調整,需在 Noctalia 設定中開啟 enable_ddcutil。
+    # 外接螢幕經 DDC/CI 控制(須於 Noctalia 開啟 enable_ddcutil)。
     hardware.i2c.enable = true;
   };
 }

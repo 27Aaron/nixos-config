@@ -17,8 +17,7 @@ in
     };
   };
 
-  # 不設 enableSessionWide:那會讓每個 Vulkan 程式都顯示疊加層;遊戲改以
-  # `mangohud %command%` 個別開啟。
+  # 不開 enableSessionWide(會套用至所有 Vulkan 程式),改於遊戲啟動參數加 mangohud %command%。
   config = lib.mkIf cfg.enable {
     hm'.programs.mangohud = {
       enable = true;

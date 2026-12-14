@@ -12,8 +12,8 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether to install GRUB as a removable EFI bootloader, for firmware
-        whose EFI variables cannot be trusted to keep systemd-boot entries.
+        Whether to install GRUB as a removable EFI bootloader for firmware
+        that drops systemd-boot NVRAM entries.
       '';
     };
   };
@@ -30,7 +30,7 @@ in
       }
     ];
 
-    # GRUB 裝在 ESP 的預設路徑,韌體遺失 NVRAM 啟動項時仍能開機。
+    # 裝於 ESP 預設路徑,遺失 NVRAM 啟動項時仍可開機。
     boot.loader = {
       timeout = lib.mkDefault 2;
       grub = {

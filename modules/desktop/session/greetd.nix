@@ -42,7 +42,7 @@ in
           cfg.sessionCommand != null
         ) "${lib.getExe pkgs.tuigreet} --remember --time --cmd ${lib.escapeShellArg cfg.sessionCommand}";
 
-        # 缺少 sessionCommand 時交由上方斷言報錯。
+        # 缺少 sessionCommand 由上方斷言攔截。
         initial_session = lib.mkIf (cfg.autoLogin && cfg.sessionCommand != null) {
           command = cfg.sessionCommand;
           user = vars.username;
@@ -50,7 +50,7 @@ in
       };
     };
 
-    # tuigreet 以 --remember 記住上次的使用者與工作階段。
+    # tuigreet --remember 會保存上次使用者與工作階段。
     preservation'.os.directories = [
       {
         directory = "/var/cache/tuigreet";

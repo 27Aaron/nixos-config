@@ -14,10 +14,9 @@ in
       type = lib.types.port;
       default = 3000;
       description = ''
-        Web UI port. AdGuard Home is started with
-        `--web-addr 0.0.0.0:<port>`, which overrides the config file,
-        and the firewall allows that port. In the first-run wizard pick
-        all interfaces and this same port.
+        Web UI port. Passed via `--web-addr 0.0.0.0:<port>` (overriding the
+        config file) and opened in the firewall. Pick all interfaces and this
+        port in the first-run wizard.
       '';
     };
   };
@@ -34,18 +33,12 @@ in
       }
     ];
 
-    # 首次設定(網頁精靈,http://<位址>:<webPort>/):`settings` 必須保持 null,
-    # 否則模組先種了 yaml,精靈頁永不出現,AGH 會在 `users` 空著的情況下以
-    # 未啟用驗證的狀態執行。二進位預設聽 3000,防火牆開的是 webPort,所以用
-    # --web-addr 把精靈綁在 0.0.0.0:webPort,否則頁面打不開。網頁與 DNS 都
-    # 選「所有介面」,連接埠分別是 webPort 與 53,上游填
-    # 127.0.0.1:5335(mosdns),bootstrap 223.5.5.5。過濾器建議
-    # https://anti-AD.net/easylist.txt,快取保持預設(快取層在 mosdns)。精靈
-    # 的 bind 檢查會撞到自己佔的埠,選特定介面過不去。
-    #
-    # 不需要另外登記持久化:上游模組用 DynamicUser,狀態在
-    # /var/lib/private/AdGuardHome,已由 hardware'.persistence 涵蓋;再 bind
-    # mount 會弄壞 systemd 的目錄搬移(EXDEV)。
+    # 首次設定(http://<位址>:<webPort>/):
+    # - settings 須保持 null,否則先生成 yaml 會跳過精靈並以空 users 無驗證啟動。
+    # - --web-addr 綁 0.0.0.0:webPort 覆蓋預設 3000 埠以符合防火牆。
+    # - 精靈設定:網頁與 DNS 皆選「所有介面」(選特定介面會撞埠失敗)、埠 webPort / 53、
+    #   上游 127.0.0.1:5335(mosdns)、bootstrap 223.5.5.5、過濾器 https://anti-AD.net/easylist.txt、快取預設。
+    # - 不另登記持久化:DynamicUser 狀態在 /var/lib/private/AdGuardHome(已涵蓋),再 bind mount 會觸發 EXDEV。
     services.adguardhome = {
       enable = true;
       extraArgs = [

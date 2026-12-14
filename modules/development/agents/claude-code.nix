@@ -16,14 +16,12 @@ in
   config = lib.mkIf cfg.enable {
     hm'.home.packages = [ claude-code ];
 
-    # auto 模式逐一審查動作:例行操作直接放行,有風險的會被擋下。不用
-    # bypassPermissions,它完全不檢查,倉庫或網頁裡的提示注入可以直接執行指令。
+    # auto 模式僅放行低風險動作;不用 bypassPermissions 以免提示注入直接執行指令。
     hm'.home.shellAliases = {
       cc = "claude --permission-mode auto";
     };
 
-    # Claude Code 以暫存檔加 rename() 寫入設定檔,單檔 bind mount 會以 EBUSY
-    # 失敗;把設定收進已持久化的 0700 目錄 ~/.claude。
+    # 設定檔以暫存檔加 rename() 寫入(單檔 bind mount 會報 EBUSY),集中至 ~/.claude 目錄。
     hm'.home.sessionVariables.CLAUDE_CONFIG_DIR = "$HOME/.claude";
 
     preservation'.user.directories = [

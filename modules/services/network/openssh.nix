@@ -33,21 +33,19 @@ in
       ];
 
       settings = {
-        # 只有遠端部署的主機才開放 root;其餘主機持有金鑰也只能以一般使用者
-        # 登入,提權仍需 sudo 密碼。
+        # 僅遠端部署目標開放 root;其餘主機僅限一般使用者公鑰登入並以 sudo 提權。
         PermitRootLogin = lib.mkDefault (if cfg.rootLogin then "prohibit-password" else "no");
         PasswordAuthentication = lib.mkDefault false;
         KbdInteractiveAuthentication = lib.mkDefault false;
         PermitEmptyPasswords = lib.mkDefault false;
-        # 純 Wayland 主機用不到 X11 轉發。
+        # 純 Wayland 環境不需 X11 轉發。
         X11Forwarding = lib.mkDefault false;
       };
     };
 
     environment.enableAllTerminfo = lib.mkDefault true;
 
-    # 只持久化主機金鑰;保留整個 /etc/ssh 會遮住 NixOS 生成的 sshd_config
-    # 與 authorized_keys.d(配方取自 preservation 的遷移指南)。
+    # 僅持久化主機金鑰;保留整個 /etc/ssh 會遮蔽 NixOS 生成的 sshd_config 與 authorized_keys.d。
     preservation'.os.files = [
       {
         file = "/etc/ssh/ssh_host_ed25519_key";

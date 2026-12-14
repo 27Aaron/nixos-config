@@ -19,9 +19,9 @@ A flake for NixOS hosts.
 - **Ephemeral root:** `/` is a tmpfs wiped on every boot; only state registered with [preservation](https://github.com/nix-community/preservation) survives.
 - **Storage:** LUKS2 with FIDO2 or TPM2 unlock, Btrfs subvolumes, btrbk snapshots of the persistent volume, and an encrypted swapfile for hibernation.
 - **Desktop:** niri with the Noctalia shell, greetd, PipeWire, and Fcitx5 with Rime.
-- **Gaming:** Steam with GE-Proton and DW-Proton, plus GameMode and MangoHud; the game library lives on a Btrfs subvolume that snapshots skip.
-- **Secrets:** sops-nix, with the encrypted files kept in a separate private repository.
-- **Modules:** collected automatically; apart from the always-on core, each stays off until a host enables it, so a host file is mostly switches.
+- **Gaming:** Steam (GE-Proton, DW-Proton), GameMode, and MangoHud; game libraries sit on a Btrfs subvolume excluded from snapshots.
+- **Secrets:** sops-nix with encrypted files in a separate private repository.
+- **Modules:** auto-discovered; everything outside `core/` is opt-in, keeping host files to feature toggles.
 
 ## Hosts
 
@@ -37,15 +37,15 @@ A flake for NixOS hosts.
 
 | Path | Contents |
 |---|---|
-| [`hosts/`](hosts/README.md) | one directory per machine; each becomes a `nixosConfigurations` entry |
-| [`modules/`](modules/README.md) | NixOS modules grouped by purpose; user-level settings live beside the system ones |
-| [`vars/`](vars/) | shared non-secret values such as the user name and SSH public keys |
-| [`tests/`](tests/README.md) | eval tests for security settings, run by `just check` |
-| [`lib/`](lib/) | the module collector and the shared nixpak sandbox module |
+| [`hosts/`](hosts/README.md) | per-host directories; each maps to a `nixosConfigurations` entry |
+| [`modules/`](modules/README.md) | NixOS modules grouped by domain; Home Manager config lives inline |
+| [`vars/`](vars/) | shared non-secret values (username, SSH public keys) |
+| [`tests/`](tests/README.md) | security eval tests run by `just check` |
+| [`lib/`](lib/) | module collector and shared nixpak sandbox profiles |
 
 ## Security
 
-[SECURITY.md](SECURITY.md) lists each security control and the test that checks it, the trusted flake inputs, and how secrets and updates are handled. [WORKAROUNDS.md](WORKAROUNDS.md) tracks temporary workarounds, pins, and accepted security exceptions, each with the condition for removing it.
+[SECURITY.md](SECURITY.md) documents security controls, eval tests, trusted flake inputs, secret handling, and update procedures. [WORKAROUNDS.md](WORKAROUNDS.md) tracks temporary workarounds, version pins, and accepted security exceptions with their removal conditions.
 
 ## References
 

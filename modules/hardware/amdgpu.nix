@@ -16,7 +16,7 @@ in
     hardware.graphics = {
       enable = true;
 
-      # 以 Rusticl 提供 OpenCL(GFX9 以後),不必引入龐大的 ROCm。
+      # 以 Rusticl 提供 OpenCL(GFX9+),避免引入 ROCm。
       extraPackages = [ pkgs.mesa.opencl ];
     };
 
@@ -34,7 +34,7 @@ in
       ];
     };
 
-    # Mesa/RADV 的 shader 快取,由驅動自行管理;保留可免去重開機後重新編譯。
+    # 保留 Mesa/RADV shader 快取,免去重開機後重新編譯。
     preservation'.user.directories = [
       ".cache/mesa_shader_cache"
       ".cache/radv_builtin_shaders"

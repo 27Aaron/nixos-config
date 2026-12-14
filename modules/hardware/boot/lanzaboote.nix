@@ -16,9 +16,9 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether to enable Secure Boot through lanzaboote, which installs signed
-        systemd-boot stubs and replaces hardware'.systemd-boot. Keys are created
-        and enrolled by hand with sbctl; see the Secure Boot section of SECURITY.md.
+        Whether to enable Secure Boot via lanzaboote (replaces
+        hardware'.systemd-boot). Keys are created and enrolled with sbctl;
+        see SECURITY.md.
       '';
     };
   };
@@ -39,7 +39,7 @@ in
       enable = true;
       pkiBundle = "/var/lib/sbctl";
       configurationLimit = lib.mkDefault 8;
-      # 預設沿用 systemd-boot 的選項,而上游的 editor 預設是開啟。
+      # 預設繼承 systemd-boot 選項,上游 editor 預設為開啟。
       settings = {
         editor = lib.mkDefault false;
         console-mode = lib.mkDefault "max";
@@ -48,7 +48,7 @@ in
 
     environment.systemPackages = [ pkgs.sbctl ];
 
-    # 根目錄是 tmpfs,金鑰不保留的話下次 rebuild 就無法簽章;私鑰只限 root 讀取。
+    # 持久化簽章金鑰以供下次 rebuild 簽章;私鑰僅限 root 讀取。
     preservation'.os.directories = [
       {
         directory = "/var/lib/sbctl";

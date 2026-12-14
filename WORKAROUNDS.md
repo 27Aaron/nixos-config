@@ -1,14 +1,14 @@
 # Workarounds
 
-這份清單列出暫時性的權宜做法、版本釘選與已接受的安全例外，每一項都附上移除條件。少了它，上游修好之後，本機的權宜做法還會留在原地，也沒人記得當初為什麼加。
+本清單追蹤暫時性權宜做法、版本釘選與已接受的安全例外，每項均附移除條件，避免上游修復後殘留無主設定。
 
 ## How to use
 
-- **新增**：在引入權宜做法、釘選或例外的同一個提交裡新增一列，寫上具體的移除條件，並在程式碼旁的註解裡提到編號。
-- **移除**：條件達成後，刪除程式碼與該列，並在提交訊息裡提到編號。
-- **檢查**：nixpkgs、核心或 BIOS 更新後，重新檢查移除條件依賴它們的各列。
+- **新增**：於引入變更的同一提交新增一列、載明移除條件，並在程式碼旁註解引用編號。
+- **移除**：條件達成後同步刪除程式碼與該列，並於提交訊息註明編號。
+- **檢查**：nixpkgs、核心或 BIOS 更新後，複查相依條目。
 
-`git grep WA-` 會列出每一列與它對應的程式碼。
+`git grep WA-` 可列出所有編號與對應程式碼。
 
 ## Workarounds
 
@@ -26,11 +26,11 @@
 
 ## Security exceptions
 
-刻意偏離 [`AGENTS.md`](AGENTS.md) 與 [`SECURITY.md`](SECURITY.md) 規則的地方，以及需要在這個儲存庫以外處理的缺口。
+刻意偏離 [AGENTS.md](AGENTS.md) 與 [SECURITY.md](SECURITY.md) 規則的項目，以及須於儲存庫外部處理的缺口。
 
 | 編號 | 內容與位置 | 原因 | 移除條件 | 新增日期 |
 |---|---|---|---|---|
-| WA-016 | sops 以使用者自己的 SSH 金鑰解密，而不是只有 root 能讀的金鑰，而且所有機密共用同一組收件人：[`modules/core/sops.nix`](modules/core/sops.nix)、nix-secrets 的 `.sops.yaml` | 為了簡單而選擇。 | 整理 nix-secrets 時重新檢討。 | 2026-10-22 |
-| WA-021 | 擁有者在 `gamemode` 群組裡：[`modules/desktop/game/gamemode.nix`](modules/desktop/game/gamemode.nix) | GameMode 的調整輔助程式需要它。 | 不再使用 GameMode，或它不再需要整個群組的授權。 | 2026-10-22 |
-| WA-022 | selene 的 TPM2 金鑰登記時沒有 PIN；磁碟在開機時不需任何秘密就會解鎖：[`hosts/selene/storage.nix`](hosts/selene/storage.nix)，登記指令在 [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 開機不輸入 PIN。現在有 niri 桌面，tuigreet 仍要密碼、不自動登入；Secure Boot 會讓遭竄改的開機鏈拿不到金鑰。 | 決定改為開機必須輸入 PIN 時。 | 2026-10-23 |
-| WA-023 | hermes 的 TPM2 金鑰登記時沒有 PIN；磁碟在開機時不需任何秘密就會解鎖：[`hosts/hermes/storage.nix`](hosts/hermes/storage.nix)，登記指令在 [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 為了方便而選擇。風險由三點抵銷：Secure Boot 讓遭竄改的開機鏈拿不到金鑰；greetd 要求帳號密碼；Noctalia 在睡眠與休眠前鎖定工作階段（`[lockscreen].lock_before_suspend`，預設為 `true`，在它的 UI 裡設定，不在 Nix 裡）。 | hermes 改回自動登入，或不再於睡眠前鎖定時重新檢討。 | 2026-10-23 |
+| WA-016 | sops 以使用者 SSH 金鑰解密而非 root 專用金鑰，所有機密共用同一組收件人：[`modules/core/sops.nix`](modules/core/sops.nix)、`nix-secrets` 的 `.sops.yaml` | 簡化金鑰管理。 | 整理 `nix-secrets` 時重新檢討。 | 2026-10-22 |
+| WA-021 | 擁有者加入 `gamemode` 群組：[`modules/desktop/game/gamemode.nix`](modules/desktop/game/gamemode.nix) | GameMode 調整輔助程式需要此群組權限。 | 停用 GameMode 或其不再需要群組授權。 | 2026-10-22 |
+| WA-022 | selene 的 TPM2 金鑰未設 PIN，開機自動解鎖磁碟：[`hosts/selene/storage.nix`](hosts/selene/storage.nix)，登記指令見 [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 開機免輸入 PIN；tuigreet 仍要求密碼且不自動登入，Secure Boot 防止遭竄改的開機鏈取得金鑰。 | 改為開機強制輸入 PIN 時。 | 2026-10-23 |
+| WA-023 | hermes 的 TPM2 金鑰未設 PIN，開機自動解鎖磁碟：[`hosts/hermes/storage.nix`](hosts/hermes/storage.nix)，登記指令見 [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 開機免輸入 PIN。風險由三項機制抵銷：Secure Boot 防竄改、greetd 強制帳密登入、Noctalia 睡眠／休眠前鎖定（`[lockscreen].lock_before_suspend` 預設 `true`，於 UI 管理）。 | hermes 啟用自動登入或停用睡眠前鎖定時重新檢討。 | 2026-10-23 |

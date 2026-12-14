@@ -15,7 +15,7 @@ in
       hm'.home.packages = [ pkgs.seahorse ];
     })
 
-    # gnome-keyring 也可能由 niri 等上游桌面模組啟用,依最終狀態決定持久化。
+    # 依最終服務狀態判斷(niri 等上游桌面模組亦可能啟用)。
     (lib.mkIf (cfg.enable || config.services.gnome.gnome-keyring.enable) {
       preservation'.user.directories = [
         {

@@ -15,12 +15,10 @@ in
     services.avahi = {
       enable = true;
       nssmdns4 = true;
-      # mDNS 固定使用 5353/udp,沒有可改的埠。
+      # mDNS 固定使用 5353/udp。
       openFirewall = true;
 
-      # 讓區網其他機器不必知道 IP,就能以 <hostName>.local 找到這臺。
-      # 舊的 publish.userServices 會順帶打開 publish-addresses,新的 settings 預設為 false,
-      # 少了它 .local 名稱就解析不到。
+      # 廣播 <hostName>.local 位址;新 settings 預設 publish-addresses = false,少了會解析不到。
       settings.publish = {
         disable-publishing = false;
         disable-user-service-publishing = false;

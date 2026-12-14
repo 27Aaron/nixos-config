@@ -72,7 +72,7 @@
     }:
     let
       systems = [ "x86_64-linux" ];
-      # 主機設定只在 Linux 求值;formatter 與 devShell 也要在編輯這份設定的 Mac 上可用。
+      # 主機設定僅於 Linux 求值;formatter 與 devShell 同時支援 macOS 開發機。
       devSystems = systems ++ [ "aarch64-darwin" ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
       forDevSystems = nixpkgs.lib.genAttrs devSystems;

@@ -8,17 +8,17 @@
 *.swo
 *~
 
-# Nix build and development artifacts
+# Nix & dev
 .cache-nix-eval/
 result
 result-*
 .direnv/
 .worktrees/
 
-# Local snapshots taken before a refactor; restore with tar -xzf.
+# Backups (restore with tar -xzf)
 .backups/
 
-# Local environment and secret files
+# Secrets & env
 .env
 .env.*
 !.env.example
@@ -26,7 +26,7 @@ result-*
 *.key
 *.pem
 
-# Logs and temporary files
+# Logs & temp
 *.log
 *.tmp
 *.bak

@@ -33,15 +33,15 @@ BIOS 更新程式只有 Windows 的 `.EXE`。
 
 ## Secure Boot 與磁碟解鎖
 
-以 lanzaboote 開機，簽章用的是自己產生的金鑰。設定步驟見 [SECURITY.md 的 Secure Boot](../../SECURITY.md#secure-boot)。
+以 lanzaboote 搭配自產金鑰簽章開機，設定步驟見 [SECURITY.md（Secure Boot）](../../SECURITY.md#secure-boot)。
 
-- 只登記自己的金鑰，不含 Microsoft 金鑰：TPM 事件紀錄共 84 筆，其中沒有 `EV_EFI_BOOT_SERVICES_DRIVER`，表示開機時不會載入外部 option ROM；內顯的 GOP 包在 BIOS 裡。
-- 之後若要透過 USB4 接外接顯卡，並需要它在開機選單或 BIOS 階段就有畫面，要改用 `sbctl enroll-keys --microsoft` 重新登記。進入 Linux 之後的顯示不受影響。
+- 僅登記自產金鑰（不含 Microsoft 金鑰）：TPM 事件紀錄共 84 筆，無 `EV_EFI_BOOT_SERVICES_DRIVER`，開機不載入外部 option ROM；內顯 GOP 內建於 BIOS。
+- 若日後透過 USB4 接外接顯卡，且須於 BIOS 或開機選單輸出畫面，改用 `sbctl enroll-keys --microsoft` 重新登記；進入 Linux 後的顯示不受影響。
 
-磁碟以 TPM2 解鎖，綁定 PCR 7，不設 PIN，所以開機時不必輸入任何東西（例外紀錄見 [WORKAROUNDS.md 的 WA-023](../../WORKAROUNDS.md#security-exceptions)）。安全性改由以下三點維持：
+磁碟以 TPM2 解鎖（綁定 PCR 7，無 PIN），開機免輸入密碼或 PIN（例外紀錄見 [WORKAROUNDS.md（WA-023）](../../WORKAROUNDS.md#security-exceptions)）。安全由三項機制維持：
 
-- Secure Boot：換掉核心或 initrd、關閉 Secure Boot，或從其他開機碟開機，不是過不了簽章檢查，就是會讓 PCR 7 改變，TPM 都不會交出金鑰。
-- 不自動登入：開機後停在 tuigreet，必須輸入帳號密碼。
-- 睡眠前鎖定：Noctalia 的 `[lockscreen].lock_before_suspend` 預設開啟，從睡眠或休眠恢復後都是鎖定畫面。這個設定由 Noctalia 介面管理，不在 Nix 裡；關掉它，WA-023 的前提就不成立了。
+- Secure Boot：竄改核心或 initrd、關閉 Secure Boot 或改由其他裝置開機，均會觸發簽章失敗或改變 PCR 7，使 TPM 拒絕釋放金鑰。
+- 不自動登入：開機停於 tuigreet，須輸入帳號密碼。
+- 睡眠前鎖定：Noctalia 的 `[lockscreen].lock_before_suspend` 預設開啟，睡眠或休眠恢復後進入鎖定畫面。該選項於 Noctalia 介面管理、不在 Nix 中；關閉此選項將使 WA-023 前提失效。
 
-LUKS slot 只有 `0 password` 與 `1 tpm2`。清除 CMOS 或重設 BIOS 可能清空 fTPM，更換 Secure Boot 金鑰也會改變 PCR 7；遇到這些情況，用 LUKS 密碼開機後重新登記 TPM2，指令見 [SECURITY.md 的 Secure Boot](../../SECURITY.md#secure-boot)。
+LUKS slot 僅含 `0 password` 與 `1 tpm2`。清除 CMOS、重設 BIOS 或更換 Secure Boot 金鑰皆可能令 TPM2 解鎖失效，須以 LUKS 密碼開機後重新登記（見 [SECURITY.md（Secure Boot）](../../SECURITY.md#secure-boot)）。

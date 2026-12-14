@@ -146,7 +146,7 @@ let
 
       {
         tag = "china_seq";
-        # prefer_ipv4:雙棧域名壓掉 AAAA;純 v6 域名(沒有 A 記錄)不受影響。
+        # prefer_ipv4:雙棧域名略過 AAAA,純 IPv6 域名不受影響。
         type = "sequence";
         args = [
           { exec = "prefer_ipv4"; }
@@ -155,14 +155,14 @@ let
       }
       {
         tag = "remote_seq";
-        # 與 china_seq 的 prefer_ipv4 同理。
+        # 同 china_seq 的 prefer_ipv4。
         type = "sequence";
         args = [
           { exec = "prefer_ipv4"; }
           { exec = "$remote_forward"; }
         ];
       }
-      # 問中國上游,答案沒有 CN IP 就丟棄;空回應觸發 fallback 的第二路 (遠端)。
+      # 查中國上游,無 CN IP 則丟棄並觸發 fallback 第二路(遠端 DoH)。
       {
         tag = "china_verify_seq";
         type = "sequence";
@@ -288,8 +288,7 @@ in
       };
     };
 
-    # 規則更新以 mosdns 身分執行並沙箱化,避免 root 下載後寫入 mosdns 擁有的
-    # 目錄;只有重新啟動服務本身在 ExecStartPost 透過 + 提權。
+    # 以沙箱化的 mosdns 身分更新規則,僅在 ExecStartPost 以 + 提權重啟服務。
     systemd.services.mosdns-rules-update = {
       description = "Update mosdns rule files (geosite/geoip)";
       after = [ "network-online.target" ];

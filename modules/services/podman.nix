@@ -11,7 +11,7 @@ let
     "--filter=until=168h"
   ];
 
-  # drop-in 的 OnCalendar 會疊加在上游的 daily 上,要先清空。
+  # 先清空再設 OnCalendar,避免疊加在上游 daily 排程上。
   autoUpdateTimer = {
     wantedBy = [ "timers.target" ];
     timerConfig.OnCalendar = [
@@ -36,11 +36,10 @@ in
     virtualisation.podman = {
       enable = true;
 
-      # 只做指令別名、不開 /run/docker.sock,登入帳號也不加入 podman 群組:
-      # 連得上 rootful socket 就等於 root。
+      # 僅建指令別名,不開 /run/docker.sock 且不加入 podman 群組(連上 rootful socket 等同 root)。
       dockerCompat = true;
 
-      # 以 root 執行,只清 rootful 的儲存。
+      # 以 root 執行,僅清理 rootful 儲存。
       autoPrune = {
         enable = true;
         dates = "weekly";
@@ -49,20 +48,20 @@ in
     };
 
     virtualisation.containers = {
-      # k8s-file 預設不限大小;journald 有統一的上限。
+      # k8s-file 預設無大小上限;改走 journald 共用容量上限。
       containersConf.settings.containers.log_driver = "journald";
 
-      # 上游預設沒有搜尋清單,nginx 這類短名稱會解析失敗。
+      # 上游預設無搜尋清單,短名稱(如 nginx)會解析失敗。
       registries.settings.unqualified-search-registries = [ "docker.io" ];
     };
 
-    # 系統層的計時器只更新 rootful 容器。
+    # 系統計時器僅更新 rootful 容器。
     systemd.timers.podman-auto-update = autoUpdateTimer;
     systemd.user.timers.podman-auto-update = autoUpdateTimer;
 
     systemd.user.services.podman-prune = {
       description = "Prune rootless Podman resources";
-      # NixOS 服務自帶的 PATH 沒有 setuid 的 newuidmap。
+      # NixOS 服務預設 PATH 不含 setuid newuidmap。
       path = [ "/run/wrappers" ];
       serviceConfig = {
         Type = "oneshot";
@@ -83,8 +82,7 @@ in
       RandomizedDelaySec = 1800;
     };
 
-    # rootful 容器發布的埠經 DNAT 走 forward 鏈,input 的防火牆擋不到,
-    # filterForward 也會放行;rootless 的埠綁在主機上,不受影響。
+    # rootful 容器發布埠經 DNAT 走 forward 鏈,繞過 input 防火牆;rootless 埠綁於主機,不受影響。
     networking.nftables.tables.podman-published = {
       family = "inet";
       content = ''
@@ -100,7 +98,7 @@ in
         directory = "/var/lib/containers";
         mode = "0700";
       }
-      # rootful 的自訂網路;NixOS 只在預設網路有自訂設定時才管理這裡。
+      # rootful 自訂網路(NixOS 僅於預設網路有自訂設定時管理此路徑)。
       "/etc/containers/networks"
     ];
 

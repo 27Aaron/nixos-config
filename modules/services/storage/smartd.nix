@@ -22,7 +22,7 @@ in
         "--interval=21600"
         "--savestates=/var/lib/smartmontools/smartd."
       ];
-      # 桌面主機才轉送通知到桌面環境,伺服器不帶入桌面相依。
+      # 僅於桌面主機轉送桌面通知,避免伺服器引入桌面相依。
       notifications.systembus-notify.enable = lib.mkDefault config.profiles'.desktop.enable;
     };
 
