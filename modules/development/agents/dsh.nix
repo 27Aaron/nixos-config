@@ -3,7 +3,6 @@
   inputs,
   lib,
   pkgs,
-  vars,
   ...
 }:
 let
@@ -11,11 +10,13 @@ let
 
   dsh = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh;
 
-  # dsh rejects wildcard addresses, so --host always names one concrete local IP.
+  # dsh 不接受萬用字元位址,--host 一律指定單一具體的本機 IP。
   webOnLan =
     !(builtins.elem cfg.web.bind [
+      "localhost"
       "127.0.0.1"
       "::1"
+      "[::1]"
     ]);
 in
 {
@@ -44,7 +45,7 @@ in
       };
 
       trustedHosts = lib.mkOption {
-        type = lib.types.listOf lib.types.str;
+        type = lib.types.listOf lib.types.nonEmptyStr;
         default = [ ];
         example = [ "selene.local" ];
         description = ''
@@ -63,6 +64,17 @@ in
           assertion = !cfg.web.enable || cfg.enable;
           message = "development'.dsh.web runs the dsh package; enable development'.dsh too.";
         }
+        {
+          assertion =
+            !cfg.web.enable
+            || !(builtins.elem cfg.web.bind [
+              ""
+              "0.0.0.0"
+              "::"
+              "[::]"
+            ]);
+          message = "development'.dsh.web.bind must be a concrete local address, not a wildcard.";
+        }
       ];
     }
 
@@ -78,15 +90,11 @@ in
     })
 
     (lib.mkIf (cfg.enable && cfg.web.enable) {
-      # Lingering starts the user service at boot with nobody logged in.
-      users.users.${vars.username}.linger = lib.mkDefault true;
+      # 使用者服務要在沒有人登入時於開機就啟動。
+      user'.linger = lib.mkDefault true;
 
       hm'.systemd.user.services.dsh-web = {
-        Unit = {
-          Description = "dsh web GUI";
-          Wants = [ "network-online.target" ];
-          After = [ "network-online.target" ];
-        };
+        Unit.Description = "dsh web GUI";
 
         Service = {
           Type = "simple";
@@ -109,11 +117,11 @@ in
           WorkingDirectory = "%h";
           Restart = "on-failure";
           RestartSec = 5;
-          # Every start mints a new login token and prints it on the `dsh web:`
-          # line; the service has no terminal, so read it with
-          # `journalctl --user -u dsh-web -o cat`. API keys live in
-          # ~/.dsh/.credentials.yaml and persist with .dsh, never in this
-          # configuration.
+          NoNewPrivileges = true;
+          UMask = "0077";
+          # 每次啟動都會產生新的登入權杖並印在 `dsh web:` 行;服務沒有終端,
+          # 用 `journalctl --user -u dsh-web -o cat` 檢視。API 金鑰留在
+          # ~/.dsh/.credentials.yaml,隨 .dsh 持久化,絕不放進這份設定。
         };
 
         Install.WantedBy = [ "default.target" ];
@@ -121,8 +129,8 @@ in
 
       networking.firewall.allowedTCPPorts = lib.optional webOnLan cfg.web.port;
 
-      boot.kernel.sysctl = lib.mkIf (webOnLan && cfg.web.port < 1024) {
-        "net.ipv4.ip_unprivileged_port_start" = cfg.web.port;
+      boot.kernel.sysctl = lib.mkIf (cfg.web.port < 1024) {
+        "net.ipv4.ip_unprivileged_port_start" = lib.mkDefault cfg.web.port;
       };
     })
   ];
