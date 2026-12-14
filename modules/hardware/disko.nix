@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  vars,
   ...
 }:
 let
@@ -39,8 +40,7 @@ let
       mountOptions = btrfsOptions;
     };
   }
-  # 遊戲庫獨立為 subvolume 以避開 @persistent 快照。安裝後執行一次:
-  #   sudo chown <user>:users /btr_pool/@games && sudo chmod 0700 /btr_pool/@games
+  # 遊戲庫獨立為 subvolume,避免被 @persistent 的快照涵蓋。
   // lib.optionalAttrs cfg.games.enable {
     "@games" = {
       mountpoint = "/games";
@@ -155,6 +155,11 @@ in
     ];
 
     boot.tmp.cleanOnBoot = true;
+
+    # disko 建立的 subvolume 屬於 root;tmpfiles 在 local-fs 之後調整擁有者,免去裝機後手動 chown。
+    systemd.tmpfiles.rules = lib.mkIf cfg.games.enable [
+      "d /games 0700 ${vars.username} users -"
+    ];
 
     # 磁碟 swap 僅供休眠(執行期走 zram)。amdgpu 凍結時會將 VRAM 搬回系統記憶體,
     # 預設 image_size(2/5 RAM)易觸發 ENOMEM,設 0 改以盡量寫入 swap。
