@@ -73,12 +73,9 @@ in
           - schema: rime_ice
     '';
 
-    # Rime 詞庫含輸入歷史,設 0700。
+    # 只持久化資料目錄(Rime 詞庫、主題連結)。Nix 宣告的設定位於
+    # /etc/xdg/fcitx5;持久化 .config/fcitx5 會讓 UI 寫回的值長期蓋過宣告。
     preservation'.user.directories = [
-      {
-        directory = ".config/fcitx5";
-        mode = "0700";
-      }
       {
         directory = ".local/share/fcitx5";
         mode = "0700";
