@@ -14,6 +14,8 @@ in
     hm'.programs.kitty = {
       enable = true;
 
+      # Kitty 沒有亮暗跟隨機制;Noctalia 的 kitty template 會改寫 HM 管理的
+      # kitty.conf,因此在另行處理前固定深色。
       themeFile = "Catppuccin-${theme.flavorTitle}";
 
       # 字型由 desktop'.fonts 安裝,這裡只指定家族名。
