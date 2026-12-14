@@ -10,14 +10,20 @@ let
 
   dsh = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh;
 
-  # dsh 僅接受單一具體本機 IP,不接受萬用字元。
-  webOnLan =
-    !(builtins.elem cfg.web.bind [
-      "localhost"
-      "127.0.0.1"
-      "::1"
-      "[::1]"
-    ]);
+  # dsh 僅接受單一具體本機 IP,不接受萬用字元;loopback 位址不對外開放。
+  loopbackHosts = [
+    "localhost"
+    "127.0.0.1"
+    "::1"
+    "[::1]"
+  ];
+  wildcardHosts = [
+    ""
+    "0.0.0.0"
+    "::"
+    "[::]"
+  ];
+  webOnLan = !(builtins.elem cfg.web.bind loopbackHosts);
 in
 {
   options.development'.dsh = {
@@ -67,14 +73,7 @@ in
           message = "development'.dsh.web.port must be 1024 or above; privileged ports would require lowering net.ipv4.ip_unprivileged_port_start for the whole system.";
         }
         {
-          assertion =
-            !cfg.web.enable
-            || !(builtins.elem cfg.web.bind [
-              ""
-              "0.0.0.0"
-              "::"
-              "[::]"
-            ]);
+          assertion = !cfg.web.enable || !(builtins.elem cfg.web.bind wildcardHosts);
           message = "development'.dsh.web.bind must be a concrete local address, not a wildcard.";
         }
       ];
@@ -121,6 +120,7 @@ in
           RestartSec = 5;
           NoNewPrivileges = true;
           UMask = "0077";
+          PrivateTmp = true;
           # 每次啟動產生新登入權杖,以 journalctl --user -u dsh-web -o cat 檢視;
           # API key 隨 ~/.dsh 持久化。
         };
