@@ -18,8 +18,5 @@ in
       size = 24;
       gtk.enable = true;
     };
-
-    # home.pointerCursor 在 ~/.icons 建立的連結。
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [ ".icons" ];
   };
 }
