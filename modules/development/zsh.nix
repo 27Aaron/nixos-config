@@ -8,7 +8,6 @@ in
   config = lib.mkIf cfg.enable {
     hm'.programs.zsh = {
       enable = true;
-      enableCompletion = true;
 
       # compinit 與歷史檔以 rename() 寫入(單檔 bind mount 會報 EBUSY),集中至持久化目錄。
       completionInit = ''
