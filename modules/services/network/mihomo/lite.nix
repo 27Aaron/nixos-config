@@ -108,8 +108,8 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-        Enable TUN in the initial config and grant CAP_NET_ADMIN; only applies
-        before the config is seeded.
+        Enable TUN in the initial config. The service keeps CAP_NET_ADMIN
+        regardless, because the hand-edited config may enable TUN later.
       '';
     };
 
@@ -181,7 +181,8 @@ in
       enable = true;
       configFile = "/etc/mihomo/config.yaml";
       webui = pkgs.zashboard;
-      tunMode = cfg.tun.enable;
+      # 設定檔 seed 後可手動啟用 TUN,一律保留建立裝置所需的能力。
+      tunMode = true;
     };
 
     # 持久化整個目錄以支援編輯器 rename() 原子寫入(單檔 bind mount 會報 EBUSY);含訂閱與密鑰,設 0700。
