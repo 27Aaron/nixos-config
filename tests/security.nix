@@ -274,6 +274,18 @@ in
       };
     };
 
+  # 每臺主機恰好一個開機載入程式;漏開時建置仍會成功,但系統無法開機。
+  bootloader =
+    { config, ... }:
+    {
+      expr = lib.count (enabled: enabled) [
+        config.boot.loader.grub.enable
+        config.boot.loader.systemd-boot.enable
+        config.boot.lanzaboote.enable
+      ];
+      expected = 1;
+    };
+
   # 停用開機編輯器(防止修改核心參數提權),且帳號僅由設定宣告。
   boot-and-accounts =
     { config, ... }:
