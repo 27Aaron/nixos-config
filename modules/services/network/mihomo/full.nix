@@ -303,6 +303,14 @@ in
 
     assertions = [
       {
+        assertion = !config.services'.mihomo-lite.enable;
+        message = "services'.mihomo and services'.mihomo-lite both manage mihomo; enable one of them.";
+      }
+      {
+        assertion = cfg.port != cfg.controllerPort;
+        message = "services'.mihomo.port and controllerPort must differ.";
+      }
+      {
         assertion = !cfg.gateway || cfg.tun.enable;
         message = "services'.mihomo.gateway requires tun.enable";
       }

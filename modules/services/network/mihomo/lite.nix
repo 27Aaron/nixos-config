@@ -67,7 +67,16 @@ let
 in
 {
   options.services'.mihomo-lite = {
-    enable = lib.mkEnableOption "mihomo as a plain global proxy (basic ad, private, and China-direct rules, everything else into a single Proxy group); the config is seeded once at /etc/mihomo/config.yaml and hand-edited afterwards";
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether to run mihomo as a plain global proxy (basic ad, private, and
+        China-direct rules, everything else into a single Proxy group). The
+        config is seeded once at /etc/mihomo/config.yaml and hand-edited
+        afterwards.
+      '';
+    };
 
     port = lib.mkOption {
       type = lib.types.port;
@@ -122,10 +131,19 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = !config.services'.mihomo.enable;
+        message = "services'.mihomo-lite and services'.mihomo both manage mihomo; enable one of them.";
+      }
+      {
+        assertion = cfg.port != cfg.controllerPort;
+        message = "services'.mihomo-lite.port and controllerPort must differ.";
+      }
+    ];
+
     # 與 full.nix 分工:那份用 sops 的訂閱做完整分流;這份種下同一套基礎
     # 設定,但只有廣告、私有網域與中國大陸直連,以及單一 Proxy 群組,之後手動編輯。
-    # 兩者同時啟用會在 configFile 等選項直接合併衝突,錯誤訊息會點名兩個
-    # 檔案,因此不另加互斥斷言。
 
     # 只種一次,之後 /etc/mihomo/config.yaml 是權威設定,rebuild 與重開機都
     # 不會覆寫。上游模組以 LoadCredential 在啟動時請 root 讀取 configFile,

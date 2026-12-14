@@ -12,11 +12,15 @@ in
   imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
 
   options.hardware'.lanzaboote = {
-    enable = lib.mkEnableOption ''
-      Secure Boot through lanzaboote, which installs signed systemd-boot stubs and
-      replaces hardware'.systemd-boot. Keys are created and enrolled by hand with sbctl;
-      see the Secure Boot section of SECURITY.md
-    '';
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether to enable Secure Boot through lanzaboote, which installs signed
+        systemd-boot stubs and replaces hardware'.systemd-boot. Keys are created
+        and enrolled by hand with sbctl; see the Secure Boot section of SECURITY.md.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -24,6 +28,10 @@ in
       {
         assertion = !config.boot.loader.systemd-boot.enable;
         message = "hardware'.lanzaboote replaces systemd-boot; disable hardware'.systemd-boot.";
+      }
+      {
+        assertion = !config.boot.loader.grub.enable;
+        message = "hardware'.lanzaboote and hardware'.grub are exclusive bootloaders.";
       }
     ];
 

@@ -28,10 +28,10 @@ in
 
       fcitx5 = {
         waylandFrontend = true;
-        addons = with pkgs; [
-          fcitx5-gtk
-          (fcitx5-rime.override {
-            rimeDataPkgs = [ rime-ice ];
+        addons = [
+          pkgs.fcitx5-gtk
+          (pkgs.fcitx5-rime.override {
+            rimeDataPkgs = [ pkgs.rime-ice ];
           })
         ];
 

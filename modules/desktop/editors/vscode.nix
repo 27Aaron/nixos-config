@@ -19,14 +19,14 @@ in
         # Nix 裡明確釘住 true,否則在 UI 關閉後會跨重開機保留。
         userSettings."security.workspace.trust.enabled" = true;
 
-        extensions = with pkgs.vscode-extensions; [
-          jnoortheen.nix-ide
+        extensions = [
+          pkgs.vscode-extensions.jnoortheen.nix-ide
 
-          arrterian.nix-env-selector
-          mkhl.direnv
+          pkgs.vscode-extensions.arrterian.nix-env-selector
+          pkgs.vscode-extensions.mkhl.direnv
 
-          catppuccin.catppuccin-vsc
-          pkief.material-icon-theme
+          pkgs.vscode-extensions.catppuccin.catppuccin-vsc
+          pkgs.vscode-extensions.pkief.material-icon-theme
         ];
       };
     };

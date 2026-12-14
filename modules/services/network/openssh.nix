@@ -10,16 +10,20 @@ in
   options.services'.openssh = {
     enable = lib.mkEnableOption "OpenSSH daemon";
 
-    rootLogin = lib.mkEnableOption ''
-      public-key root login, for hosts deployed remotely with
-      `just deploy <target> root@<host>`
-    '';
+    rootLogin = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether to allow public-key root login, for hosts deployed remotely
+        with `just deploy <target> root@<host>`.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
     services.openssh = {
       enable = true;
-      ports = [ 233 ];
+      ports = lib.mkDefault [ 233 ];
 
       hostKeys = lib.mkDefault [
         {

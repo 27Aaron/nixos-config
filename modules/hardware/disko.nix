@@ -85,25 +85,29 @@ in
     enable = lib.mkEnableOption "the disko-managed ephemeral NixOS layout";
 
     device = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.nonEmptyStr;
+      example = "/dev/disk/by-id/nvme-example";
       description = "Disk to format; prefer a stable /dev/disk/by-id/ path.";
     };
 
     tmpfsSize = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.nonEmptyStr;
       default = "4G";
+      example = "4G";
       description = "Size of the ephemeral root tmpfs.";
     };
 
     espSize = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.nonEmptyStr;
       default = "256M";
+      example = "1G";
       description = "Size of the EFI system partition.";
     };
 
     swapSize = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
+      type = lib.types.nullOr lib.types.nonEmptyStr;
       default = null;
+      example = "32769M";
       description = "Btrfs swapfile size; null disables it.";
     };
 
@@ -113,17 +117,26 @@ in
 
     luks.enable = lib.mkEnableOption "LUKS encryption for the data partition";
 
-    luks.fido2.enable = lib.mkEnableOption ''
-      FIDO2 unlocking for the LUKS partition. This only lets the initrd use a
-      key that is already enrolled; enroll one by hand with
-      systemd-cryptenroll, as the comment in this module describes
-    '';
+    luks.fido2.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether to enable FIDO2 unlocking for the LUKS partition. This only
+        lets the initrd use a key that is already enrolled; enroll one by hand
+        with systemd-cryptenroll, as the comment in this module describes.
+      '';
+    };
 
-    luks.tpm2.enable = lib.mkEnableOption ''
-      TPM2 unlocking for the LUKS partition, tried before FIDO2 and the passphrase.
-      Like FIDO2, this only lets the initrd use a key that is already enrolled, bound
-      to PCR 7, so it requires Secure Boot through hardware'.lanzaboote
-    '';
+    luks.tpm2.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether to enable TPM2 unlocking for the LUKS partition, tried before
+        FIDO2 and the passphrase. Like FIDO2, this only lets the initrd use a
+        key that is already enrolled, bound to PCR 7, so it requires Secure
+        Boot through hardware'.lanzaboote.
+      '';
+    };
 
     bios.enable = lib.mkEnableOption "a BIOS boot partition for GRUB";
   };
@@ -165,7 +178,7 @@ in
     # --wipe-slot=tpm2 重新登記。不加 --tpm2-with-pin=yes 時開機不需任何秘密,
     # 主機就不能自動登入,睡眠前也必須鎖定:
     #   sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
-    boot.initrd.availableKernelModules = lib.optionals (cfg.luks.enable && cfg.luks.fido2.enable) [
+    boot.initrd.availableKernelModules = lib.optionals cfg.luks.fido2.enable [
       "usbhid"
       "hid_generic"
     ];

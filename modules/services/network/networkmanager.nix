@@ -12,6 +12,13 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = !config.networking.useNetworkd;
+        message = "services'.networkmanager conflicts with systemd-networkd (networking.useNetworkd).";
+      }
+    ];
+
     networking.networkmanager.enable = true;
 
     user'.extraGroups = [ "networkmanager" ];
