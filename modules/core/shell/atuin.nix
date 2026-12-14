@@ -22,9 +22,5 @@
       directory = ".atuin";
       mode = "0700";
     }
-    {
-      directory = ".local/share/atuin";
-      mode = "0700";
-    }
   ];
 }
