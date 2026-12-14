@@ -1,6 +1,6 @@
 # Agent Instructions
 
-本儲存庫管理 NixOS 主機的 Nix flake。根目錄為 tmpfs，每次開機清空；僅登記至 [preservation](https://github.com/nix-community/preservation) 的狀態保留在 Btrfs 磁碟區上（實體機以 LUKS 加密，KVM 虛擬機不加密）。設定維持宣告式、可組合，並於部署前通過求值驗證。
+本儲存庫以 Nix flake 管理 NixOS 主機。根目錄為 tmpfs，每次開機清空；僅登記至 [preservation](https://github.com/nix-community/preservation) 的狀態保留在 Btrfs 磁碟區上（實體機以 LUKS 加密，KVM 虛擬機不加密）。設定維持宣告式、可組合，部署前通過求值驗證。
 
 ## Repository layout
 
@@ -20,24 +20,24 @@
 | [`SECURITY.md`](SECURITY.md) | 安全控制與對應測試、flake 輸入、機密與更新流程 |
 | [`WORKAROUNDS.md`](WORKAROUNDS.md) | 暫時性權宜做法、版本釘選與安全例外 |
 
-`hosts/`、各主機目錄、`modules/` 與 `tests/` 均附有 `README.md` 說明放置規則；新增檔案前先閱讀，變更造成過時時同步更新。
+`hosts/`、各主機目錄、`modules/` 與 `tests/` 均附 `README.md` 說明放置規則；新增檔案前先閱讀，變更造成過時時同步更新。
 
 ## Host discovery
 
-每個 `hosts/<name>/default.nix` 自動對應 `nixosConfigurations.<name>`，並以 `hostName` 傳入目錄名稱。`default.nix` 僅放功能開關、時區與 `stateVersion`，單機硬體設定依主題拆成同目錄其他檔案；多機共用的設定移至 [`modules/`](modules/)。
+每個 `hosts/<name>/default.nix` 自動對應 `nixosConfigurations.<name>`，並以 `hostName` 傳入目錄名稱。`default.nix` 僅放功能開關、時區與 `stateVersion`；單機硬體設定依主題拆至同目錄其他檔案，多機共用設定移至 [`modules/`](modules/)。
 
 ## Module conventions
 
 - 模組由 [`lib/default.nix`](lib/default.nix) 的 `listModules` 自動收集；含 `default.nix` 的子目錄只透過該檔載入。
 - 模組置於可運作的最通用層級，順序見 [`modules/README.md`](modules/README.md)。
-- 所有模組皆為 NixOS 模組。使用者設定透過 `hm'`（`home-manager.users.<使用者>` 別名）與 `user'`（`users.users.<使用者>` 別名）寫在同一檔案，與系統設定及持久化集中管理，不另拆 Home Manager 模組。
+- 所有模組皆為 NixOS 模組。使用者設定以 `hm'`（`home-manager.users.<使用者>` 別名）與 `user'`（`users.users.<使用者>` 別名）寫在同一檔案，與系統設定及持久化集中管理，不另拆 Home Manager 模組。
 - `core/` 下的模組一律生效，不設 `enable` 選項；其餘模組預設關閉，命名空間與 `enable` 開關比照相鄰模組。
 - 單檔只負責一個程式或主題；過大時改為以 `default.nix` 為入口的目錄。
 
 ## Persistence
 
-- 根目錄為 tmpfs，未登記路徑重開機即遺失。系統狀態登記於 `preservation'.os`、家目錄狀態登記於 `preservation'.user`，由 [`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) 在 `hardware'.persistence.enable` 為真時統一轉送；各模組不必再包 `lib.mkIf config.hardware'.persistence.enable`。
-- 狀態在產生它的模組內登記。`~/.cache` 不整體持久化，僅列出需保留的快取。
+- 未登記路徑重開機即遺失。狀態在產生它的模組內登記：系統狀態於 `preservation'.os`、家目錄狀態於 `preservation'.user`，由 [`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) 在 `hardware'.persistence.enable` 為真時統一轉送，各模組不必再包 `lib.mkIf config.hardware'.persistence.enable`。
+- `~/.cache` 不整體持久化，僅列出需保留的快取。
 - 含憑證、工作階段、金鑰或歷史紀錄的目錄須設 `mode = "0700"`（preservation 預設為 `0755`，且每次開機重新套用）。
 - 服務可能由上游模組啟用時，依最終狀態（如 `config.hardware.bluetooth.enable`）決定是否持久化，而非依本模組開關。
 - 先寫暫存檔再以 `rename()` 覆寫的程式（如 logrotate、zsh）在單檔 bind mount 上會報 `EBUSY`，改為持久化上層目錄。
@@ -45,7 +45,7 @@
 
 ## Security
 
-- [`SECURITY.md`](SECURITY.md) 記錄安全控制與對應測試、flake 輸入清單、執行期檢查，以及機密、更新與事件處理流程。新增或調整控制、新增輸入或沙箱化程式時，於同一變更同步更新。本儲存庫公開：僅寫控制機制與檢查方式，不寫個人設定細節或可利用弱點。
+- [`SECURITY.md`](SECURITY.md) 記錄安全控制與對應測試、flake 輸入清單、執行期檢查，以及機密、更新與事件處理流程；新增或調整控制、新增輸入或沙箱化程式時，於同一變更同步更新。本儲存庫公開：僅寫控制機制與檢查方式，不寫個人設定細節或可利用弱點。
 - 憑證與機密置於私人 `nix-secrets` 儲存庫，透過 sops-nix 注入系統。`inputs.secrets` 會複製進全域可讀的 `/nix/store`，求值時僅能讀取加密檔案或非敏感資料（如 SSH 主機別名）。[`vars/`](vars/) 僅放非機密值。
 - 帳號密碼來自 `nix-secrets` 的 `users/hashed-password.yaml`，以 `neededForUsers` 在建立使用者前解密；設定檔絕不放密碼或雜湊。每臺主機均依賴此機制，故為 core 模組。
 - 主機以使用者的 `~/.ssh/id_ed25519` 解密（`sops.age.sshKeyPaths`；NixOS 主機直接讀取 `/persistent` 副本），不另置 age 金鑰檔。更換金鑰流程見 [SECURITY.md（Secrets）](SECURITY.md#secrets)。
@@ -58,7 +58,7 @@
 
 ## Workarounds
 
-所有暫時性權宜做法、版本釘選與已接受的安全例外，均須於引入的同一變更中登記至 [`WORKAROUNDS.md`](WORKAROUNDS.md)：取下一個 `WA-NNN` 編號、寫明移除條件，並在程式碼旁註解引用編號。條件達成後一併刪除程式碼與該列，並於提交訊息註明編號。nixpkgs、核心或 BIOS 更新後，重新檢查相依條目。
+所有暫時性權宜做法、版本釘選與已接受的安全例外，均須於引入的同一變更登記至 [`WORKAROUNDS.md`](WORKAROUNDS.md)：取下一個 `WA-NNN` 編號、寫明移除條件，並在程式碼旁註解引用編號。條件達成後一併刪除程式碼與該列，於提交訊息註明編號。nixpkgs、核心或 BIOS 更新後重新檢查相依條目。
 
 ## Style and formatting
 

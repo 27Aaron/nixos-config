@@ -37,9 +37,8 @@ in
         default = "127.0.0.1";
         example = "10.10.10.254";
         description = ''
-          Local IP for `dsh --profile web --host` (wildcards are rejected).
-          Non-loopback binds serve plain HTTP gated only by the startup token;
-          use only on a trusted network.
+          Local IP for `dsh --profile web --host`; wildcards are rejected. Non-loopback
+          binds serve plain HTTP gated only by the startup token; use only on a trusted network.
         '';
       };
 

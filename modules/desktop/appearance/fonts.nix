@@ -18,7 +18,7 @@ in
     extraPackages = lib.mkOption {
       type = lib.types.listOf lib.types.package;
       default = [ ];
-      description = "Additional font packages installed system-wide.";
+      description = "Extra font packages installed system-wide.";
     };
   };
 

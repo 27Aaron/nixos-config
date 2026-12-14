@@ -1,10 +1,10 @@
 # Security
 
-本文件記錄安全控制與對應檢查、受信任的 flake 輸入，以及機密與更新作業流程。設定檔中的控制須透過[執行期檢查](#runtime-checks)確認實際生效；已接受的例外見 [WORKAROUNDS.md](WORKAROUNDS.md#security-exceptions)。
+本文件記錄安全控制與對應檢查、受信任的 flake 輸入，以及機密與更新作業流程。設定檔中的控制須經[執行期檢查](#runtime-checks)確認實際生效；已接受的例外見 [WORKAROUNDS.md](WORKAROUNDS.md#security-exceptions)。
 
 ## Controls and how they are checked
 
-[`tests/`](tests/README.md) 的 eval 測試於每次 `just check` 對所有主機執行 [`security.nix`](tests/security.nix) 的全部案例，控制退化即失敗。
+每次 `just check` 皆對所有主機執行 [`tests/`](tests/README.md) 中 [`security.nix`](tests/security.nix) 的全部 eval 案例，控制退化即失敗。
 
 | 控制 | 位置 | 測試 |
 |---|---|---|
@@ -53,7 +53,7 @@ sudo sbctl verify                                  # Secure Boot 主機：每個
 
 ## Flake inputs
 
-下列輸入皆能影響系統執行內容，提供系統模組的輸入更於啟用時以 root 執行。更新時依 [AGENTS.md（Flake lock bumps）](AGENTS.md#flake-lock-bumps) 審查。
+下列輸入皆能影響系統執行內容，提供系統模組的輸入於啟用時以 root 執行。更新時依 [AGENTS.md（Flake lock bumps）](AGENTS.md#flake-lock-bumps) 審查。
 
 | 輸入 | 提供 | 追蹤 |
 |---|---|---|
@@ -120,7 +120,7 @@ sudo nix shell nixpkgs#tpm2-tools -c sh -c 'tpm2_eventlog /sys/kernel/security/t
 sudo nix shell nixpkgs#tpm2-tools -c sh -c 'tpm2_eventlog /sys/kernel/security/tpm0/binary_bios_measurements' | grep -c EventType
 ```
 
-啟用 Secure Boot 後，開有 `hardware'.disko.luks.tpm2` 的主機可登記 TPM2 解鎖。金鑰僅綁定 PCR 7（記錄 Secure Boot 狀態與驗證憑證），系統更新後不需重新登記：
+啟用 Secure Boot 後，設有 `hardware'.disko.luks.tpm2` 的主機可登記 TPM2 解鎖。金鑰僅綁定 PCR 7（記錄 Secure Boot 狀態與驗證憑證），系統更新後不需重新登記：
 
 ```bash
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks

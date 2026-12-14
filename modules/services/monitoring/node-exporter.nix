@@ -15,8 +15,8 @@ in
       default = 9100;
       description = ''
         Listening port for node_exporter. The exporter listens on all
-        interfaces; the firewall admits this port only on tailscale0 so metrics
-        stay restricted to the tailnet.
+        interfaces; the firewall admits this port only on tailscale0, keeping
+        metrics restricted to the tailnet.
       '';
     };
   };

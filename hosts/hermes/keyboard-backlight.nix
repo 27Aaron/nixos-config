@@ -13,8 +13,8 @@ let
     "suspend-then-hibernate.target"
   ];
 
-  # EC 位址與位元取自上游 uniwill-acpi.c:0x78c 的 bit 1 是 KBD_POWER_OFF、
-  # bit 4 是 KBD_APPLY、bit 7:5 是亮度,其餘位元保留原值。見 WA-024。
+  # EC 位址與位元取自上游 uniwill-acpi.c:0x78c,bit 1 為 KBD_POWER_OFF、
+  # bit 4 為 KBD_APPLY、bit 7:5 為亮度,其餘位元保留原值。見 WA-024。
   backlightOff = pkgs.writeShellScript "keyboard-backlight-off" ''
     set -eu
     ${kmod}/modprobe acpi_call

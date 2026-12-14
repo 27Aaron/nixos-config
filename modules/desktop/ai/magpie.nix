@@ -35,9 +35,8 @@ in
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
-    # 兼任本機模型閘道與系統匣服務,不放進 nixpak 沙箱。
-    # 金鑰與用量位於 .config/magpie,WebKit 資料位於 .local/share/magpie;
-    # 清理 .cache/magpie 時保留 agents-state.json 與 sessions.json。
+    # 兼任本機模型閘道與系統匣服務,不放進 nixpak 沙箱;金鑰與用量位於 .config/magpie,
+    # WebKit 資料位於 .local/share/magpie,清理 .cache/magpie 時保留 agents-state.json 與 sessions.json。
     preservation'.user.directories = [
       {
         directory = ".config/magpie";

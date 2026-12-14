@@ -52,7 +52,7 @@ in
         "firefox"
       ];
       default = "chrome";
-      description = "Preferred browser for web and PDF MIME types when both Chrome and Firefox are enabled; the other stays as fallback.";
+      description = "Preferred browser for web and PDF MIME types; the other enabled browser remains as fallback.";
     };
 
     preferredEditor = lib.mkOption {
@@ -61,7 +61,7 @@ in
         "vscode"
       ];
       default = "zed";
-      description = "Preferred editor for text and JSON MIME types when both Zed and VS Code are enabled; the other stays as fallback.";
+      description = "Preferred editor for text and JSON MIME types; the other enabled editor remains as fallback.";
     };
   };
 
