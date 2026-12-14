@@ -13,8 +13,8 @@ in
   config = lib.mkIf cfg.enable {
     # 全域基底工具鏈,專案特定版本由 direnv 或 mise 覆蓋。
     hm'.home.packages = [
-      # nixfmt-rs 提供 nixfmt(供 Zed 格式化使用)。
       pkgs.nixd
+      # nixfmt-rs 提供 nixfmt(供 Zed 格式化使用)。
       pkgs.nixfmt-rs
       pkgs.deadnix
 
