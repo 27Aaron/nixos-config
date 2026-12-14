@@ -30,7 +30,8 @@ let
         tun
         ;
       inherit foreignDNS;
-      secret = "27Aaron";
+      # 首次種入時由 mihomo-config 換成隨機密鑰,不把機密寫進 Nix store。
+      secret = "__MIHOMO_SECRET_PLACEHOLDER__";
     }
     // {
       # 沒有訂閱。節點之後直接寫進種下的檔案,include-all 會帶進 Proxy。
@@ -66,7 +67,7 @@ let
         {
           cat <<'EOF'
         # 首次部署自動生成,之後以這份檔案為準,直接手動編輯,rebuild 不會覆蓋。
-        # 修改後執行 `systemctl restart mihomo` 生效。
+        # secret 已在首次部署時隨機產生;修改後執行 `systemctl restart mihomo` 生效。
         # 加節點寫在 proxies: 或 proxy-providers:;Proxy 群組的 include-all 會帶入。
         EOF
           yj -jy < "$jsonPath"
@@ -146,14 +147,36 @@ in
       description = "Seed the hand-edited mihomo config once";
       wantedBy = [ "mihomo.service" ];
       before = [ "mihomo.service" ];
-      after = lib.optionals config.hardware'.persistence.enable [ "etc-mihomo.mount" ];
-      wants = lib.optionals config.hardware'.persistence.enable [ "etc-mihomo.mount" ];
-      path = [ pkgs.coreutils ];
-      serviceConfig.Type = "oneshot";
+      unitConfig.RequiresMountsFor = lib.optionals config.hardware'.persistence.enable [
+        "/etc/mihomo"
+      ];
+      path = [
+        pkgs.coreutils
+        pkgs.gnused
+      ];
+      serviceConfig = {
+        Type = "oneshot";
+        ConfigurationDirectory = "mihomo";
+        ConfigurationDirectoryMode = "0700";
+        UMask = "0077";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        PrivateNetwork = true;
+        ProtectHome = true;
+        ProtectSystem = "strict";
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectControlGroups = true;
+        LockPersonality = true;
+        RestrictNamespaces = true;
+      };
       script = ''
         if [ ! -e /etc/mihomo/config.yaml ]; then
-          install -d -m 0700 /etc/mihomo
-          install -D -m 0600 ${initialConfig} /etc/mihomo/config.yaml
+          secret=$(od -An -tx1 -N24 /dev/urandom | tr -d ' \n')
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          sed "s/__MIHOMO_SECRET_PLACEHOLDER__/$secret/" ${initialConfig} > "$tmp"
+          install -m 0600 "$tmp" /etc/mihomo/config.yaml
         fi
       '';
     };
