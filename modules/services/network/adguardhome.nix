@@ -19,6 +19,12 @@ in
         port in the first-run wizard.
       '';
     };
+
+    lanInterface = lib.mkOption {
+      type = lib.types.str;
+      default = "eth0";
+      description = "LAN interface on which DNS and the web UI are opened.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -57,7 +63,7 @@ in
     };
 
     # 只對區網介面開放 DNS 與網頁 UI。
-    networking.firewall.interfaces.eth0 = {
+    networking.firewall.interfaces.${cfg.lanInterface} = {
       allowedTCPPorts = [
         53
         cfg.webPort

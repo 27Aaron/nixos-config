@@ -10,13 +10,24 @@ let
   stateDir = "/var/lib/mosdns";
   rulesDir = "${stateDir}/rules";
 
+  # 驗證失敗時保留舊檔,避免 HTTP 錯誤頁或截斷內容覆蓋可用規則。
   ruleFiles = {
-    "direct-list.txt" =
-      "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/direct-list.txt";
-    "proxy-list.txt" =
-      "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/proxy-list.txt";
-    "china-ip.txt" = "https://cdn.jsdelivr.net/gh/gaoyifan/china-operator-ip@ip-lists/china.txt";
-    "china-ipv6.txt" = "https://cdn.jsdelivr.net/gh/gaoyifan/china-operator-ip@ip-lists/china6.txt";
+    "direct-list.txt" = {
+      url = "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/direct-list.txt";
+      minLines = 10000;
+    };
+    "proxy-list.txt" = {
+      url = "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/proxy-list.txt";
+      minLines = 1000;
+    };
+    "china-ip.txt" = {
+      url = "https://cdn.jsdelivr.net/gh/gaoyifan/china-operator-ip@ip-lists/china.txt";
+      minLines = 500;
+    };
+    "china-ipv6.txt" = {
+      url = "https://cdn.jsdelivr.net/gh/gaoyifan/china-operator-ip@ip-lists/china6.txt";
+      minLines = 100;
+    };
   };
 
   ensureRules = pkgs.writeShellScript "mosdns-ensure-rules" ''
@@ -39,9 +50,13 @@ let
     trap '${pkgs.coreutils}/bin/rm -rf "$tmp"' EXIT
     failed=0
     ${lib.concatStringsSep "\n" (
-      lib.mapAttrsToList (name: url: ''
-        if ${lib.getExe pkgs.curl} -fsSL --max-time 90 -o "$tmp/${name}" "${url}" && [ -s "$tmp/${name}" ]; then
-          if ! ${pkgs.diffutils}/bin/cmp -s "$tmp/${name}" "$rules_dir/${name}"; then
+      lib.mapAttrsToList (name: spec: ''
+        if ${lib.getExe pkgs.curl} -fsSL --max-time 90 -o "$tmp/${name}" "${spec.url}" && [ -s "$tmp/${name}" ]; then
+          if ${pkgs.gnugrep}/bin/grep -Eqi '<(html|!doctype)' "$tmp/${name}" \
+            || [ "$(${pkgs.coreutils}/bin/wc -l < "$tmp/${name}")" -lt ${toString spec.minLines} ]; then
+            echo "mosdns-rules: ${name} failed validation" >&2
+            failed=1
+          elif ! ${pkgs.diffutils}/bin/cmp -s "$tmp/${name}" "$rules_dir/${name}"; then
             ${pkgs.coreutils}/bin/install -m 0640 "$tmp/${name}" "$rules_dir/${name}"
             # 每寫入一個檔案就標記,程序被中斷時下輪仍會觸發重啟。
             ${pkgs.coreutils}/bin/touch "${changedFlag}"
