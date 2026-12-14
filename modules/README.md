@@ -4,21 +4,22 @@
 
 ```text
 modules/
-├── core/            # 每臺主機一律生效
-│   ├── cli/         # 日常命令列工具:git、ssh、gnupg、監控
-│   └── shell/       # fish、zsh 與提示列、歷史、補全
-├── hardware/        # 硬體、開機(boot/)、磁碟與持久化
-├── services/        # 背景服務,伺服器也可能用到
+├── core/            # 每臺主機一律生效的精簡核心
+│   ├── cli/         # 日常命令列工具：git、ssh、監控與基礎套件
+│   └── shell/       # fish、提示列、歷史與導覽工具（eza、zoxide）
+├── hardware/        # 硬體、開機（boot/）、磁碟、KVM 客體機與持久化
+├── services/        # 背景服務，伺服器也可能用到
 │   ├── network/     # SSH、代理、DNS、mDNS、網路管理
 │   ├── monitoring/  # 主機與流量指標
-│   └── storage/     # 快照、scrub、磁碟健康
-├── development/     # 開發環境、工具鏈與 AI agent(agents/),伺服器與桌面都能用
+│   └── storage/     # 快照、scrub、磁碟健康、zram
+├── development/     # 開發環境、工作站 CLI、Zsh、工具鏈與 AI agent（agents/）
 ├── desktop/         # 只有接螢幕的主機
 │   ├── session/     # 登入畫面、視窗管理器、桌面外殼
 │   ├── appearance/  # 字型、主題、游標
 │   ├── files/       # 檔案總管、回收桶、使用者目錄、預設程式
 │   ├── ai/          # AI 桌面程式
 │   └── browsers/、editors/、game/、input-method/、power/
+└── profiles/        # 可組合的主機角色預設（desktop、workstation、gaming、server）
 ```
 
 每個目錄都由 `hosts/default.nix` 以 `lib/default.nix` 的 `listModules` 自動收集，不必手動匯入；子目錄若含 `default.nix`，只載入該檔。
@@ -32,12 +33,13 @@ modules/
 3. 伺服器也可能用到的服務，例如 SSH、快照、代理 → `services/`
 4. 開發用的工具，伺服器上也可能要 → `development/`
 5. 一定要有螢幕才有意義，例如登入畫面、視窗管理器、輸入法、瀏覽器 → `desktop/`
+6. 跨主機共用的角色組合（只用 `lib.mkDefault` 開啟上述模組）→ `profiles/`
 
-選項命名空間取自目錄，並加上單引號與上游選項區隔，例如 `hardware/` 定義在 `hardware'.*`、`development/` 定義在 `development'.*`。底下的子目錄只用來分組，不增加命名空間層級。
+選項命名空間取自目錄，並加上單引號與上游選項區隔，例如 `hardware/` 定義在 `hardware'.*`、`development/` 定義在 `development'.*`、`profiles/` 定義在 `profiles'.*`。底下的子目錄只用來分組，不增加命名空間層級。
 
 ## 使用者層的設定
 
-所有模組都是 NixOS 模組。一個程式的系統設定、Home Manager 設定與持久化寫在同一個檔案裡；Home Manager 的部分寫在 `hm'` 底下，它是 `home-manager.users.<使用者>` 的別名：
+所有模組都是 NixOS 模組。一個程式的系統設定、Home Manager 設定與持久化寫在同一個檔案裡；Home Manager 的部分寫在 `hm'` 底下（`home-manager.users.<使用者>` 的別名），使用者帳號設定寫在 `user'` 底下（`users.users.<使用者>` 的別名）：
 
 ```nix
 config = lib.mkIf cfg.enable {

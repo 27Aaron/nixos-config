@@ -13,6 +13,7 @@ in
 {
   options.desktop'.dsh-desktop.enable = lib.mkEnableOption "the DeepSeek dsh desktop app";
 
+  # 需直接讀寫使用者的程式碼工作區,不放進 nixpak 沙箱。
   config = lib.mkIf cfg.enable {
     hm'.home.packages = [ dsh-desktop ];
 

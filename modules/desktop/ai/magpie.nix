@@ -35,24 +35,23 @@ in
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
+    # 同時擔任本機模型閘道與系統匣服務,不放進 nixpak 沙箱。
     # 金鑰與用量在 .config/magpie,WebKit 資料在 .local/share/magpie;
     # ~/.cache/magpie 含 agents/sessions 狀態,清理時保留 agents-state.json
     # 與 sessions.json 即可。
-    preservation'.user = lib.mkIf config.hardware'.persistence.enable {
-      directories = [
-        {
-          directory = ".config/magpie";
-          mode = "0700";
-        }
-        {
-          directory = ".local/share/magpie";
-          mode = "0700";
-        }
-        {
-          directory = ".cache/magpie";
-          mode = "0700";
-        }
-      ];
-    };
+    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+      {
+        directory = ".config/magpie";
+        mode = "0700";
+      }
+      {
+        directory = ".local/share/magpie";
+        mode = "0700";
+      }
+      {
+        directory = ".cache/magpie";
+        mode = "0700";
+      }
+    ];
   };
 }

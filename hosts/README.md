@@ -17,7 +17,8 @@ hosts/
 
 ## 新增主機
 
-1. 建立 `hosts/<名稱>/default.nix`。
-2. 在 `tests/security.nix` 的 `openPorts` 登記它的對外連接埠，見 `tests/README.md`。
-3. 要遠端部署的主機，開啟 `services'.openssh.rootLogin`，之後以 `just deploy <名稱> root@<位址>` 部署。
-4. 執行 `just build <名稱>` 確認能建置。
+1. 建立 `hosts/<名稱>/default.nix` 與 `hosts/<名稱>/README.md`，並更新根目錄 `README.md` 的主機表。
+2. 將該主機的 SSH 金鑰加入私人 `nix-secrets` 的 `.sops.yaml` 並執行 `sops updatekeys`（每臺主機都需要解密帳號密碼）。
+3. 在 `tests/security.nix` 的 `openPorts` 登記它的對外連接埠，見 `tests/README.md`。
+4. 要遠端部署的主機，開啟 `services'.openssh.rootLogin`（或 `profiles'.server`），之後以 `just deploy <名稱> root@<位址>` 部署。
+5. 執行 `just check` 與 `just build <名稱>` 確認能通過測試並建置。

@@ -89,7 +89,12 @@
           default = pkgs.mkShell {
             packages = [
               pkgs.deadnix
+              pkgs.just
+              pkgs.nixd
               pkgs.nixfmt-rs
+              pkgs.sops
+              pkgs.ssh-to-age
+              pkgs.statix
             ];
           };
         }
