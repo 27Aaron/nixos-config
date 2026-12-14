@@ -200,4 +200,68 @@ in
         fake-ip-filter = [ "rule-set:private" ];
       };
     };
+
+  # full 與 lite 共用的選項;seedOnly 補充「只有初次寫入生效」的說明。
+  mkOptions =
+    {
+      seedOnly ? false,
+    }:
+    {
+      port = lib.mkOption {
+        type = lib.types.port;
+        default = 7890;
+        description =
+          "Mixed (HTTP/SOCKS) proxy port."
+          + lib.optionalString seedOnly " Baked into the initial config; edit the config file after seeding.";
+      };
+
+      controllerPort = lib.mkOption {
+        type = lib.types.port;
+        default = 9090;
+        description =
+          "external-controller port; zashboard is served on the same port under /ui."
+          + lib.optionalString seedOnly " Baked into the initial config; edit the config file after seeding.";
+      };
+
+      allowLan = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description =
+          if seedOnly then
+            "Listen on all interfaces in the initial config; open firewall.tcpPorts for LAN clients."
+          else
+            "Listen on all interfaces and open the firewall for LAN clients and the dashboard.";
+      };
+
+      tun.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description =
+          if seedOnly then
+            "Enable TUN in the initial config. The service keeps CAP_NET_ADMIN regardless, because the hand-edited config may enable TUN later."
+          else
+            "Route this host's traffic and DNS through TUN and fake-ip. Disable for a mixed-port proxy that leaves host traffic untouched.";
+      };
+
+      ipv6 = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description =
+          "Resolve AAAA and connect over IPv6. Enable only with working host IPv6."
+          + lib.optionalString seedOnly " Baked into the initial config; edit the config file after seeding.";
+      };
+    };
+
+  # 共用的服務骨幹;configFile 與 tunMode 由變體決定。
+  mkService =
+    {
+      pkgs,
+      configFile,
+      tunMode,
+    }:
+    {
+      enable = true;
+      inherit configFile tunMode;
+      webui = pkgs.zashboard;
+    };
 }

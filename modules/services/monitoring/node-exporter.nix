@@ -14,7 +14,8 @@ in
       type = lib.types.port;
       default = 9100;
       description = ''
-        Listening port for node_exporter. Opened only on tailscale0 so metrics
+        Listening port for node_exporter. The exporter listens on all
+        interfaces; the firewall admits this port only on tailscale0 so metrics
         stay restricted to the tailnet.
       '';
     };

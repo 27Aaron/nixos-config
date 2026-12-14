@@ -90,14 +90,24 @@ in
       format = "dotenv";
       owner = config.users.users.${vars.username}.name;
       mode = "0400";
-      restartUnits = [ "magpie-user-restart.service" ];
     };
 
+    # 不依賴 sops 的 restartUnits:activation 與 systemd activation 模式對 inactive oneshot 的處理不同。
+    systemd.paths.magpie-user-restart = {
+      wantedBy = [ "paths.target" ];
+      pathConfig.PathChanged = config.sops.secrets."magpie/env".path;
+    };
+
+    # 首次引入 path unit 的該次 switch 由 wantedBy 補做一次;之後由 path unit 觸發。
     systemd.services.magpie-user-restart = {
       description = "Restart the magpie user service after its env file changes";
+      wantedBy = [ "multi-user.target" ];
+      script = ''
+        ${config.systemd.package}/bin/systemctl --user -M ${vars.username}@ try-restart magpie.service ||
+          echo "magpie-user-restart: user manager unavailable" >&2
+      '';
       serviceConfig = {
         Type = "oneshot";
-        ExecStart = "${config.systemd.package}/bin/systemctl --user -M ${vars.username}@ try-restart magpie.service";
         NoNewPrivileges = true;
         PrivateTmp = true;
         ProtectHome = true;

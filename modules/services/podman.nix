@@ -31,6 +31,14 @@ in
         assertion = config.networking.nftables.enable;
         message = "services'.podman relies on networking.nftables to block external access to rootful published ports.";
       }
+      {
+        assertion =
+          let
+            iface = config.virtualisation.podman.defaultNetwork.settings.network_interface or null;
+          in
+          iface == null || lib.hasPrefix "podman" iface;
+        message = "services'.podman drops DNAT traffic only on interfaces named podman*; keep the default network interface name or update networking.nftables.tables.podman-published.";
+      }
     ];
 
     virtualisation.podman = {
@@ -83,6 +91,7 @@ in
     };
 
     # rootful 容器發布埠經 DNAT 走 forward 鏈,繞過 input 防火牆;rootless 埠綁於主機,不受影響。
+    # 規則以介面名 podman* 為準;自訂網路若不使用此前綴,須同步調整此表。
     networking.nftables.tables.podman-published = {
       family = "inet";
       content = ''

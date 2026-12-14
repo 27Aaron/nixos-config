@@ -22,6 +22,10 @@
     mihomo-lite = {
       enable = true;
       allowLan = true;
+      firewall.tcpPorts = [
+        7890
+        9090
+      ];
     };
     tailscale.enable = true;
     node-exporter.enable = true;

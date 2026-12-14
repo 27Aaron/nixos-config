@@ -13,6 +13,8 @@ let
     metaRules
     toBlockYaml
     base
+    mkOptions
+    mkService
     rejectRuleProviders
     rejectRules
     directRuleProviders
@@ -189,44 +191,6 @@ in
   options.services'.mihomo = {
     enable = lib.mkEnableOption "mihomo proxy with the zashboard web UI";
 
-    port = lib.mkOption {
-      type = lib.types.port;
-      default = 7890;
-      description = "Mixed (HTTP/SOCKS) proxy port.";
-    };
-
-    controllerPort = lib.mkOption {
-      type = lib.types.port;
-      default = 9090;
-      description = "external-controller port; zashboard is served on the same port under /ui.";
-    };
-
-    allowLan = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Listen on all interfaces and open the firewall for LAN clients and the
-        dashboard.
-      '';
-    };
-
-    tun.enable = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = ''
-        Route this host's traffic and DNS through TUN and fake-ip. Disable for
-        a mixed-port proxy that leaves host traffic untouched.
-      '';
-    };
-
-    ipv6 = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Resolve AAAA and connect over IPv6. Enable only with working host IPv6.
-      '';
-    };
-
     gateway = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -237,7 +201,8 @@ in
         unless `IPv6AcceptRA` is set on the interface.
       '';
     };
-  };
+  }
+  // mkOptions { };
 
   config = lib.mkIf cfg.enable {
     sops.secrets = {
@@ -258,10 +223,9 @@ in
       restartUnits = [ "mihomo.service" ];
     };
 
-    services.mihomo = {
-      enable = true;
+    services.mihomo = mkService {
+      inherit pkgs;
       configFile = config.sops.templates."mihomo.yaml".path;
-      webui = pkgs.zashboard;
       tunMode = cfg.tun.enable;
     };
 
@@ -297,10 +261,6 @@ in
     );
 
     assertions = [
-      {
-        assertion = !config.services'.mihomo-lite.enable;
-        message = "services'.mihomo and services'.mihomo-lite both manage mihomo; enable one of them.";
-      }
       {
         assertion = cfg.port != cfg.controllerPort;
         message = "services'.mihomo.port and controllerPort must differ.";

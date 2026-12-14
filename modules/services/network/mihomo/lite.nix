@@ -10,6 +10,8 @@ let
     testUrl
     toBlockYaml
     base
+    mkOptions
+    mkService
     rejectRuleProviders
     rejectRules
     directRuleProviders
@@ -77,58 +79,20 @@ in
       '';
     };
 
-    port = lib.mkOption {
-      type = lib.types.port;
-      default = 7890;
+    firewall.tcpPorts = lib.mkOption {
+      type = lib.types.listOf lib.types.port;
+      default = [ ];
       description = ''
-        Mixed (HTTP/SOCKS) proxy port baked into the initial config and opened
-        when allowLan is on; edit the config file directly after seeding.
+        TCP ports to open on all interfaces. The seeded config is
+        hand-edited afterwards, so this is not derived from port and
+        controllerPort; keep them in sync when editing the config file.
       '';
     };
-
-    controllerPort = lib.mkOption {
-      type = lib.types.port;
-      default = 9090;
-      description = ''
-        external-controller port (zashboard at /ui), baked into the initial
-        config and opened when allowLan is on.
-      '';
-    };
-
-    allowLan = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Listen on all interfaces and open the firewall for LAN clients; baked
-        into the initial config.
-      '';
-    };
-
-    tun.enable = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = ''
-        Enable TUN in the initial config. The service keeps CAP_NET_ADMIN
-        regardless, because the hand-edited config may enable TUN later.
-      '';
-    };
-
-    ipv6 = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Resolve AAAA and connect over IPv6 in the initial config. Enable only
-        with working host IPv6; edit the file directly after seeding.
-      '';
-    };
-  };
+  }
+  // mkOptions { seedOnly = true; };
 
   config = lib.mkIf cfg.enable {
     assertions = [
-      {
-        assertion = !config.services'.mihomo.enable;
-        message = "services'.mihomo-lite and services'.mihomo both manage mihomo; enable one of them.";
-      }
       {
         assertion = cfg.port != cfg.controllerPort;
         message = "services'.mihomo-lite.port and controllerPort must differ.";
@@ -167,21 +131,22 @@ in
         RestrictNamespaces = true;
       };
       script = ''
+        set -eu
         if [ ! -e /etc/mihomo/config.yaml ]; then
           secret=$(od -An -tx1 -N24 /dev/urandom | tr -d ' \n')
-          tmp=$(mktemp)
+          tmp=$(mktemp /etc/mihomo/.config.yaml.XXXXXX)
           trap 'rm -f "$tmp"' EXIT
           sed "s/__MIHOMO_SECRET_PLACEHOLDER__/$secret/" ${initialConfig} > "$tmp"
-          install -m 0600 "$tmp" /etc/mihomo/config.yaml
+          [ -s "$tmp" ] || { echo "mihomo-config: empty config" >&2; exit 1; }
+          mv "$tmp" /etc/mihomo/config.yaml
         fi
       '';
     };
 
-    services.mihomo = {
-      enable = true;
+    # 設定檔 seed 後可手動啟用 TUN,一律保留建立裝置所需的能力。
+    services.mihomo = mkService {
+      inherit pkgs;
       configFile = "/etc/mihomo/config.yaml";
-      webui = pkgs.zashboard;
-      # 設定檔 seed 後可手動啟用 TUN,一律保留建立裝置所需的能力。
       tunMode = true;
     };
 
@@ -193,12 +158,7 @@ in
       }
     ];
 
-    networking.firewall = lib.mkIf cfg.allowLan {
-      allowedTCPPorts = [
-        cfg.port
-        cfg.controllerPort
-      ];
-    };
+    networking.firewall.allowedTCPPorts = cfg.firewall.tcpPorts;
 
     # 不另登記持久化:DynamicUser 狀態位於 /var/lib/private/mihomo(已由 hardware'.persistence 涵蓋)。
   };
