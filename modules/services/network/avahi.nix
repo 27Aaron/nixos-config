@@ -15,13 +15,11 @@ in
     services.avahi = {
       enable = true;
       nssmdns4 = true;
-      # mDNS 固定使用 5353/udp。
-      openFirewall = true;
 
-      # 廣播 <hostName>.local 位址;新 settings 預設 publish-addresses = false,少了會解析不到。
+      # publish-addresses 預設為 false,少了會解析不到;disable-user-service-publishing 阻止使用者廣播服務。
       settings.publish = {
         disable-publishing = false;
-        disable-user-service-publishing = false;
+        disable-user-service-publishing = true;
         publish-addresses = true;
         publish-domain = true;
       };

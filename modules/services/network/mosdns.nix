@@ -318,6 +318,7 @@ in
         RestrictRealtime = true;
         RestrictSUIDSGID = true;
         LockPersonality = true;
+        MemoryDenyWriteExecute = true;
         SystemCallArchitectures = "native";
         UMask = "0027";
       };
@@ -330,7 +331,7 @@ in
         OnBootSec = "5min";
         OnUnitActiveSec = "24h";
         RandomizedDelaySec = "30min";
-        Persistent = true;
+        # Persistent 只對 OnCalendar 生效;這個 timer 靠 OnBootSec 補跑。
       };
     };
 

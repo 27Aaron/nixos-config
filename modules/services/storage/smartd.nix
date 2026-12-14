@@ -17,7 +17,6 @@ in
 
     services.smartd = {
       enable = true;
-      autodetect = true;
       extraOptions = [
         "--interval=21600"
         "--savestates=/var/lib/smartmontools/smartd."

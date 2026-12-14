@@ -37,9 +37,6 @@ in
         PermitRootLogin = lib.mkDefault (if cfg.rootLogin then "prohibit-password" else "no");
         PasswordAuthentication = lib.mkDefault false;
         KbdInteractiveAuthentication = lib.mkDefault false;
-        PermitEmptyPasswords = lib.mkDefault false;
-        # 純 Wayland 環境不需 X11 轉發。
-        X11Forwarding = lib.mkDefault false;
       };
     };
 

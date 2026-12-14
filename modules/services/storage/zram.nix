@@ -25,8 +25,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # 停用核心預設的 zswap,避免壓縮快取攔截 zram swap。
-    # https://wiki.archlinux.org/title/Zram#Usage_as_swap
+    # 確保 zswap 不攔截 zram swap;核心參數對 built-in 與模組皆生效。
     boot = {
       kernelParams = [ "zswap.enabled=0" ];
 
@@ -42,8 +41,6 @@ in
         "vm.watermark_boost_factor" = lib.mkDefault 0;
         "vm.watermark_scale_factor" = lib.mkDefault 125;
       };
-
-      kernel.sysfs.module.zswap.parameters.enabled = false;
     };
 
     zramSwap = {
