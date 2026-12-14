@@ -2,9 +2,11 @@
   hm'.programs.atuin = {
     enable = true;
     settings = {
-      sync_frequency = 0;
+      auto_sync = true;
+      sync_frequency = "1m";
+      keymap_mode = "auto";
+      enter_accept = true;
       inline_height = 30;
-      # 過濾瑣碎指令與含敏感參數的指令。
       history_filter = [
         ''^\s+''
         ''^ls($|(\s+((-([a-zA-Z0-9]|-)+)|"(\.|[^/])[^"]*"|'(\.|[^/])*'|(\.|[^/\s-])[^\s]*))*\s*$)''
