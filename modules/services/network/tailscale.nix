@@ -26,7 +26,7 @@ in
       inherit (cfg) openFirewall;
     };
 
-    preservation'.os.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.os.directories = [
       {
         directory = "/var/lib/tailscale";
         mode = "0700";

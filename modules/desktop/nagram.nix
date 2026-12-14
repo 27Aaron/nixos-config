@@ -47,7 +47,7 @@ in
     hm'.home.packages = [ sandboxed.config.env ];
 
     # 工作階段與設定;tdata 等同帳號登入權限。
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".local/share/NagramDesktop";
         mode = "0700";

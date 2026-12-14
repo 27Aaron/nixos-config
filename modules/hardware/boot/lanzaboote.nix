@@ -49,7 +49,7 @@ in
     environment.systemPackages = [ pkgs.sbctl ];
 
     # 根目錄是 tmpfs,金鑰不保留的話下次 rebuild 就無法簽章;私鑰只限 root 讀取。
-    preservation'.os.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.os.directories = [
       {
         directory = "/var/lib/sbctl";
         mode = "0700";

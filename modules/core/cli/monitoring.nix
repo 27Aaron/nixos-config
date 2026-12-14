@@ -1,6 +1,4 @@
 {
-  config,
-  lib,
   pkgs,
   ...
 }:
@@ -11,5 +9,5 @@
     pkgs.nload
   ];
 
-  preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [ ".config/btop" ];
+  preservation'.user.directories = [ ".config/btop" ];
 }

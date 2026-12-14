@@ -12,7 +12,7 @@ in
     })
 
     # GTK 應用與 Nautilus 執行時寫入的狀態;未以 dconf.settings 宣告,無法由設定重建。
-    (lib.mkIf (config.hardware'.persistence.enable && (cfg.enable || config.programs.dconf.enable)) {
+    (lib.mkIf (cfg.enable || config.programs.dconf.enable) {
       preservation'.user.directories = [
         {
           directory = ".config/dconf";

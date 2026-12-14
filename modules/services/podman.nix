@@ -95,7 +95,7 @@ in
       '';
     };
 
-    preservation'.os.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.os.directories = [
       {
         directory = "/var/lib/containers";
         mode = "0700";
@@ -104,7 +104,7 @@ in
       "/etc/containers/networks"
     ];
 
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".local/share/containers";
         mode = "0700";

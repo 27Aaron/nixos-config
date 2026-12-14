@@ -338,7 +338,7 @@ in
       };
     };
 
-    preservation'.os.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.os.directories = [
       {
         directory = stateDir;
         user = "mosdns";

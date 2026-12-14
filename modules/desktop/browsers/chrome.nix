@@ -15,7 +15,7 @@ in
 
     # 整個 profile 保留:Chrome 把使用者資料與可重建元件混放,
     # 且會在目錄內以原子替換方式寫檔。
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".config/google-chrome";
         mode = "0700";

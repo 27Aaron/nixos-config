@@ -26,7 +26,7 @@ in
     # 失敗;把設定收進已持久化的 0700 目錄 ~/.claude。
     hm'.home.sessionVariables.CLAUDE_CONFIG_DIR = "$HOME/.claude";
 
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       {
         directory = ".claude";
         mode = "0700";

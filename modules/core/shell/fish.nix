@@ -1,6 +1,4 @@
 {
-  config,
-  lib,
   pkgs,
   ...
 }:
@@ -22,7 +20,7 @@
     '';
   };
 
-  preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+  preservation'.user.directories = [
     ".config/fish"
     {
       directory = ".local/share/fish";

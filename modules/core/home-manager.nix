@@ -1,7 +1,6 @@
 {
   config,
   inputs,
-  lib,
   vars,
   ...
 }:
@@ -26,7 +25,7 @@
     programs.home-manager.enable = true;
   };
 
-  preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+  preservation'.user.directories = [
     ".local/state/home-manager"
   ];
 }

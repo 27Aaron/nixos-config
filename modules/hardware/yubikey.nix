@@ -25,7 +25,7 @@ in
     ++ lib.optional cfg.gui.enable pkgs.yubioath-flutter;
 
     # OATH 憑證存於鑰匙本身,這裡只保留應用程式設定。
-    preservation'.user.directories = lib.mkIf (config.hardware'.persistence.enable && cfg.gui.enable) [
+    preservation'.user.directories = lib.mkIf cfg.gui.enable [
       {
         directory = ".local/share/com.yubico.yubioath";
         mode = "0700";

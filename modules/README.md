@@ -45,7 +45,7 @@ modules/
 config = lib.mkIf cfg.enable {
   hm'.programs.kitty.enable = true;
 
-  preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+  preservation'.user.directories = [
     ".config/kitty"
   ];
 };
@@ -57,4 +57,4 @@ config = lib.mkIf cfg.enable {
 
 ## 持久化
 
-根目錄是 tmpfs，只有登記過的路徑會留下。系統狀態登記在 `preservation'.os`，使用者狀態登記在 `preservation'.user`，兩者都以 `config.hardware'.persistence.enable` 為條件。路徑登記在使用它的程式的模組裡；`hardware/persistence.nix` 只放 NixOS 與 systemd 本身的狀態，例如 `/var/lib/nixos`、`/var/log` 與 machine-id。`~/.cache` 不整體保留，只登記真正需要的快取。含金鑰、憑證、登入狀態或歷史紀錄的目錄加上 `mode = "0700"`。
+根目錄是 tmpfs，只有登記過的路徑會留下。系統狀態登記在 `preservation'.os`，使用者狀態登記在 `preservation'.user`，由 `hardware/persistence.nix` 在 `hardware'.persistence.enable` 開啟時統一轉送，各模組不必重複加條件。路徑登記在使用它的程式的模組裡；`hardware/persistence.nix` 只放 NixOS 與 systemd 本身的狀態，例如 `/var/lib/nixos`、`/var/log` 與 machine-id。`~/.cache` 不整體保留，只登記真正需要的快取。含金鑰、憑證、登入狀態或歷史紀錄的目錄加上 `mode = "0700"`。

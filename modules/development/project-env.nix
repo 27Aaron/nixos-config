@@ -23,7 +23,7 @@ in
     hm'.programs.uv.enable = true;
 
     # 下載快取不在 share 目錄。tmpfs 根目錄不登記的話,重開機就整份重抓。
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       ".local/share/direnv"
       ".local/share/mise"
       ".cache/mise"

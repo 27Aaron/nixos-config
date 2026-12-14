@@ -51,7 +51,7 @@ in
     };
 
     # tuigreet 以 --remember 記住上次的使用者與工作階段。
-    preservation'.os.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.os.directories = [
       {
         directory = "/var/cache/tuigreet";
         user = "greeter";

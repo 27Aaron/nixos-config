@@ -108,7 +108,7 @@ in
       };
     };
 
-    preservation'.user.directories = lib.mkIf config.hardware'.persistence.enable [
+    preservation'.user.directories = [
       ".config/zed"
       {
         directory = ".local/share/zed";
