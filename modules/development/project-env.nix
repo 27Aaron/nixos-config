@@ -25,6 +25,8 @@ in
     # 保留下載快取,避免重開機後重新抓取。
     preservation'.user.directories = [
       ".local/share/direnv"
+      # 全域 mise 設定(mise use -g)位於 XDG 設定目錄,同樣需要保留。
+      ".config/mise"
       ".local/share/mise"
       ".cache/mise"
       ".local/share/uv"
