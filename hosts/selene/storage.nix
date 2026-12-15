@@ -16,7 +16,6 @@
   services' = {
     zram = {
       enable = true;
-      memoryPercent = 100;
       memoryMax = 32 * 1024 * 1024 * 1024;
     };
 
