@@ -4,7 +4,16 @@
     ./storage.nix
   ];
 
-  desktop'.umbriel.enable = true;
+  desktop' = {
+    umbriel.enable = true;
+    noctalia.enable = true;
+
+    fonts.enable = true;
+    theme.enable = true;
+    pointer-cursor.enable = true;
+    pipewire.enable = true;
+    kitty.enable = true;
+  };
 
   services' = {
     avahi.enable = true;
