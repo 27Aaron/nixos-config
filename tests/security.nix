@@ -597,6 +597,23 @@ in
       };
     };
 
+  # TPM2 無 PIN 主機不得自動登入;睡眠前鎖定由 Noctalia 設定。
+  tpm2-unlock =
+    { config, ... }:
+    let
+      enabled = config.hardware'.disko.luks.tpm2.enable;
+    in
+    {
+      expr = lib.optionalAttrs enabled {
+        autoLogin = config.desktop'.greetd.autoLogin;
+        initialSession = config.services.greetd.settings.initial_session or null;
+      };
+      expected = lib.optionalAttrs enabled {
+        autoLogin = false;
+        initialSession = null;
+      };
+    };
+
   # 回收桶清理只碰使用者資料;沙箱限制它載入模組、開裝置或使用網路。
   trash-hardening =
     { config, ... }:

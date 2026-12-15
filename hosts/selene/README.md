@@ -18,6 +18,6 @@ Beelink SER6 Pro VEST 迷你主機，開發與娛樂用，以 niri 桌面登入�
 - 出廠韌體即為 Setup Mode（無 PK、KEK、db，保留 dbx），不必在 BIOS 清除金鑰。
 - 僅登記自產金鑰（不含 Microsoft 金鑰）：TPM 事件紀錄 125 筆，無 `EV_EFI_BOOT_SERVICES_DRIVER`，開機不載入外部 option ROM。
 
-磁碟以 TPM2 解鎖（PCR 7，無 PIN），開機免輸入密碼或 PIN（例外見 [WORKAROUNDS.md（WA-022）](../../WORKAROUNDS.md#security-exceptions)）。
+磁碟以 TPM2 解鎖（PCR 7，無 PIN），開機免輸入密碼或 PIN（例外見 [WORKAROUNDS.md（WA-022）](../../WORKAROUNDS.md#security-exceptions)）。安全性另依賴不自動登入，以及 Noctalia 在睡眠／休眠前鎖定工作階段：`[lockscreen].lock_before_suspend` 預設開啟，此選項由介面管理，不在 Nix 中；關閉它會使 WA-022 的前提失效。
 
 TPM2 失效時（清除 CMOS、重設 BIOS 或更換 Secure Boot 金鑰），須接鍵盤輸入 LUKS 密碼開機後重新登記；本機未啟用 initrd SSH，無法遠端解鎖。
