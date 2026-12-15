@@ -23,6 +23,7 @@
 | WA-010 | 空的 `tmpfiles.d/lastlog2-tmpfiles.conf`：[`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) | 它的規則與持久化的 `/var/lib/lastlog` 衝突。 | NixOS 或 preservation 不再衝突；確認移除覆寫後開機沒有 tmpfiles 錯誤。 | 2026-10-16 (#125) |
 | WA-011 | 空的 `plugdev` 群組：[`modules/hardware/yubikey.nix`](modules/hardware/yubikey.nix) | libfido2 的 udev 規則寫了 `GROUP="plugdev"`，NixOS 卻沒有這個群組，每次開機記錄數百則解析錯誤；存取權本來就由 `TAG+="uaccess"` 授予。 | nixpkgs 裡的 libfido2 規則拿掉 `plugdev`。 | 2026-10-20 (#163) |
 | WA-024 | 開機與睡眠、休眠恢復後以 `acpi_call` 呼叫 EC 的 `ECRW` 關掉鍵盤背光：[`hosts/hermes/keyboard-backlight.nix`](hosts/hermes/keyboard-backlight.nix) | EC 每次上電都會打開背光。上游的 `uniwill-laptop` 驅動提供 `kbd_backlight` 裝置，但 NixOS 核心沒有啟用 `CONFIG_X86_PLATFORM_DRIVERS_UNIWILL`，它的 DMI 清單也只有 TUXEDO 的 `GXxHRXx`，不含這張 `WUJIE14-GX4HRXL`。 | NixOS 核心提供 `uniwill-laptop` 且不需 `force` 就能支援這張主機板；屆時改用 `kbd_backlight` 裝置，由 systemd-backlight 記住狀態。核心更新後檢查。 | 2026-10-29 |
+| WA-025 | mihomo 服務設定 `SKIP_SYSTEM_IPV6_CHECK=true`：[`modules/services/network/mihomo/full.nix`](modules/services/network/mihomo/full.nix)、[`modules/services/network/mihomo/lite.nix`](modules/services/network/mihomo/lite.nix) | mihomo 啟動時 `verifyIP6()` 若介面尚無全域 IPv6 會清除 IPv6 TUN 與 fake-ip6 設定；服務在 `network-online.target` 後啟動，但 networkd 預設 IPv4 就緒即算 online，DHCPv6 位址可能晚到，導致 IPv6 被關閉直到重啟。 | mihomo 支援動態偵測 IPv6 或在 IPv6 就緒後才決定停用；確認移除後開機即啟用 IPv6 TUN。 | 2026-12-15 |
 
 ## Security exceptions
 

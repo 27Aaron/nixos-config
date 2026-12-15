@@ -123,6 +123,10 @@ let
         tun
         ;
       inherit foreignDNS;
+      fakeIPFilter = [
+        "rule-set:private"
+        "geosite:cn"
+      ];
       secret = config.sops.placeholder.mihomo-secret;
     }
     // {
@@ -230,10 +234,16 @@ in
     };
 
     # 這個 unit 只在 systemd activation 模式存在;一般 activation 會在服務啟動前完成。
-    systemd.services.mihomo = lib.mkIf config.sops.useSystemdActivation {
-      after = [ "sops-install-secrets.service" ];
-      wants = [ "sops-install-secrets.service" ];
-    };
+    systemd.services.mihomo = lib.mkMerge [
+      (lib.mkIf config.sops.useSystemdActivation {
+        after = [ "sops-install-secrets.service" ];
+        wants = [ "sops-install-secrets.service" ];
+      })
+      (lib.mkIf cfg.ipv6 {
+        # mihomo 啟動時若 eth0 尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
+        environment.SKIP_SYSTEM_IPV6_CHECK = "true";
+      })
+    ];
 
     networking.firewall = lib.mkMerge [
       (lib.mkIf cfg.allowLan {

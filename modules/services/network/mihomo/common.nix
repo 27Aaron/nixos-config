@@ -109,6 +109,7 @@ in
       tun,
       secret,
       foreignDNS,
+      fakeIPFilter ? [ "rule-set:private" ],
     }:
     {
       mixed-port = port;
@@ -194,11 +195,17 @@ in
         use-system-hosts = true;
         cache-algorithm = "arc";
       }
-      // lib.optionalAttrs tun.enable {
-        enhanced-mode = "fake-ip";
-        fake-ip-range = "198.18.0.1/16";
-        fake-ip-filter = [ "rule-set:private" ];
-      };
+      // lib.optionalAttrs tun.enable (
+        {
+          enhanced-mode = "fake-ip";
+          fake-ip-range = "198.18.0.1/16";
+          fake-ip-filter = fakeIPFilter;
+        }
+        // lib.optionalAttrs ipv6 {
+          # 預設 ULA fake-ip6 落在 tunExcludes 的 fc00::/7;改用不在排除清單的 benchmarking 段。
+          fake-ip-range6 = "2001:2::/48";
+        }
+      );
     };
 
   # full 與 lite 共用的選項;seedOnly 補充「只有初次寫入生效」的說明。
