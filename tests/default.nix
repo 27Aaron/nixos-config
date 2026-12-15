@@ -6,7 +6,7 @@
 let
   cases = import ./security.nix { inherit lib; };
 
-  # 套用全部案例至各主機;runTests 僅執行 test 開頭項目。
+  # runTests 僅執行 test 開頭項目。
   tests = lib.concatMapAttrs (
     hostName: host:
     lib.mapAttrs' (name: case: lib.nameValuePair "test ${hostName} ${name}" (case host)) cases
