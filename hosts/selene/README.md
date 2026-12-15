@@ -1,6 +1,6 @@
 # Selene
 
-Beelink SER6 Pro VEST 迷你主機，開發與娛樂用，以 niri 桌面登入並提供 SSH 遠端連線。
+Beelink SER6 Pro VEST 迷你主機，開發與娛樂用，以 Umbriel 桌面登入並提供 SSH 遠端連線。
 
 ## 硬體
 

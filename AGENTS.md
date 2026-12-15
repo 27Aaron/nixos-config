@@ -53,7 +53,7 @@
 - root SSH 登入由各主機透過 `services'.openssh.rootLogin` 自行開啟，僅用於遠端部署目標；其餘主機僅接受使用者金鑰再以 `sudo` 提權。root 保留授權金鑰供部署或救援使用。
 - `security.sudo.execWheelOnly` 維持關閉：上游 btrbk 模組以專用使用者執行，透過 sudo 規則呼叫 `btrfs`。
 - [`core/kernel-hardening.nix`](modules/core/kernel-hardening.nix) 核心基準使用 `lib.mkDefault`，主機以一般定義覆寫，不用 `mkForce`。兩項刻意不收緊：保留 user namespace（Nix 建置沙箱需要）、關閉 `security.protectKernelImage`（會停用休眠）。主機需用 `core'.kernel.blockedModules` 中的模組（如 IPsec VPN）時，直接從該清單移除。
-- 沙箱化桌面程式使用 [`lib/nixpak/`](lib/nixpak/) 的 nixpak 模組，並列入 [`tests/security.nix`](tests/security.nix) 的 `sandboxedApps`。僅綁定必要路徑，絕不綁定整個 `$XDG_RUNTIME_DIR`（內含可啟動程式的 niri 控制 socket 與 SSH/GPG agent），也絕不綁定未過濾的 session bus（可透過 systemd user manager 在沙箱外執行指令）。FHS 打包程式可在 nixpak 內執行，內層 FHS 可見範圍受外層沙箱限制。
+- 沙箱化桌面程式使用 [`lib/nixpak/`](lib/nixpak/) 的 nixpak 模組，並列入 [`tests/security.nix`](tests/security.nix) 的 `sandboxedApps`。僅綁定必要路徑，絕不綁定整個 `$XDG_RUNTIME_DIR`（內含可啟動程式的 Umbriel 控制 socket 與 SSH/GPG agent），也絕不綁定未過濾的 session bus（可透過 systemd user manager 在沙箱外執行指令）。FHS 打包程式可在 nixpak 內執行，內層 FHS 可見範圍受外層沙箱限制。
 - 未 follow `nixpkgs` 的輸入各自帶有 nixpkgs，須待上游更新 lock 才取得安全修正；目前無此類輸入。
 
 ## Workarounds
