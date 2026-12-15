@@ -97,6 +97,12 @@ in
         // lib.optionalAttrs d.vscode.enable {
           "x-scheme-handler/vscode" = [ "code-url-handler.desktop" ];
         }
+        // lib.optionalAttrs d.claude-desktop.enable {
+          "x-scheme-handler/claude" = [ "com.anthropic.Claude.desktop" ];
+        }
+        // lib.optionalAttrs d.dsh-desktop.enable {
+          "x-scheme-handler/dsh" = [ "deepseek-ai-dsh-desktop.desktop" ];
+        }
         // lib.optionalAttrs d.nagram.enable {
           "x-scheme-handler/tg" = [ "xyz.nextalone.nagram.desktop.desktop" ];
         }
