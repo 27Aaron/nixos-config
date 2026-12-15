@@ -21,6 +21,9 @@
     trash.enable = true;
 
     fcitx5.enable = true;
+
+    power-profiles-daemon.enable = true;
+    upower.enable = true;
   };
 
   services' = {
