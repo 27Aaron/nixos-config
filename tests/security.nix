@@ -52,13 +52,8 @@ let
         9090
       ];
       udp = [
-        41641
         5353
       ];
-      # node_exporter 僅對 tailnet 開放。
-      interfaces.tailscale0 = {
-        tcp = [ 9100 ];
-      };
     };
   };
 

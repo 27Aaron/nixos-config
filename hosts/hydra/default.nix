@@ -27,8 +27,6 @@
         9090
       ];
     };
-    tailscale.enable = true;
-    node-exporter.enable = true;
   };
 
   time.timeZone = "Asia/Tokyo";
