@@ -102,8 +102,8 @@ in
           "x-scheme-handler/tonsite" = [ "org.telegram.desktop.desktop" ];
           "x-scheme-handler/ton" = [ "org.telegram.desktop.desktop" ];
         }
-        // lib.optionalAttrs d.file-manager.enable {
-          "inode/directory" = [ "org.gnome.Nautilus.desktop" ];
+        // lib.optionalAttrs d.luciole.enable {
+          "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
         };
     };
 

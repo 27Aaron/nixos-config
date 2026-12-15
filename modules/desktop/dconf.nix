@@ -24,7 +24,7 @@ in
       ];
       environment.pathsToLink = [ "/share/glib-2.0/schemas" ];
 
-      # GTK 應用與 Nautilus 執行期狀態(非宣告式,無法重建)。
+      # GTK 應用與檔案總管執行期狀態(非宣告式,無法重建)。
       preservation'.user.directories = [
         {
           directory = ".config/dconf";
