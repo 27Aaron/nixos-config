@@ -97,7 +97,7 @@ let
     ".cache/mozilla"
     ".config/google-chrome"
     ".config/mozilla"
-    ".local/share/NagramDesktop"
+    ".local/share/TelegramDesktop"
 
     # 桌面環境
     ".cache/noctalia"
@@ -170,7 +170,7 @@ let
   sandboxedApps = {
     chrome = "google-chrome.*";
     firefox = "firefox.*";
-    nagram = "nagram.*";
+    telegram = "telegram-desktop.*";
   };
 
   sorted = list: lib.sort lib.lessThan (lib.unique list);

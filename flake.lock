@@ -254,26 +254,6 @@
         "type": "github"
       }
     },
-    "nagram": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797014992,
-        "narHash": "sha256-UfTXfztdtk3IOLovjfIxrA6Rq6rk0Ev5ACRCCDh8eHo=",
-        "owner": "NextAlone",
-        "repo": "Nagram-Qt",
-        "rev": "52bfac28593adf44aba3e4f2817152d321a90bd0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NextAlone",
-        "repo": "Nagram-Qt",
-        "type": "github"
-      }
-    },
     "nixpak": {
       "inputs": {
         "flake-parts": "flake-parts_2",
@@ -377,7 +357,6 @@
         "lanzaboote": "lanzaboote",
         "llm-agents": "llm-agents",
         "magpie": "magpie",
-        "nagram": "nagram",
         "nixpak": "nixpak",
         "nixpkgs": "nixpkgs",
         "nur-packages": "nur-packages",

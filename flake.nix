@@ -43,11 +43,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nagram = {
-      url = "github:NextAlone/Nagram-Qt";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     magpie = {
       url = "github:yetone/magpie-releases";
       inputs.nixpkgs.follows = "nixpkgs";
