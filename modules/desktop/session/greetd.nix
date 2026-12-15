@@ -56,7 +56,8 @@ in
         directory = "/var/cache/tuigreet";
         user = "greeter";
         group = "greeter";
-        mode = "0750";
+        # 須與上游 greetd 的 tmpfiles 規則一致(mode "-"),否則會重複;見 WA-030。
+        mode = "-";
       }
     ];
   };

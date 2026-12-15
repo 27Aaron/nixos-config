@@ -28,6 +28,7 @@
 | WA-027 | 遮蔽上游 `tmp.conf` 與 `systemd-nspawn.conf` 的重複 tmpfiles 規則：[`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) | 上游 `tmp.conf` 的 `q /tmp`、`q /var/tmp` 與 `boot.tmp.cleanOnBoot`／preservation 的 `D!` 規則重複，`systemd-nspawn.conf` 的 `Q /var/lib/machines` 與持久化目錄的 `d` 規則重複；systemd-tmpfiles 會記錄 duplicate notice。 | 上游規則不再重複，或可直接以覆寫單條規則的方式移除時。 | 2026-12-15 |
 | WA-028 | `acpi.ec_no_wakeup=1`：[`hosts/hermes/hardware.nix`](hosts/hermes/hardware.nix) | 嵌入式控制器（EC）會送出虛假喚醒，沒有這個參數時合蓋會立刻從 s2idle 醒來。 | BIOS 或核心修正此機型的 EC 喚醒行為；BIOS 或核心更新後檢查。 | 2026-12-15 |
 | WA-029 | `amdgpu.dcdebugmask=0x10`：[`hosts/hermes/hardware.nix`](hosts/hermes/hardware.nix) | 此 2880×1800 eDP 面板搭配 Phoenix/Hawk Point 核顯時，Panel Self Refresh（PSR）會造成閃爍與畫面異常（freedesktop.org/drm/amd#3388）。 | 核心或韌體修正此面板的 PSR 問題；核心更新後確認移除參數不再閃爍。 | 2026-12-15 |
+| WA-030 | `/var/cache/tuigreet` 的持久化模式設為 `-`：[`modules/desktop/session/greetd.nix`](modules/desktop/session/greetd.nix) | 上游 greetd 模組以 `mode="-"` 產生 tmpfiles 規則；與持久化的 `0750` 規則同路徑但不相容，systemd-tmpfiles 會記錄 duplicate notice。設為 `-` 讓兩條規則相容，目錄沿用上游預設權限。 | 上游 greetd 模組不再產生自己的 tmpfiles 規則，或可直接覆寫該規則時。 | 2026-12-15 |
 
 ## Security exceptions
 
