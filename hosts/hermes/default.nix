@@ -7,6 +7,7 @@
   desktop' = {
     umbriel.enable = true;
     noctalia.enable = true;
+    noctalia-greeter.enable = true;
 
     fonts.enable = true;
     theme.enable = true;

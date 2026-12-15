@@ -9,6 +9,7 @@ in
     desktop' = {
       umbriel.enable = lib.mkDefault true;
       noctalia.enable = lib.mkDefault true;
+      noctalia-greeter.enable = lib.mkDefault true;
 
       fonts.enable = lib.mkDefault true;
       theme.enable = lib.mkDefault true;
