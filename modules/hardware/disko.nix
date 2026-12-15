@@ -244,8 +244,8 @@ in
                         ++ lib.optionals cfg.luks.tpm2.enable [ "tpm2-device=auto" ]
                         ++ lib.optionals cfg.luks.fido2.enable [
                           "fido2-device=auto"
-                          # 未插金鑰時 5 秒後改以密碼解鎖(預設 30 秒)。
-                          "token-timeout=5"
+                          # 未插金鑰時 2 秒後改以密碼解鎖(預設 30 秒)。
+                          "token-timeout=2"
                         ];
                       };
                       content = btrfs;
