@@ -28,7 +28,7 @@
 | 登入帳號不在 `podman`、`docker` 群組，不開放 `/run/docker.sock` | [`modules/services/podman.nix`](modules/services/podman.nix) | `container-socket` |
 | rootful 容器發布的埠不接受外部連線；rootless 的埠受一般防火牆規則管制 | [`modules/services/podman.nix`](modules/services/podman.nix) | 執行期檢查 |
 | btrbk 依賴 sudo 期間 `execWheelOnly` 保持關閉 | [`modules/services/storage/btrbk.nix`](modules/services/storage/btrbk.nix) | `btrbk-sudo` |
-| 沙箱化的程式只以 nixpak 版本安裝 | [`modules/desktop/nagram.nix`](modules/desktop/nagram.nix)、[`modules/desktop/browsers/`](modules/desktop/browsers/)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps` |
+| 沙箱化的程式只以 nixpak 版本安裝 | [`modules/desktop/telegram.nix`](modules/desktop/telegram.nix)、[`modules/desktop/browsers/`](modules/desktop/browsers/)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps` |
 | 沙箱瀏覽器只看到過濾後的 FIDO hidraw 節點；udev 只硬連結 `ID_FIDO_TOKEN=1` 的裝置 | [`modules/desktop/browsers/fido2.nix`](modules/desktop/browsers/fido2.nix)、[`lib/nixpak/fido.nix`](lib/nixpak/fido.nix) | `fido-hidraw` |
 | 回收桶清理服務套用 systemd 沙箱，只保留使用者資料的寫入權限 | [`modules/desktop/files/trash.nix`](modules/desktop/files/trash.nix)、[`lib/systemd-hardening.nix`](lib/systemd-hardening.nix) | `trash-hardening` |
 | 鍵盤背光服務只保留 `CAP_SYS_MODULE`、module syscall 與可寫的 `/proc/acpi`，其餘套用 systemd 沙箱 | [`hosts/hermes/keyboard-backlight.nix`](hosts/hermes/keyboard-backlight.nix)、[`lib/systemd-hardening.nix`](lib/systemd-hardening.nix) | `keyboard-backlight-hardening` |
@@ -71,7 +71,6 @@ sudo sbctl verify                                  # Secure Boot 主機：每個
 | `lanzaboote` | Secure Boot 開機載入程式與簽章工具 | 發行標籤 |
 | `sops-nix` | 機密解密 | 預設分支 |
 | `llm-agents` | 程式碼代理與受信任快取 | 預設分支 |
-| `nagram` | Nagram 桌面版 | 預設分支 |
 | `nixpak` | 程式沙箱包裝 | 預設分支 |
 | `magpie` | 官方發行的 magpie 二進位 | 預設分支 |
 | `nur-packages`、`fonts`、`secrets` | 自維儲存庫 | 預設分支 |

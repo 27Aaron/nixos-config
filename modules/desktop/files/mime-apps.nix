@@ -103,8 +103,10 @@ in
         // lib.optionalAttrs d.dsh-desktop.enable {
           "x-scheme-handler/dsh" = [ "deepseek-ai-dsh-desktop.desktop" ];
         }
-        // lib.optionalAttrs d.nagram.enable {
-          "x-scheme-handler/tg" = [ "xyz.nextalone.nagram.desktop.desktop" ];
+        // lib.optionalAttrs d.telegram.enable {
+          "x-scheme-handler/tg" = [ "org.telegram.desktop.desktop" ];
+          "x-scheme-handler/tonsite" = [ "org.telegram.desktop.desktop" ];
+          "x-scheme-handler/ton" = [ "org.telegram.desktop.desktop" ];
         }
         // lib.optionalAttrs d.file-manager.enable {
           "inode/directory" = [ "org.gnome.Nautilus.desktop" ];

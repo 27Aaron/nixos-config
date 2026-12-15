@@ -22,7 +22,7 @@
     claude-desktop.enable = true;
     dsh-desktop.enable = true;
     magpie.enable = true;
-    nagram.enable = true;
+    telegram.enable = true;
     # 2880x1800 面板上預設字級太小。
     mangohud.fontSize = 28;
     power-profiles-daemon.enable = true;
