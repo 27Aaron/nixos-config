@@ -19,6 +19,8 @@
     user-dirs.enable = true;
     mime-apps.enable = true;
     trash.enable = true;
+
+    fcitx5.enable = true;
   };
 
   services' = {
