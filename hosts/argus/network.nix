@@ -2,6 +2,8 @@
   networking.nameservers = [
     "223.5.5.5"
     "119.29.29.29"
+    "2400:3200::1"
+    "2400:3200:baba::1"
   ];
 
   systemd.network.networks."10-eth0" = {

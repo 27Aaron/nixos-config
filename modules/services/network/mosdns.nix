@@ -51,7 +51,7 @@ let
     failed=0
     ${lib.concatStringsSep "\n" (
       lib.mapAttrsToList (name: spec: ''
-        if ${lib.getExe pkgs.curl} -fsSL --max-time 90 -o "$tmp/${name}" "${spec.url}" && [ -s "$tmp/${name}" ]; then
+        if ${lib.getExe pkgs.curl} -fsSL --max-time 90 --retry 3 --retry-delay 5 -o "$tmp/${name}" "${spec.url}" && [ -s "$tmp/${name}" ]; then
           if ${pkgs.gnugrep}/bin/grep -Eqi '<(html|!doctype)' "$tmp/${name}" \
             || [ "$(${pkgs.coreutils}/bin/wc -l < "$tmp/${name}")" -lt ${toString spec.minLines} ]; then
             echo "mosdns-rules: ${name} failed validation" >&2
@@ -149,7 +149,7 @@ let
         type = "cache";
         args = {
           size = 8192;
-          lazy_cache_ttl = 86400;
+          lazy_cache_ttl = 3600;
           dump_file = "${stateDir}/cache.dump";
           dump_interval = 600;
         };
@@ -343,9 +343,9 @@ in
       description = "Daily refresh of mosdns rule files";
       wantedBy = [ "timers.target" ];
       timerConfig = {
-        OnBootSec = "5min";
+        OnBootSec = "1min";
         OnUnitActiveSec = "24h";
-        RandomizedDelaySec = "30min";
+        RandomizedDelaySec = "5min";
         # Persistent 只對 OnCalendar 生效;這個 timer 靠 OnBootSec 補跑。
       };
     };
