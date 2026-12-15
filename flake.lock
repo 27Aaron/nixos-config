@@ -292,26 +292,6 @@
         "type": "github"
       }
     },
-    "nur-packages": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797297609,
-        "narHash": "sha256-GfcBcCVbucF+wYQbJINCCaTDNyJsc7PjSuWRGA2ugto=",
-        "owner": "27Aaron",
-        "repo": "nur-packages",
-        "rev": "0af7f80dca839c660156ba1077742ed9e8cdace5",
-        "type": "github"
-      },
-      "original": {
-        "owner": "27Aaron",
-        "repo": "nur-packages",
-        "type": "github"
-      }
-    },
     "pre-commit": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -359,7 +339,6 @@
         "magpie": "magpie",
         "nixpak": "nixpak",
         "nixpkgs": "nixpkgs",
-        "nur-packages": "nur-packages",
         "preservation": "preservation",
         "secrets": "secrets",
         "sops-nix": "sops-nix"

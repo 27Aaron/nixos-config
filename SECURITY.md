@@ -73,7 +73,7 @@ sudo sbctl verify                                  # Secure Boot 主機：每個
 | `llm-agents` | 程式碼代理與受信任快取 | 預設分支 |
 | `nixpak` | 程式沙箱包裝 | 預設分支 |
 | `magpie` | 官方發行的 magpie 二進位 | 預設分支 |
-| `nur-packages`、`fonts`、`secrets` | 自維儲存庫 | 預設分支 |
+| `fonts`、`secrets` | 自維儲存庫 | 預設分支 |
 
 ## Secrets
 

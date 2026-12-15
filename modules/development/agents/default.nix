@@ -1,10 +1,6 @@
 { config, lib, ... }:
 let
-  usesLlmAgents =
-    config.development'.claude-code.enable
-    || config.development'.dsh.enable
-    || config.desktop'.claude-desktop.enable
-    || config.desktop'.dsh-desktop.enable;
+  usesLlmAgents = config.development'.claude-code.enable || config.development'.dsh.enable;
 in
 {
   imports = [
