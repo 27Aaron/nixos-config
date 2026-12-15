@@ -31,9 +31,13 @@ in
     systemd.services."btrfs-scrub@" = {
       after = lib.optionals config.services'.btrbk.enable [ "btrbk-persistent.service" ];
     };
-    systemd.timers."btrfs-scrub@btr_pool".timerConfig = {
-      AccuracySec = "1h";
-      RandomizedDelaySec = "30min";
+    systemd.timers."btrfs-scrub@btr_pool" = {
+      # 實例須以 drop-in 疊加在模板上,否則會覆蓋模板的 OnCalendar 與 Persistent。
+      overrideStrategy = "asDropin";
+      timerConfig = {
+        AccuracySec = "1h";
+        RandomizedDelaySec = "30min";
+      };
     };
 
     # 保留掃描紀錄,供重開機後執行 btrfs scrub status 查詢。
