@@ -29,6 +29,7 @@
 | rootful 容器發布的埠不接受外部連線；rootless 的埠受一般防火牆規則管制 | [`modules/services/podman.nix`](modules/services/podman.nix) | 執行期檢查 |
 | btrbk 依賴 sudo 期間 `execWheelOnly` 保持關閉 | [`modules/services/storage/btrbk.nix`](modules/services/storage/btrbk.nix) | `btrbk-sudo` |
 | 沙箱化的程式只以 nixpak 版本安裝 | [`modules/desktop/nagram.nix`](modules/desktop/nagram.nix)、[`modules/desktop/browsers/`](modules/desktop/browsers/)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps` |
+| 沙箱瀏覽器只看到過濾後的 FIDO hidraw 節點；udev 只硬連結 `ID_FIDO_TOKEN=1` 的裝置 | [`modules/desktop/browsers/fido2.nix`](modules/desktop/browsers/fido2.nix)、[`lib/nixpak/fido.nix`](lib/nixpak/fido.nix) | `fido-hidraw` |
 
 同時符合三項條件的程式放入 nixpak 沙箱：第三方來源、處理不受信任內容、不需存取使用者檔案。
 
@@ -47,6 +48,7 @@ sudo nft list chain inet nixos-fw input-allow      # 只有預期的連接埠
 sudo nft list chain inet podman-published forward  # 啟用 podman 的主機：有 ct status dnat 的 drop 規則
 sudo nft list chain inet magpie-web prerouting    # hydra：tcp/80 redirect 至 3430
 systemctl --failed                                 # 沒有失敗的單元
+ls /dev/fido-hidraw/                               # 插上 FIDO 金鑰時應出現 hidrawN
 bootctl status | grep 'Secure Boot'                # Secure Boot 主機：enabled (user)
 sudo sbctl verify                                  # Secure Boot 主機：每個 stub 都已簽章
 ```

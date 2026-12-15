@@ -20,6 +20,7 @@ let
         imports = [
           ../../../lib/nixpak/gui.nix
           ../../../lib/nixpak/network.nix
+          ../../../lib/nixpak/fido.nix
         ];
 
         app.package = pkgs.google-chrome;
@@ -53,6 +54,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    desktop'.fido2.enable = lib.mkIf cfg.sandbox true;
     hm'.home.packages = [ (if cfg.sandbox then sandboxed.config.env else pkgs.google-chrome) ];
 
     # 保留整個 profile:Chrome 混放使用者資料與可重建元件,且於目錄內原子替換寫檔。

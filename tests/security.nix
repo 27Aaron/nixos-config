@@ -273,6 +273,27 @@ in
       };
     };
 
+  # 啟用沙箱瀏覽器的主機要有 FIDO hidraw 過濾目錄與 udev 規則。
+  fido-hidraw =
+    { config, ... }:
+    let
+      enabled =
+        (config.desktop'.firefox.enable && config.desktop'.firefox.sandbox)
+        || (config.desktop'.chrome.enable && config.desktop'.chrome.sandbox);
+    in
+    {
+      expr = lib.optionalAttrs enabled {
+        fido = config.desktop'.fido2.enable;
+        dir = lib.elem "d /dev/fido-hidraw 0755 root root -" config.systemd.tmpfiles.rules;
+        rule = lib.hasInfix "ID_FIDO_TOKEN" config.services.udev.extraRules;
+      };
+      expected = lib.optionalAttrs enabled {
+        fido = true;
+        dir = true;
+        rule = true;
+      };
+    };
+
   firewall =
     { config, ... }:
     let
