@@ -114,6 +114,7 @@ let
     ".local/state/wireplumber"
 
     # 遊戲與容器
+    ".config/containers/networks"
     ".local/share/Steam"
     ".local/share/containers"
     ".steam"
