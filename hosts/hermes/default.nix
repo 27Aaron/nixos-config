@@ -4,6 +4,8 @@
     ./storage.nix
   ];
 
+  desktop'.umbriel.enable = true;
+
   services' = {
     avahi.enable = true;
     networkmanager.enable = true;

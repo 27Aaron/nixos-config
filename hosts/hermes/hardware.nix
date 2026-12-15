@@ -28,6 +28,7 @@
   };
 
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+  hardware'.amdgpu.enable = true;
   hardware'.bluetooth.enable = true;
   hardware'.brightness.enable = true;
 }

@@ -554,16 +554,14 @@ in
     in
     {
       expr = lib.optionalAttrs enabled {
-        autoLogin = config.desktop'.greetd.autoLogin;
-        initialSession =
+        autoLogin =
           if config.services.greetd.enable then
-            config.services.greetd.settings.initial_session or null
+            (config.services.greetd.settings.initial_session or null) != null
           else
-            null;
+            false;
       };
       expected = lib.optionalAttrs enabled {
         autoLogin = false;
-        initialSession = null;
       };
     };
 

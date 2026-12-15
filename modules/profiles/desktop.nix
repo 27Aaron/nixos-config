@@ -3,12 +3,11 @@ let
   cfg = config.profiles'.desktop;
 in
 {
-  options.profiles'.desktop.enable = lib.mkEnableOption "the standard niri desktop profile";
+  options.profiles'.desktop.enable = lib.mkEnableOption "the standard desktop profile";
 
   config = lib.mkIf cfg.enable {
     desktop' = {
-      greetd.enable = lib.mkDefault true;
-      niri.enable = lib.mkDefault true;
+      umbriel.enable = lib.mkDefault true;
       noctalia.enable = lib.mkDefault true;
 
       fonts.enable = lib.mkDefault true;

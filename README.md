@@ -18,7 +18,7 @@ A Nix flake for NixOS hosts.
 
 - **Ephemeral root:** `/` is a tmpfs wiped on every boot; only state registered with [preservation](https://github.com/nix-community/preservation) survives.
 - **Storage:** LUKS2 with FIDO2 or TPM2 unlock, Btrfs subvolumes, btrbk snapshots of the persistent volume, and an encrypted swapfile for hibernation.
-- **Desktop:** niri with the Noctalia shell, greetd, PipeWire, and Fcitx5 with Rime.
+- **Desktop:** Umbriel with the Noctalia shell, PipeWire, and Fcitx5 with Rime.
 - **Gaming:** Steam (GE-Proton, DW-Proton), GameMode, and MangoHud; game libraries sit on a Btrfs subvolume excluded from snapshots.
 - **Secrets:** sops-nix with encrypted files in a separate private repository.
 - **Modules:** auto-discovered; everything outside `core/` is opt-in, so host files stay limited to feature toggles.
@@ -31,7 +31,7 @@ A Nix flake for NixOS hosts.
 | Charon | Proxmox VM | LAN gateway and proxy (mihomo) |
 | Hydra | Proxmox VM | AI gateway (magpie, mihomo-lite) |
 | Hermes | MECHREVO WUJIE 14XA | laptop |
-| Selene | Beelink SER6 Pro VEST | niri desktop |
+| Selene | Beelink SER6 Pro VEST | Umbriel desktop |
 
 ## Layout
 

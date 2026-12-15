@@ -51,7 +51,7 @@ in
       XDG_DATA_HOME = sloth.xdgDataHome;
       XDG_STATE_HOME = sloth.xdgStateHome;
       XDG_SESSION_TYPE = "wayland";
-      XDG_CURRENT_DESKTOP = sloth.envOr "XDG_CURRENT_DESKTOP" "niri";
+      XDG_CURRENT_DESKTOP = sloth.envOr "XDG_CURRENT_DESKTOP" "umbriel";
       WAYLAND_DISPLAY = sloth.envOr "WAYLAND_DISPLAY" "wayland-0";
       # 沙箱裡沒有 X11 socket,Qt 只能走 Wayland。
       QT_QPA_PLATFORM = "wayland";
@@ -99,7 +99,7 @@ in
       (sloth.concat' sloth.xdgCacheHome "/mesa_shader_cache")
     ];
 
-    # 僅掛載此二 socket,不掛整個 $XDG_RUNTIME_DIR(內含 niri 控制 socket 與
+    # 僅掛載此二 socket,不掛整個 $XDG_RUNTIME_DIR(內含 Umbriel 控制 socket 與
     # SSH/GPG agent)。不用 sockets.pulse,因其唯讀掛載會導致 libpulse chmod 失敗。
     sockets = {
       wayland = true;
