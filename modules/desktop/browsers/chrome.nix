@@ -13,6 +13,18 @@ let
     inherit pkgs;
   };
 
+  # Chrome 還需要 portal Secret 加密 cookie 與 PipeWire 相機;NIXOS_OZONE_WL
+  # 由沙箱環境提供,包裝腳本會加上 Wayland 旗標。
+  enabledFeatures = lib.concatStringsSep "," [
+    "WaylandWindowDecorations"
+    "SecretPortalKeyProviderUseForEncryption"
+    "WebRtcPipeWireCamera"
+  ];
+
+  chrome = pkgs.google-chrome.override {
+    commandLineArgs = "--enable-features=${enabledFeatures}";
+  };
+
   sandboxed = mkNixPak {
     config =
       { sloth, ... }:
@@ -23,7 +35,7 @@ let
           ../../../lib/nixpak/fido.nix
         ];
 
-        app.package = pkgs.google-chrome;
+        app.package = chrome;
         app.binPath = "bin/google-chrome-stable";
         flatpak.appId = "com.google.Chrome";
 
