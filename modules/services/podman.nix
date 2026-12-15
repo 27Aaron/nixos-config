@@ -115,6 +115,11 @@ in
         directory = ".local/share/containers";
         mode = "0700";
       }
+      # rootless 自訂網路設定。
+      {
+        directory = ".config/containers/networks";
+        mode = "0700";
+      }
     ];
   };
 }
