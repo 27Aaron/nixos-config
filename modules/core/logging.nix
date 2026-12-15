@@ -38,10 +38,11 @@ in
     };
 
     # core dump 可能含金鑰:限制容量並於開機清空,僅保留本次開機紀錄。
+    # 上游 tmpfiles 已以 d 建立目錄;以 glob 清除內容避免同名路徑重複告警。
     systemd.coredump.settings.Coredump.MaxUse = cfg.coredumpMaxUse;
 
     systemd.tmpfiles.rules = [
-      "D! /var/lib/systemd/coredump 0755 root root"
+      "R! /var/lib/systemd/coredump/*"
     ];
   };
 }

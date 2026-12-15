@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -50,5 +51,25 @@ in
         configureParent = true;
       }
     ];
+
+    # 公鑰位於 tmpfs,重開機即消失;由持久化私鑰重新推導供需要 .pub 的工具使用。
+    systemd.services.sshd-pubkey = {
+      description = "Derive the SSH host public key from the persisted private key";
+      wantedBy = [ "sshd.service" ];
+      before = [ "sshd.service" ];
+      after = [ "sshd-keygen.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      path = [ pkgs.openssh ];
+      script = ''
+        set -eu
+        if [ -s /etc/ssh/ssh_host_ed25519_key ] && [ ! -s /etc/ssh/ssh_host_ed25519_key.pub ]; then
+          umask 022
+          ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key > /etc/ssh/ssh_host_ed25519_key.pub
+        fi
+      '';
+    };
   };
 }
