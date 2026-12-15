@@ -52,6 +52,7 @@ sudo nft list chain inet magpie-web prerouting    # hydra：tcp/80 redirect 至 
 systemctl --failed                                 # 沒有失敗的單元
 systemctl show trash-empty -p NoNewPrivileges -p PrivateDevices -p ProtectSystem  # true true strict
 systemctl show keyboard-backlight-off -p NoNewPrivileges -p ProtectKernelModules -p ProtectKernelTunables -p CapabilityBoundingSet  # true false false CAP_SYS_MODULE
+# TPM2 無 PIN 主機：確認 Noctalia 的 [lockscreen].lock_before_suspend 仍為開啟
 ls /dev/fido-hidraw/                               # 插上 FIDO 金鑰時應出現 hidrawN
 bootctl status | grep 'Secure Boot'                # Secure Boot 主機：enabled (user)
 sudo sbctl verify                                  # Secure Boot 主機：每個 stub 都已簽章
@@ -132,7 +133,7 @@ sudo nix shell nixpkgs#tpm2-tools -c sh -c 'tpm2_eventlog /sys/kernel/security/t
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
 ```
 
-未加 `--tpm2-with-pin=yes` 時，磁碟開機即自動解鎖。此類主機不得自動登入，睡眠與休眠前須鎖定工作階段，並登記於 [WORKAROUNDS.md（Security exceptions）](WORKAROUNDS.md#security-exceptions)。
+未加 `--tpm2-with-pin=yes` 時，磁碟開機即自動解鎖。此類主機不得自動登入（eval 測試 `tpm2-unlock` 檢查），睡眠與休眠前須鎖定工作階段，並登記於 [WORKAROUNDS.md（Security exceptions）](WORKAROUNDS.md#security-exceptions)。Noctalia 的 `[lockscreen].lock_before_suspend` 由介面管理，不在 Nix 宣告中，更新後須於執行期確認仍為開啟。
 
 initrd 依序嘗試 TPM2、FIDO2 與密碼。更換 Secure Boot 金鑰會改變 PCR 7，須加 `--wipe-slot=tpm2` 重新登記。保留密碼 slot 作為備援。
 
