@@ -234,6 +234,12 @@ in
 
     # 這個 unit 只在 systemd activation 模式存在;一般 activation 會在服務啟動前完成。
     systemd.services.mihomo = lib.mkMerge [
+      {
+        serviceConfig = {
+          Restart = "on-failure";
+          RestartSec = 5;
+        };
+      }
       (lib.mkIf config.sops.useSystemdActivation {
         after = [ "sops-install-secrets.service" ];
         wants = [ "sops-install-secrets.service" ];
