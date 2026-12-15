@@ -14,20 +14,14 @@ MECHREVO 無界 14XA（WUJIE 14X Blizzard）筆電，Ryzen 7 8845HS。
 | Wi-Fi | MediaTek MT7922（RZ616），驅動 mt7921e | `14c3:7922` |
 | 藍牙 | MT7922 的藍牙部分 | `13d3:3585` |
 | 乙太網路 | Motorcomm YT6801，需要 Linux 7.0 以上 | `1f0a:6801` |
-| 觸控板 | UNIW0001:00 093A:0255，走 I2C 而非 PS/2 | 休眠恢復後重新綁定，見 `power.nix`（WA-003） |
-| 鍵盤背光 | 由 EC 控制，無 `kbd_backlight` 裝置 | 開機與恢復時關閉，見 `keyboard-backlight.nix`（WA-024） |
+| 觸控板 | UNIW0001:00 093A:0255，走 I2C 而非 PS/2 | |
 | 音訊 | Radeon HD Audio、Ryzen HD Audio | `1002:1640`、`1022:15e3` |
 | USB4 | 單條 USB-C 線即可輸出影像 | `1022:1669` |
 | 儲存 | Crucial P3 Plus NVMe SSD，1 TB（CT1000P3PSSD8） | |
 | TPM | 有（`/dev/tpm0`） | |
 | 感測器 | k10temp、amdgpu、nvme、BAT0、spd5118 × 2 | |
-| 睡眠 | 只有 s2idle，沒有 S3 | 合蓋行為見 `power.nix` |
+| 睡眠 | 只有 s2idle，沒有 S3 | |
 | 鏡頭 | IR 鏡頭 | `04f2:b7dd` |
-
-## 儲存與服務
-
-- `/games` 是獨立的 Btrfs 子磁碟區，不納入 btrbk 快照；Steam 遊戲庫需在 Steam 設定中加入 `/games`，設定保存在持久化的 `.local/share/Steam`。
-- 啟用 Podman：rootful 容器儲存於 `/var/lib/containers`，rootless 容器與自訂網路分別持久化於 `~/.local/share/containers`、`~/.config/containers/networks`；rootful 發布埠由 nftables 封鎖外部連線。
 
 ## BIOS
 
@@ -43,7 +37,7 @@ MECHREVO 無界 14XA（WUJIE 14X Blizzard）筆電，Ryzen 7 8845HS。
 磁碟以 TPM2 解鎖（PCR 7，無 PIN），開機免輸入密碼或 PIN（例外見 [WORKAROUNDS.md（WA-023）](../../WORKAROUNDS.md#security-exceptions)）。安全性由以下機制維持：
 
 - Secure Boot：竄改核心或 initrd、關閉 Secure Boot、改由其他裝置開機，都會使簽章失敗或改變 PCR 7，TPM 因而拒絕釋放金鑰。
-- 不自動登入：開機停在 tuigreet，須輸入帳號密碼。
-- 睡眠前鎖定：Noctalia 的 `[lockscreen].lock_before_suspend` 預設開啟；此選項由介面管理，不在 Nix 中。關閉它會使 WA-023 的前提失效。
+- 不自動登入：開機停在文字登入提示，須輸入帳號密碼。
+- 睡眠前鎖定：桌面設定完成前沒有 Noctalia，尚未具備睡眠前鎖定；在此之前不要登記 TPM2 解鎖，維持以 LUKS 密碼開機，否則 WA-023 的前提不成立。桌面設定完成後，Noctalia 的 `[lockscreen].lock_before_suspend` 預設開啟，此選項由介面管理，不在 Nix 中；關閉它會使 WA-023 的前提失效。
 
-LUKS slot 僅含 `0 password` 與 `1 tpm2`。清除 CMOS、重設 BIOS 或更換 Secure Boot 金鑰後，須以 LUKS 密碼開機並重新登記（步驟見 [SECURITY.md](../../SECURITY.md#secure-boot)）。
+LUKS slot 僅含 `0 password` 與 `1 tpm2`；登記 TPM2 前僅有密碼。清除 CMOS、重設 BIOS 或更換 Secure Boot 金鑰後，須以 LUKS 密碼開機並重新登記（步驟見 [SECURITY.md](../../SECURITY.md#secure-boot)）。

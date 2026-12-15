@@ -30,7 +30,7 @@ A Nix flake for NixOS hosts.
 | Argus | Proxmox VM | LAN DNS filter (AdGuard Home, mosdns) |
 | Charon | Proxmox VM | LAN gateway and proxy (mihomo) |
 | Hydra | Proxmox VM | AI gateway (magpie, mihomo-lite) |
-| Hermes | MECHREVO WUJIE 14XA | niri laptop |
+| Hermes | MECHREVO WUJIE 14XA | laptop |
 | Selene | Beelink SER6 Pro VEST | niri desktop |
 
 ## Layout

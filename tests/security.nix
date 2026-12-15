@@ -29,11 +29,6 @@ let
     hermes = {
       tcp = [ 233 ];
       udp = [ 5353 ];
-      # 供 rootful podman 橋接網路的 aardvark-dns 回應查詢。
-      interfaces."podman*" = {
-        tcp = [ 53 ];
-        udp = [ 53 ];
-      };
     };
     hydra = {
       tcp = [
@@ -371,49 +366,6 @@ in
       };
     };
 
-  # 鍵盤背光服務必須載入 acpi_call 並寫入 /proc/acpi/call;只保留這個
-  # capability 與 module syscall,其餘沙箱照舊。
-  keyboard-backlight-hardening =
-    { config, ... }:
-    let
-      enabled = config.networking.hostName == "hermes";
-      unit = config.systemd.services.keyboard-backlight-off.serviceConfig;
-    in
-    {
-      expr = lib.optionalAttrs enabled {
-        inherit (unit)
-          NoNewPrivileges
-          PrivateDevices
-          PrivateTmp
-          ProtectKernelModules
-          ProtectKernelTunables
-          ProtectSystem
-          ProtectHome
-          ProcSubset
-          CapabilityBoundingSet
-          RestrictAddressFamilies
-          SystemCallFilter
-          ;
-      };
-      expected = lib.optionalAttrs enabled {
-        NoNewPrivileges = true;
-        PrivateDevices = true;
-        PrivateTmp = true;
-        ProtectKernelModules = false;
-        ProtectKernelTunables = false;
-        ProtectSystem = "strict";
-        ProtectHome = true;
-        ProcSubset = "all";
-        CapabilityBoundingSet = [ "CAP_SYS_MODULE" ];
-        RestrictAddressFamilies = [ "AF_UNIX" ];
-        SystemCallFilter = [
-          "@system-service"
-          "@module"
-          "~@clock @cpu-emulation @debug @mount @obsolete @privileged @raw-io @reboot @swap"
-        ];
-      };
-    };
-
   # mDNS 只發布主機名稱;使用者程序不得自行廣播服務。
   mdns =
     { config, ... }:
@@ -603,7 +555,11 @@ in
     {
       expr = lib.optionalAttrs enabled {
         autoLogin = config.desktop'.greetd.autoLogin;
-        initialSession = config.services.greetd.settings.initial_session or null;
+        initialSession =
+          if config.services.greetd.enable then
+            config.services.greetd.settings.initial_session or null
+          else
+            null;
       };
       expected = lib.optionalAttrs enabled {
         autoLogin = false;

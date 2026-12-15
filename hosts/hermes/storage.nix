@@ -5,8 +5,6 @@
     espSize = "1G";
     swapSize = "32769M";
     snapshots.enable = true;
-    # /games 不進 btrbk 快照;Steam 遊戲庫應設於此。
-    games.enable = true;
     luks.enable = true;
     # 不設 PIN,見 WA-023。
     luks.tpm2.enable = true;
