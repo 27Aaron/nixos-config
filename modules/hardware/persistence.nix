@@ -84,7 +84,12 @@ in
           directory = "/var/lib/machines";
           mode = "0700";
         }
-        "/var/log"
+        {
+          # 上游 var.conf 未指定擁有者,以 "-" 匹配避免 tmpfiles duplicate 告警。
+          directory = "/var/log";
+          user = "-";
+          group = "-";
+        }
         {
           # 置於持久卷避開根 tmpfs,比照 /tmp 加 nosuid、nodev。
           directory = "/var/tmp";
@@ -107,6 +112,21 @@ in
     # lastlog2 的 tmpfiles 規則與持久化的 /var/lib/lastlog 衝突;見 WA-010。
     environment.etc."tmpfiles.d/lastlog2-tmpfiles.conf".text = ''
       # Managed by Preservation.
+    '';
+
+    # 上游 tmp.conf 的 q 規則與 boot.tmp.cleanOnBoot/本模組的 D! 重複,
+    # systemd-nspawn.conf 的 Q /var/lib/machines 與持久化目錄的 d 重複;見 WA-027。
+    environment.etc."tmpfiles.d/tmp.conf" = lib.mkIf config.boot.tmp.cleanOnBoot {
+      text = ''
+        # Managed by NixOS boot-time cleanup.
+      '';
+    };
+    environment.etc."tmpfiles.d/systemd-nspawn.conf".text = ''
+      # Managed by NixOS modules; /var/lib/machines is created by preservation.
+      R! /var/lib/machines/.#*
+      R! /.#machine.*
+      L? /run/systemd/io.systemd.NamespaceResource - - - - /run/host/io.systemd.NamespaceResource
+      L? /run/systemd/io.systemd.MountFileSystem - - - - /run/host/io.systemd.MountFileSystem
     '';
 
     # 持久卷上的 /var/tmp 於開機清空(systemd 預設僅清 30 天前檔案)。
