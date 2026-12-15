@@ -20,6 +20,7 @@ let
         imports = [
           ../../../lib/nixpak/gui.nix
           ../../../lib/nixpak/network.nix
+          ../../../lib/nixpak/fido.nix
         ];
 
         app.package = pkgs.firefox;
@@ -51,6 +52,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    desktop'.fido2.enable = lib.mkIf cfg.sandbox true;
     hm'.home.packages = [ (if cfg.sandbox then sandboxed.config.env else pkgs.firefox) ];
 
     # 保留整個 profile:storage/ 含互相關聯的網站登入資料庫,憑證(cert9.db/key4.db)亦在其中。
