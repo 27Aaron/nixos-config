@@ -7,6 +7,7 @@ Proxmox 上的 NixOS 虛擬機，擔任區網 DNS 伺服器：AdGuard Home 在�
 | 元件 | 規格 |
 |---|---|
 | 平臺 | Proxmox VE 虛擬機（QEMU/KVM） |
+| 記憶體 | 1 GB |
 | 磁碟 | `/dev/sda`（SATA，不加密） |
 | 網路 | `eth0` 靜態 `10.10.10.9/24`（閘道 `10.10.10.1`），IPv6 由上游 DHCPv6 派發 |
 
