@@ -18,6 +18,13 @@
     kernelPackages = pkgs.linuxPackages_latest;
     kernelModules = [ "kvm-amd" ];
 
+    kernelParams = [
+      # EC 會送虛假喚醒,否則合蓋立刻醒;見 WA-028。
+      "acpi.ec_no_wakeup=1"
+      # 關閉 PSR,避免面板閃爍;見 WA-029。
+      "amdgpu.dcdebugmask=0x10"
+    ];
+
     # 隱藏韌體的 ACPI 錯誤,journal 仍有紀錄;見 WA-004。
     consoleLogLevel = 3;
 
