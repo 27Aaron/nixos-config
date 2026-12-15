@@ -37,7 +37,7 @@ MECHREVO 無界 14XA（WUJIE 14X Blizzard）筆電，Ryzen 7 8845HS。
 磁碟以 TPM2 解鎖（PCR 7，無 PIN），開機免輸入密碼或 PIN（例外見 [WORKAROUNDS.md（WA-023）](../../WORKAROUNDS.md#security-exceptions)）。安全性由以下機制維持：
 
 - Secure Boot：竄改核心或 initrd、關閉 Secure Boot、改由其他裝置開機，都會使簽章失敗或改變 PCR 7，TPM 因而拒絕釋放金鑰。
-- 不自動登入：開機停在文字登入提示，須輸入帳號密碼。
-- 睡眠前鎖定：桌面設定完成前沒有 Noctalia，尚未具備睡眠前鎖定；在此之前不要登記 TPM2 解鎖，維持以 LUKS 密碼開機，否則 WA-023 的前提不成立。桌面設定完成後，Noctalia 的 `[lockscreen].lock_before_suspend` 預設開啟，此選項由介面管理，不在 Nix 中；關閉它會使 WA-023 的前提失效。
+- 不自動登入：開機停在 Noctalia Greeter，須輸入帳號密碼。
+- 睡眠前鎖定：Noctalia 的 `[lockscreen].lock_before_suspend` 預設開啟；此選項由介面管理，不在 Nix 中。關閉它會使 WA-023 的前提失效。
 
 LUKS slot 僅含 `0 password` 與 `1 tpm2`；登記 TPM2 前僅有密碼。清除 CMOS、重設 BIOS 或更換 Secure Boot 金鑰後，須以 LUKS 密碼開機並重新登記（步驟見 [SECURITY.md](../../SECURITY.md#secure-boot)）。
