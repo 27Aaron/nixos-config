@@ -62,17 +62,13 @@ let
     "Manual"
     "HKG"
     "JPN"
-    "KOR"
     "SGP"
-    "TWN"
     "USA"
   ];
   aiFallback = [
     "Manual"
     "JPN"
-    "KOR"
     "SGP"
-    "TWN"
     "USA"
   ];
 
@@ -93,6 +89,8 @@ let
     telegram_ip = mrsProvider "telegram_ip" "ipcidr" "${metaRules}/geoip/telegram.mrs";
     twitter = mrsProvider "twitter" "domain" "${metaRules}/geosite/twitter.mrs";
     twitter_ip = mrsProvider "twitter_ip" "ipcidr" "${metaRules}/geoip/twitter.mrs";
+    steam = mrsProvider "steam" "domain" "${metaRules}/geosite/steam.mrs";
+    steam_cn = mrsProvider "steam_cn" "domain" "${metaRules}/geosite/steam@cn.mrs";
   };
   serviceRules = [
     "DOMAIN-KEYWORD,datadog,AI"
@@ -111,6 +109,8 @@ let
     "RULE-SET,telegram_ip,Telegram,no-resolve"
     "RULE-SET,twitter,Twitter"
     "RULE-SET,twitter_ip,Twitter,no-resolve"
+    "RULE-SET,steam_cn,DIRECT"
+    "RULE-SET,steam,Steam"
   ];
 
   mihomoConfig =
@@ -155,14 +155,13 @@ let
         (serviceGroup "Google" "Google_Search" regionFallback)
         (serviceGroup "Telegram" "Telegram" regionFallback)
         (serviceGroup "Twitter" "Twitter" regionFallback)
+        (serviceGroup "Steam" "Steam" regionFallback)
         (serviceGroup "Proxies" "Proxy" regionFallback)
       ]
       ++ [
         (regionGroup "HKG" "Hong_Kong" "(?i)(🇭🇰|香港|Hong.?Kong|\\bHKG\\b|\\bHK\\b)")
         (regionGroup "JPN" "Japan" "(?i)(🇯🇵|日本|东京|東京|大阪|Japan|\\bJPN\\b|\\bJP\\b)")
-        (regionGroup "KOR" "Korea" "(?i)(🇰🇷|韩国|韓國|首尔|首爾|Korea|Seoul|\\bKOR\\b|\\bKR\\b)")
         (regionGroup "SGP" "Singapore" "(?i)(🇸🇬|新加坡|狮城|Singapore|\\bSGP\\b|\\bSG\\b)")
-        (regionGroup "TWN" "Taiwan" "(?i)(🇹🇼|台湾|台灣|臺灣|Taiwan|\\bTWN\\b|\\bTW\\b)")
         (regionGroup "USA" "United_States" "(?i)(🇺🇸|美国|美國|United.?States|America|\\bUSA\\b|\\bUS\\b)")
       ];
 
