@@ -85,8 +85,6 @@ let
     # AI 工具
     ".cache/magpie"
     ".claude"
-    ".config/@deepseek-ai/dsh-desktop"
-    ".config/Claude"
     ".config/magpie"
     ".dsh"
     ".local/share/magpie"
@@ -431,11 +429,7 @@ in
     { config, ... }:
     let
       s = config.nix.settings;
-      usesLlmAgents =
-        config.development'.claude-code.enable
-        || config.development'.dsh.enable
-        || config.desktop'.claude-desktop.enable
-        || config.desktop'.dsh-desktop.enable;
+      usesLlmAgents = config.development'.claude-code.enable || config.development'.dsh.enable;
       expectedCaches = {
         substituters = baseCaches.substituters ++ lib.optionals usesLlmAgents numtideCache.substituters;
         keys = baseCaches.keys ++ lib.optionals usesLlmAgents numtideCache.keys;

@@ -33,11 +33,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nur-packages = {
-      url = "github:27Aaron/nur-packages";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     fonts = {
       url = "github:27Aaron/Fonts";
       inputs.nixpkgs.follows = "nixpkgs";
