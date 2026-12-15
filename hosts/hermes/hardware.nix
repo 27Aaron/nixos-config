@@ -16,6 +16,7 @@
 
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
+    lanzaboote.configurationLimit = 5;
 
     initrd.availableKernelModules = [
       "nvme"
