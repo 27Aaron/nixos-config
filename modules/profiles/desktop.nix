@@ -14,7 +14,7 @@ in
       theme.enable = lib.mkDefault true;
       pointer-cursor.enable = lib.mkDefault true;
 
-      file-manager.enable = lib.mkDefault true;
+      luciole.enable = lib.mkDefault true;
       trash.enable = lib.mkDefault true;
       mime-apps.enable = lib.mkDefault true;
       user-dirs.enable = lib.mkDefault true;

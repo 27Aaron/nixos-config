@@ -13,6 +13,11 @@
     pointer-cursor.enable = true;
     pipewire.enable = true;
     kitty.enable = true;
+
+    luciole.enable = true;
+    user-dirs.enable = true;
+    mime-apps.enable = true;
+    trash.enable = true;
   };
 
   services' = {
