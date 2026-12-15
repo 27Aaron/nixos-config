@@ -28,8 +28,11 @@ in
   };
 
   config = {
-    # 上游預設為檔案系統 10%;/var/log 位於持久卷,會高達數十 GB。
+    # nixpkgs 停用 create-log-dirs,不建立 /var/log/journal,預設 auto 模式因此退回 /run 的暫存日誌;
+    # 設為 persistent 由 journald 自行建立目錄。容量上限原本為檔案系統 10%,
+    # /var/log 位於持久卷會高達數十 GB。
     services.journald.settings.Journal = {
+      Storage = "persistent";
       SystemMaxUse = cfg.journalMaxUse;
       RuntimeMaxUse = cfg.journalRuntimeMaxUse;
     };
