@@ -51,11 +51,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796912355,
-        "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
+        "lastModified": 1797255597,
+        "narHash": "sha256-JmALrym7jFLg1smW4prFfy1QQRjbe61HKHvqlVOuNlk=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
+        "rev": "6a4d8dfe4ae5803b9a16c7312cd37376afe2cdcb",
         "type": "github"
       },
       "original": {
@@ -174,11 +174,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797038586,
-        "narHash": "sha256-BAeblF1vhRSieACIPO/f7nRQf3Sg+SjUnzUfTohkbkg=",
+        "lastModified": 1797138132,
+        "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "0b24159c6be524bdfa9f757e679c3d3f35cae85e",
+        "rev": "e07373d2912055ee814b53067971ab098ac153d6",
         "type": "github"
       },
       "original": {
@@ -221,11 +221,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797057412,
-        "narHash": "sha256-FQGAyt4HSLvnvmrAIXi31J7HpWqMNOp/pacGsvAnBVI=",
+        "lastModified": 1797237067,
+        "narHash": "sha256-dmCAOMO3WN0O1I0+2/avADdnbEGOLUbAqL8GPfSUIRY=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "725f1841527ea984f01c5f35723cb623bd9263ab",
+        "rev": "92ed3c3ffc6ce4331415c5167b7f84068b9a4d46",
         "type": "github"
       },
       "original": {
@@ -241,11 +241,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797058493,
-        "narHash": "sha256-lBUMafCdPYfpL2GBIE+EQZP4hATtD4/PcXdMnKKsaOc=",
+        "lastModified": 1797305702,
+        "narHash": "sha256-uKz/bJurhtkw0od/JVN6uXMp+6L4hXchC4GIpAv0edY=",
         "owner": "yetone",
         "repo": "magpie-releases",
-        "rev": "bec174c63ce168a46d80cd3870999a8fefe4e8fa",
+        "rev": "04c5694f125296ad5566b4c6fca77a48bbc3f7f1",
         "type": "github"
       },
       "original": {
@@ -319,11 +319,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797041163,
-        "narHash": "sha256-cH+nsw4znrTJgpS7e7i+kF7Kr5TVpa+9emGwqjKtgVI=",
+        "lastModified": 1797297609,
+        "narHash": "sha256-GfcBcCVbucF+wYQbJINCCaTDNyJsc7PjSuWRGA2ugto=",
         "owner": "27Aaron",
         "repo": "nur-packages",
-        "rev": "3f682d6d0ba5822800d06326a493433ede480589",
+        "rev": "0af7f80dca839c660156ba1077742ed9e8cdace5",
         "type": "github"
       },
       "original": {
