@@ -160,9 +160,15 @@ in
       tunMode = true;
     };
 
-    # mihomo 啟動時若 eth0 尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
-    systemd.services.mihomo.environment = lib.mkIf cfg.ipv6 {
-      SKIP_SYSTEM_IPV6_CHECK = "true";
+    systemd.services.mihomo = {
+      serviceConfig = {
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
+      # mihomo 啟動時若 eth0 尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
+      environment = lib.optionalAttrs cfg.ipv6 {
+        SKIP_SYSTEM_IPV6_CHECK = "true";
+      };
     };
 
     # 持久化整個目錄以支援編輯器 rename() 原子寫入(單檔 bind mount 會報 EBUSY);含訂閱與密鑰,設 0700。

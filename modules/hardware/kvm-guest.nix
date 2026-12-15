@@ -50,8 +50,7 @@ in
         compressor = "zstd";
         compressorArgs = [ "-T0" ];
 
-        # 比照 nixpkgs 的 profiles/qemu-guest.nix 並移除 virtio_balloon(見下方 install 規則);
-        # 不直接匯入因該設定會無條件套用至所有主機。
+        # 比照 nixpkgs 的 profiles/qemu-guest.nix;不直接匯入因該設定會無條件套用至所有主機。
         availableKernelModules = [
           "virtio_net"
           "virtio_pci"
@@ -62,7 +61,9 @@ in
           "9pnet_virtio"
           "virtiofs"
         ];
+        # 保留 virtio_balloon 讓 Proxmox 回報記憶體用量;宿主回收量由 PVE 的 balloon 下限控制。
         kernelModules = [
+          "virtio_balloon"
           "virtio_console"
           "virtio_rng"
           "virtio_gpu"
@@ -85,19 +86,14 @@ in
       memoryMax = lib.mkDefault cfg.zramMemoryMax;
     };
 
-    # /run 為 tmpfs,收緊日誌上限避免佔滿 VM 記憶體與小磁碟。
+    # /run 為 tmpfs,收緊日誌與 core dump 上限避免佔滿 VM 記憶體與小磁碟。
     core'.logging = {
       journalMaxUse = lib.mkDefault "256M";
       journalRuntimeMaxUse = lib.mkDefault "16M";
+      coredumpMaxUse = lib.mkDefault "128M";
     };
 
     hardware'.persistence.enable = lib.mkDefault true;
-
-    # 停用 balloon 避免宿主機回收低記憶體 VM;僅 blacklist 無法擋住明確 modprobe,須加 install 規則。
-    boot.blacklistedKernelModules = [ "virtio_balloon" ];
-    boot.extraModprobeConfig = ''
-      install virtio_balloon ${pkgs.coreutils}/bin/true
-    '';
 
     # 供 Proxmox 正常關機與回報 IP。
     services.qemuGuest.enable = true;
