@@ -30,6 +30,7 @@ in
       }
     ];
 
+    # GRUB 編輯器刻意不鎖定:VM 控制台權限即邊界;見 WA-026。
     # 裝於 ESP 預設路徑,遺失 NVRAM 啟動項時仍可開機。
     boot.loader = {
       timeout = lib.mkDefault 2;

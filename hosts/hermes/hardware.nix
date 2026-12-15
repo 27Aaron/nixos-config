@@ -16,7 +16,6 @@
 
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
-    kernelModules = [ "kvm-amd" ];
 
     kernelParams = [
       # EC 會送虛假喚醒,否則合蓋立刻醒;見 WA-028。

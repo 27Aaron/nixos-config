@@ -18,11 +18,16 @@ MECHREVO 無界 14XA（WUJIE 14X Blizzard）筆電，Ryzen 7 8845HS。
 | 鍵盤背光 | 由 EC 控制，無 `kbd_backlight` 裝置 | 開機與恢復時關閉，見 `keyboard-backlight.nix`（WA-024） |
 | 音訊 | Radeon HD Audio、Ryzen HD Audio | `1002:1640`、`1022:15e3` |
 | USB4 | 單條 USB-C 線即可輸出影像 | `1022:1669` |
-| 儲存 | Micron 2550 NVMe SSD，1 TB（CT1000P3PSSD8） | |
+| 儲存 | Crucial P3 Plus NVMe SSD，1 TB（CT1000P3PSSD8） | |
 | TPM | 有（`/dev/tpm0`） | |
 | 感測器 | k10temp、amdgpu、nvme、BAT0、spd5118 × 2 | |
 | 睡眠 | 只有 s2idle，沒有 S3 | 合蓋行為見 `power.nix` |
 | 鏡頭 | IR 鏡頭 | `04f2:b7dd` |
+
+## 儲存與服務
+
+- `/games` 是獨立的 Btrfs 子磁碟區，不納入 btrbk 快照；Steam 遊戲庫需在 Steam 設定中加入 `/games`，設定保存在持久化的 `.local/share/Steam`。
+- 啟用 Podman：rootful 容器儲存於 `/var/lib/containers`，rootless 容器與自訂網路分別持久化於 `~/.local/share/containers`、`~/.config/containers/networks`；rootful 發布埠由 nftables 封鎖外部連線。
 
 ## BIOS
 

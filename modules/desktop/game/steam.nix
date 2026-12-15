@@ -33,6 +33,7 @@ in
     };
 
     # .local/share/Steam 含本體、憑證與 Proton prefix;.steam 為指向它的連結與 registry.vdf。
+    # 遊戲庫可移至主機的 /games 子磁碟區,避免進入 @persistent 快照。
     preservation'.user.directories = [
       {
         directory = ".local/share/Steam";

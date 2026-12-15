@@ -16,12 +16,7 @@ in
     desktop'.dconf.enable = lib.mkDefault true;
 
     # programs.niri 僅註冊 D-Bus 服務;裝進系統才能將 .desktop 放入 XDG_DATA_DIRS 供 mime-apps 與 portal 使用。
-    environment.systemPackages = [
-      pkgs.nautilus
-
-      # 提供 gio(終端機移至回收桶)。
-      pkgs.glib.bin
-    ];
+    environment.systemPackages = [ pkgs.nautilus ];
 
     # GVfs 提供回收桶(trash:///)與卸除式裝置;user-dirs 的掛載點已帶 x-gvfs-trash。
     services.gvfs.enable = true;
