@@ -8,6 +8,7 @@
 let
   cfg = config.desktop'.trash;
   home = config.users.users.${vars.username}.home;
+  hardening = import ../../../lib/systemd-hardening.nix { inherit lib; };
 in
 {
   options.desktop'.trash = {
@@ -34,7 +35,7 @@ in
       ]
       ++ lib.optional config.hardware'.persistence.enable "preservation.target";
 
-      serviceConfig = {
+      serviceConfig = hardening.mkDefaults hardening.service // {
         Type = "oneshot";
         User = vars.username;
         ExecStart = "${lib.getExe' pkgs.trash-cli "trash-empty"} ${toString cfg.retentionDays} -f";
@@ -42,6 +43,17 @@ in
           "HOME=${home}"
           "XDG_DATA_HOME=${home}/.local/share"
         ];
+
+        # trash-cli 會掃描各掛載點的 .Trash-$uid,需要 /proc/mounts 與使用者
+        # 資料的寫入權限;它不需要模組、裝置或網路。
+        ProtectHome = false;
+        ProcSubset = "all";
+        ReadWritePaths = [
+          home
+          "/persistent"
+        ];
+        RemoveIPC = false;
+        RestrictAddressFamilies = [ "AF_UNIX" ];
       };
     };
 

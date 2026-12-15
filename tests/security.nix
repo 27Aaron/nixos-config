@@ -373,6 +373,49 @@ in
       };
     };
 
+  # 鍵盤背光服務必須載入 acpi_call 並寫入 /proc/acpi/call;只保留這個
+  # capability 與 module syscall,其餘沙箱照舊。
+  keyboard-backlight-hardening =
+    { config, ... }:
+    let
+      enabled = config.networking.hostName == "hermes";
+      unit = config.systemd.services.keyboard-backlight-off.serviceConfig;
+    in
+    {
+      expr = lib.optionalAttrs enabled {
+        inherit (unit)
+          NoNewPrivileges
+          PrivateDevices
+          PrivateTmp
+          ProtectKernelModules
+          ProtectKernelTunables
+          ProtectSystem
+          ProtectHome
+          ProcSubset
+          CapabilityBoundingSet
+          RestrictAddressFamilies
+          SystemCallFilter
+          ;
+      };
+      expected = lib.optionalAttrs enabled {
+        NoNewPrivileges = true;
+        PrivateDevices = true;
+        PrivateTmp = true;
+        ProtectKernelModules = false;
+        ProtectKernelTunables = false;
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        ProcSubset = "all";
+        CapabilityBoundingSet = [ "CAP_SYS_MODULE" ];
+        RestrictAddressFamilies = [ "AF_UNIX" ];
+        SystemCallFilter = [
+          "@system-service"
+          "@module"
+          "~@clock @cpu-emulation @debug @mount @obsolete @privileged @raw-io @reboot @swap"
+        ];
+      };
+    };
+
   # mDNS 只發布主機名稱;使用者程序不得自行廣播服務。
   mdns =
     { config, ... }:
@@ -550,6 +593,48 @@ in
         serverCovered = true;
         jailPort =
           if enabled then lib.concatMapStringsSep "," toString config.services.openssh.ports else null;
+      };
+    };
+
+  # 回收桶清理只碰使用者資料;沙箱限制它載入模組、開裝置或使用網路。
+  trash-hardening =
+    { config, ... }:
+    let
+      enabled = config.desktop'.trash.enable;
+      user = config.users.users.${vars.username};
+      unit = config.systemd.services.trash-empty.serviceConfig;
+    in
+    {
+      expr = lib.optionalAttrs enabled {
+        inherit (unit)
+          NoNewPrivileges
+          PrivateDevices
+          PrivateTmp
+          ProtectKernelModules
+          ProtectSystem
+          ProtectHome
+          ProcSubset
+          CapabilityBoundingSet
+          ReadWritePaths
+          RestrictAddressFamilies
+          RemoveIPC
+          ;
+      };
+      expected = lib.optionalAttrs enabled {
+        NoNewPrivileges = true;
+        PrivateDevices = true;
+        PrivateTmp = true;
+        ProtectKernelModules = true;
+        ProtectSystem = "strict";
+        ProtectHome = false;
+        ProcSubset = "all";
+        CapabilityBoundingSet = [ "" ];
+        ReadWritePaths = [
+          user.home
+          "/persistent"
+        ];
+        RestrictAddressFamilies = [ "AF_UNIX" ];
+        RemoveIPC = false;
       };
     };
 
