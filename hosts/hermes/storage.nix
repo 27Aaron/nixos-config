@@ -2,7 +2,7 @@
   hardware'.disko = {
     enable = true;
     device = "/dev/disk/by-id/nvme-CT1000P3PSSD8_24364AD5D8E0";
-    espSize = "1G";
+    espSize = "512M";
     swapSize = "32769M";
     snapshots.enable = true;
     luks.enable = true;
