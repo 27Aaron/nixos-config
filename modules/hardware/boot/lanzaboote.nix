@@ -35,10 +35,12 @@ in
       }
     ];
 
+    boot.loader.timeout = lib.mkDefault 2;
+
     boot.lanzaboote = {
       enable = true;
       pkiBundle = "/var/lib/sbctl";
-      configurationLimit = lib.mkDefault 8;
+      configurationLimit = lib.mkDefault 5;
       # 預設繼承 systemd-boot 選項,上游 editor 預設為開啟。
       settings = {
         editor = lib.mkDefault false;
