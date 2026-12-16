@@ -173,12 +173,23 @@ let
     "fs.protected_regular" = 2;
     "fs.protected_symlinks" = 1;
     "kernel.dmesg_restrict" = 1;
+    "kernel.kexec_load_disabled" = 1;
     "kernel.kptr_restrict" = 2;
     "kernel.perf_event_paranoid" = 2;
     "kernel.unprivileged_bpf_disabled" = 2;
     "kernel.yama.ptrace_scope" = 1;
     "net.core.bpf_jit_harden" = 1;
+    "net.ipv4.conf.all.accept_redirects" = 0;
+    "net.ipv4.conf.all.secure_redirects" = 0;
+    "net.ipv4.conf.all.send_redirects" = 0;
+    "net.ipv4.conf.default.accept_redirects" = 0;
+    "net.ipv4.conf.default.secure_redirects" = 0;
+    "net.ipv4.conf.default.send_redirects" = 0;
     "vm.unprivileged_userfaultfd" = 0;
+  };
+  kernelSysctlIPv6 = {
+    "net.ipv6.conf.all.accept_redirects" = 0;
+    "net.ipv6.conf.default.accept_redirects" = 0;
   };
   blockedModules = [
     "esp4"
@@ -387,6 +398,7 @@ in
   kernel =
     host@{ config, ... }:
     let
+      expectedSysctl = kernelSysctl // lib.optionalAttrs config.networking.enableIPv6 kernelSysctlIPv6;
       blocked =
         module:
         lib.elem module config.boot.blacklistedKernelModules
@@ -394,7 +406,7 @@ in
     in
     {
       expr = {
-        sysctl = lib.mapAttrs (key: _: config.boot.kernel.sysctl.${key} or null) kernelSysctl;
+        sysctl = lib.mapAttrs (key: _: config.boot.kernel.sysctl.${key} or null) expectedSysctl;
         modules = lib.genAttrs blockedModules blocked;
         # 這兩項不在 nixpkgs 的預設核心設定內,須由模組補上。
         params = lib.all (param: lib.elem param config.boot.kernelParams) [
@@ -411,7 +423,7 @@ in
           }).config.boot.kernel.sysctl."fs.protected_regular";
       };
       expected = {
-        sysctl = kernelSysctl;
+        sysctl = expectedSysctl;
         modules = lib.genAttrs blockedModules (_: true);
         params = true;
         allowUserNamespaces = true;
