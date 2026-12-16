@@ -23,5 +23,15 @@ in
     (lib.mkIf (cfg.enable && config.services.greetd.enable) {
       security.pam.services.greetd.enableGnomeKeyring = true;
     })
+
+    # 依最終服務狀態判斷(上游桌面模組亦可能啟用)。
+    (lib.mkIf config.services.gnome.gnome-keyring.enable {
+      preservation'.user.directories = [
+        {
+          directory = ".local/share/keyrings";
+          mode = "0700";
+        }
+      ];
+    })
   ];
 }

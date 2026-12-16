@@ -15,8 +15,8 @@ in
       hm'.home.packages = [ pkgs.seahorse ];
     })
 
-    # 依最終服務狀態判斷(上游桌面模組亦可能啟用)。
-    (lib.mkIf (cfg.enable || config.services.gnome.gnome-keyring.enable) {
+    # gnome-keyring 未啟用時才由此模組補上持久化,避免與 gnome-keyring.nix 重複。
+    (lib.mkIf (cfg.enable && !config.services.gnome.gnome-keyring.enable) {
       preservation'.user.directories = [
         {
           directory = ".local/share/keyrings";
