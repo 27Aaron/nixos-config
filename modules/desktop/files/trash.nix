@@ -46,6 +46,7 @@ in
 
         # trash-cli 會掃描各掛載點的 .Trash-$uid,需要 /proc/mounts 與使用者
         # 資料(含持久化與 /games 子磁碟區)的寫入權限;它不需要模組、裝置或網路。
+        PrivateNetwork = true;
         ProtectHome = false;
         ProcSubset = "all";
         ReadWritePaths = [

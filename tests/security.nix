@@ -806,6 +806,7 @@ in
         inherit (unit)
           NoNewPrivileges
           PrivateDevices
+          PrivateNetwork
           PrivateTmp
           ProtectKernelModules
           ProtectSystem
@@ -820,6 +821,7 @@ in
       expected = lib.optionalAttrs enabled {
         NoNewPrivileges = true;
         PrivateDevices = true;
+        PrivateNetwork = true;
         PrivateTmp = true;
         ProtectKernelModules = true;
         ProtectSystem = "strict";
