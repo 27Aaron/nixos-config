@@ -7,7 +7,7 @@
 | 路徑 | 內容 |
 |---|---|
 | [`flake.nix`](flake.nix) | 輸入與輸出 |
-| [`lib/`](lib/) | 模組收集器與共用 nixpak 沙箱模組 |
+| [`lib/`](lib/) | 模組收集器、共用 nixpak 沙箱模組與共用服務輔助函式 |
 | [`hosts/`](hosts/) | 各主機目錄（自動探索） |
 | [`modules/`](modules/) | 依用途分類的可重用模組 |
 | [`modules/core/`](modules/core/) | 全主機固定啟用的基礎模組（含 shell、Git 等日常 CLI） |

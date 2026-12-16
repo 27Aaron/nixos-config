@@ -10,6 +10,8 @@ let
 
   dsh = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh;
 
+  waitForAddress = import ../../../lib/wait-for-address.nix { inherit lib pkgs; };
+
   # dsh 僅接受單一具體本機 IP,不接受萬用字元;loopback 位址不對外開放。
   loopbackHosts = [
     "localhost"
@@ -99,6 +101,13 @@ in
 
         Service = {
           Type = "simple";
+          # 使用者管理員與系統的 network-online.target 不同步;等綁定位址實際出現再啟動。
+          ExecStartPre = lib.optional webOnLan (
+            lib.escapeShellArgs [
+              waitForAddress
+              cfg.web.bind
+            ]
+          );
           ExecStart = lib.escapeShellArgs (
             [
               (lib.getExe dsh)
@@ -118,6 +127,8 @@ in
           WorkingDirectory = "%h";
           Restart = "on-failure";
           RestartSec = 5;
+          RestartSteps = 5;
+          RestartMaxDelaySec = "1min";
           NoNewPrivileges = true;
           UMask = "0077";
           PrivateTmp = true;
