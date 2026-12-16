@@ -51,9 +51,15 @@ in
         # OpenSSH 10 要求 ~/.ssh/config 由本人擁有,store 連結屬 root;見 WA-006。
         activation.installSshConfig = lib.mkIf (builtins.pathExists sshConfig) (
           inputs.home-manager.lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-            install -d -m 700 "$HOME/.ssh"
-            rm -f "$HOME/.ssh/config"
-            install -m 600 "${sshConfig}" "$HOME/.ssh/config"
+            if [ -z "''${DRY_RUN:-}" ]; then
+              (
+                ${pkgs.coreutils}/bin/install -d -m 700 "$HOME/.ssh"
+                tmp=$(${pkgs.coreutils}/bin/mktemp "$HOME/.ssh/.config.XXXXXX")
+                trap '${pkgs.coreutils}/bin/rm -f "$tmp"' EXIT
+                ${pkgs.coreutils}/bin/install -m 600 "${sshConfig}" "$tmp"
+                ${pkgs.coreutils}/bin/mv -f "$tmp" "$HOME/.ssh/config"
+              )
+            fi
           ''
         );
       };
