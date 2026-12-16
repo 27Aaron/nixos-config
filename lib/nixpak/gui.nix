@@ -92,11 +92,11 @@ in
 
     bind.rw = [
       # libpulse 連線前會在這個目錄 mkdir 與 chmod。
-      (runtime "/pulse")
+      (sloth.mkdir (runtime "/pulse"))
       # 從檔案選擇器挑的檔案經 document portal 出現在這裡。
-      (runtime "/doc")
-      (sloth.concat' sloth.xdgCacheHome "/fontconfig")
-      (sloth.concat' sloth.xdgCacheHome "/mesa_shader_cache")
+      (sloth.mkdir (runtime "/doc"))
+      (sloth.mkdir (sloth.concat' sloth.xdgCacheHome "/fontconfig"))
+      (sloth.mkdir (sloth.concat' sloth.xdgCacheHome "/mesa_shader_cache"))
     ];
 
     # 僅掛載此二 socket,不掛整個 $XDG_RUNTIME_DIR(內含 Umbriel 控制 socket 與
