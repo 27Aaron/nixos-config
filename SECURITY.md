@@ -47,7 +47,7 @@ sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication) '   # no / no�
 sudo fail2ban-client status sshd                     # 遠端部署主機：jail 已啟用且監看 233 埠
 sudo nft list chain inet nixos-fw input-allow      # 只有預期的連接埠
 sudo nft list chain inet podman-published forward  # 啟用 podman 的主機：有 ct status dnat 的 drop 規則
-sudo nft list table inet magpie-web    # hydra：tcp/80 redirect 至 3430（prerouting 與 output）
+sudo nft list table inet magpie-web    # hydra：tcp/80 轉至 3430（prerouting redirect 與 output dnat）
 systemctl --failed                                 # 沒有失敗的單元
 systemctl show trash-empty -p NoNewPrivileges -p PrivateDevices -p ProtectSystem  # true true strict
 # TPM2 無 PIN 主機：確認 Noctalia 的 [lockscreen].lock_before_suspend 仍為開啟

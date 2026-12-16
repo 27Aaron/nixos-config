@@ -42,7 +42,7 @@ let
       udp = [
         5353
       ];
-      # magpie 的 80→3430 redirect 規則。
+      # magpie 的 80→3430 NAT 規則(prerouting 用 redirect,output 用 dnat 保留 10.10.10.254)。
       nftables.magpie-web = {
         family = "inet";
         enable = true;
@@ -53,7 +53,7 @@ let
           "}"
           "chain output {"
           "type nat hook output priority dstnat; policy accept;"
-          "ip daddr 10.10.10.254 tcp dport 80 redirect to :3430"
+          "ip daddr 10.10.10.254 tcp dport 80 dnat to 10.10.10.254:3430"
           "}"
         ];
       };
