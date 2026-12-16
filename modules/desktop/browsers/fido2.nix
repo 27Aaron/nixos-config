@@ -14,7 +14,7 @@ in
 
   config = lib.mkIf cfg.enable {
     # libfido2 的 udev 規則給 hidraw uaccess ACL,讓非 root 的瀏覽器能開裝置;
-    # 規則使用 plugdev 群組。yubikey 模組已提供時不重複加入。
+    # 規則使用 plugdev 群組。yubikey 模組已提供時不重複加入;空群組為 WA-011。
     services.udev.packages = lib.optional (!config.hardware'.yubikey.enable) pkgs.libfido2;
     users.groups.plugdev = lib.mkIf (!config.hardware'.yubikey.enable) { };
 
