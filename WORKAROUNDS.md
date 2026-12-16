@@ -21,6 +21,7 @@
 | WA-025 | mihomo 服務設定 `SKIP_SYSTEM_IPV6_CHECK=true`：[`modules/services/network/mihomo/full.nix`](modules/services/network/mihomo/full.nix)、[`modules/services/network/mihomo/lite.nix`](modules/services/network/mihomo/lite.nix) | mihomo 啟動時 `verifyIP6()` 若介面尚無全域 IPv6 會清除 IPv6 TUN 與 fake-ip6 設定；服務在 `network-online.target` 後啟動，但 networkd 預設 IPv4 就緒即算 online，DHCPv6 位址可能晚到，導致 IPv6 被關閉直到重啟。 | mihomo 支援動態偵測 IPv6 或在 IPv6 就緒後才決定停用；確認移除後開機即啟用 IPv6 TUN。 | 2026-12-15 |
 | WA-026 | Proxmox VM 的 GRUB 未鎖定編輯器：[`modules/hardware/boot/grub.nix`](modules/hardware/boot/grub.nix) | PVE 僅自家可存取，VM 磁碟未加密，控制台權限等同虛擬化管理員；GRUB 密碼無法形成有效邊界。 | 限制 VM 控制台存取，或改用 Secure Boot 與磁碟加密時重新檢討。 | 2026-12-15 |
 | WA-027 | 遮蔽上游 `tmp.conf` 與 `systemd-nspawn.conf` 的重複 tmpfiles 規則：[`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) | 上游 `tmp.conf` 的 `q /tmp`、`q /var/tmp` 與 `boot.tmp.cleanOnBoot`／preservation 的 `D!` 規則重複，`systemd-nspawn.conf` 的 `Q /var/lib/machines` 與持久化目錄的 `d` 規則重複；systemd-tmpfiles 會記錄 duplicate notice。 | 上游規則不再重複，或可直接以覆寫單條規則的方式移除時。 | 2026-12-15 |
+| WA-031 | 重新命名 Luciole 的 D-Bus 服務檔為 `org.freedesktop.FileManager1.service`：[`modules/desktop/files/luciole.nix`](modules/desktop/files/luciole.nix) | 上游將提供 `org.freedesktop.FileManager1` 的檔案命名為 `dev.noctalia.luciole.FileManager1.service`；dbus-broker 要求檔名與 D-Bus 名稱一致並記錄錯誤。 | 上游 luciole 將該服務檔改名為 `org.freedesktop.FileManager1.service`（建置時 `mv` 會失敗以提醒移除）。 | 2026-12-16 |
 
 ## Security exceptions
 
