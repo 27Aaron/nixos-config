@@ -481,6 +481,29 @@ in
       expected = present;
     };
 
+  # 沙箱不得共用 host /dev/shm,也不得寫入 dconf 資料庫。
+  sandbox-policy =
+    { config, ... }:
+    let
+      packages = config.home-manager.users.${vars.username}.home.packages;
+      configs = map (p: p.passthru.config) (
+        lib.filter (p: (p ? passthru) && (p.passthru ? config) && (p.passthru.config ? dbus)) packages
+      );
+      policy = cfg: {
+        hostShm = lib.elem "/dev/shm" (cfg.bubblewrap.bind.dev or [ ]);
+        privateShm = lib.elem "/dev/shm" (cfg.bubblewrap.tmpfs or [ ]);
+        dconf = cfg.dbus.policies."ca.desrt.dconf" or null;
+      };
+    in
+    {
+      expr = map policy configs;
+      expected = map (_: {
+        hostShm = false;
+        privateShm = true;
+        dconf = null;
+      }) configs;
+    };
+
   # 換回原始套件時就會失敗。
   sandboxed-apps =
     { config, ... }:

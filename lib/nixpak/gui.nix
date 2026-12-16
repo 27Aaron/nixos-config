@@ -14,7 +14,7 @@ in
     ${appId} = "own";
     "${appId}.*" = "own";
     "org.freedesktop.DBus" = "talk";
-    "ca.desrt.dconf" = "talk";
+    # dconf 服務僅用於寫入;不開放 ca.desrt.dconf,避免沙箱修改 host 設定。
     "org.freedesktop.Notifications" = "talk";
     "org.kde.StatusNotifierWatcher" = "talk";
     # 檔案選擇、開啟連結與深淺色偏好經由 portal;截圖與相機等敏感權限由 portal 確認。
@@ -87,8 +87,11 @@ in
       "NO_AT_BRIDGE"
     ] (name: sloth.envOr name "");
 
-    # FHS 環境會在 /tmp/.X11-unix 掛 tmpfs,/tmp 必須存在。
-    tmpfs = [ "/tmp" ];
+    # 不綁 host 的 /dev/shm;--dev 提供私有 /dev,加上 /dev/shm tmpfs 避免共用主機 POSIX shm。
+    tmpfs = [
+      "/tmp"
+      "/dev/shm"
+    ];
 
     bind.rw = [
       # libpulse 連線前會在這個目錄 mkdir 與 chmod。
@@ -114,7 +117,5 @@ in
       (sloth.concat' sloth.xdgConfigHome "/gtk-3.0")
       (sloth.concat' sloth.xdgConfigHome "/gtk-4.0")
     ];
-
-    bind.dev = [ "/dev/shm" ];
   };
 }
