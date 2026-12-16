@@ -9,6 +9,7 @@ let
   inherit (config.flatpak) appId;
   runtime = path: sloth.concat' sloth.runtimeDir path;
   appRuntime = runtime "/app/${appId}";
+  mesaShaderCache = sloth.concat' sloth.xdgCacheHome "/nixpak/${appId}/mesa_shader_cache";
 in
 {
   # 僅暴露過濾後的 D-Bus 代理,隔離 systemd 使用者服務與鑰匙圈,避免沙箱內透過 systemd 在外部執行指令。
@@ -70,6 +71,8 @@ in
       NIXOS_XDG_OPEN_USE_PORTAL = "1";
       # gui.nix 綁定 host 的 /etc/fonts,沿用同一份 fontconfig。
       FONTCONFIG_FILE = "/etc/fonts/fonts.conf";
+      # 每個沙箱使用獨立著色器快取,避免寫入 host 持久化快取或跨沙箱側信道。
+      MESA_SHADER_CACHE_DIR = mesaShaderCache;
     }
     // lib.genAttrs [
       "LANG"
@@ -99,10 +102,12 @@ in
       (sloth.mkdir appRuntime)
       # libpulse 連線前會在這個目錄 mkdir 與 chmod。
       (sloth.mkdir (runtime "/pulse"))
-      # 從檔案選擇器挑的檔案經 document portal 出現在這裡。
-      (sloth.mkdir (runtime "/doc"))
-      (sloth.mkdir (sloth.concat' sloth.xdgCacheHome "/fontconfig"))
-      (sloth.mkdir (sloth.concat' sloth.xdgCacheHome "/mesa_shader_cache"))
+      # 只掛載本程式的 document portal 視圖,不暴露其他程式授權的檔案。
+      [
+        (runtime "/doc/by-app/${appId}")
+        (runtime "/doc")
+      ]
+      (sloth.mkdir mesaShaderCache)
     ];
 
     # 僅掛載此二 socket,不掛整個 $XDG_RUNTIME_DIR(內含 Umbriel 控制 socket 與
@@ -116,8 +121,12 @@ in
       "/etc/fonts"
       "/etc/localtime"
       "/etc/zoneinfo"
+      (sloth.concat' sloth.xdgCacheHome "/fontconfig")
       (sloth.concat' sloth.xdgConfigHome "/fontconfig")
-      (sloth.concat' sloth.xdgConfigHome "/gtk-3.0")
+      # 僅掛載 GTK 3 主題檔案,不掛整個目錄以免外洩 0700 的 bookmarks。
+      (sloth.concat' sloth.xdgConfigHome "/gtk-3.0/settings.ini")
+      (sloth.concat' sloth.xdgConfigHome "/gtk-3.0/gtk.css")
+      (sloth.concat' sloth.xdgConfigHome "/gtk-3.0/noctalia.css")
       (sloth.concat' sloth.xdgConfigHome "/gtk-4.0")
     ];
   };

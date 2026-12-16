@@ -30,6 +30,13 @@ in
       ];
     };
 
+    # 預先啟動 document portal,確保沙箱啟動前 FUSE 掛載點 $XDG_RUNTIME_DIR/doc 已就緒,
+    # 讓各沙箱可直接綁定 doc/by-app/<appId> 而不發生掛載競態。
+    systemd.user.services.xdg-document-portal = {
+      overrideStrategy = "asDropin";
+      wantedBy = [ "graphical-session.target" ];
+    };
+
     # 設定由使用者直接編輯,不由 Nix 生成。
     preservation'.user.directories = [
       ".config/umbriel"

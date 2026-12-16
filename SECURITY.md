@@ -28,7 +28,7 @@
 | 登入帳號不在 `podman`、`docker` 群組，不開放 `/run/docker.sock` | [`modules/services/podman.nix`](modules/services/podman.nix) | `container-socket` |
 | rootful 容器發布的埠不接受外部連線；rootless 的埠受一般防火牆規則管制 | [`modules/services/podman.nix`](modules/services/podman.nix) | `podman-published` |
 | btrbk 依賴 sudo 期間 `execWheelOnly` 保持關閉 | [`modules/services/storage/btrbk.nix`](modules/services/storage/btrbk.nix) | `btrbk-sudo` |
-| 沙箱化的程式只以 nixpak 版本安裝，不共用 host `/dev/shm`，也不得寫入 dconf | [`modules/desktop/apps/telegram.nix`](modules/desktop/apps/telegram.nix)、[`modules/desktop/browsers/`](modules/desktop/browsers/)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps`、`sandbox-policy` |
+| 沙箱化的程式只以 nixpak 版本安裝，不共用 host `/dev/shm`、`/doc` 根目錄與可寫入的 host 二進位快取，不暴露 `gtk-3.0` 書籤目錄，也不得寫入 dconf | [`modules/desktop/apps/telegram.nix`](modules/desktop/apps/telegram.nix)、[`modules/desktop/browsers/`](modules/desktop/browsers/)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps`、`sandbox-policy` |
 | 沙箱瀏覽器只看到過濾後的 FIDO hidraw 節點；udev 只硬連結 `ID_FIDO_TOKEN=1` 的裝置 | [`modules/desktop/browsers/fido2.nix`](modules/desktop/browsers/fido2.nix)、[`lib/nixpak/fido.nix`](lib/nixpak/fido.nix) | `fido-hidraw` |
 | 回收桶清理服務套用 systemd 沙箱，只保留使用者資料的寫入權限 | [`modules/desktop/files/trash.nix`](modules/desktop/files/trash.nix)、[`lib/systemd-hardening.nix`](lib/systemd-hardening.nix) | `trash-hardening` |
 

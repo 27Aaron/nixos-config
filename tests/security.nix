@@ -553,7 +553,8 @@ in
       expected = present;
     };
 
-  # 沙箱不得共用 host /dev/shm 或 IPC namespace,也不得寫入 dconf 資料庫。
+  # 沙箱不得共用 host /dev/shm 或 IPC namespace、不得寫入 dconf 或 host 二進位快取、
+  # 不得直接掛載 /doc 根目錄或含書籤的 gtk-3.0 目錄,亦不得以空 TZ 強制切回 UTC。
   sandbox-policy =
     { config, ... }:
     let
@@ -562,12 +563,45 @@ in
           p: builtins.isAttrs p && (p ? passthru) && (p.passthru ? config) && (p.passthru.config ? dbus)
         ) (installedPackages config)
       );
-      policy = cfg: {
-        hostShm = lib.elem "/dev/shm" (cfg.bubblewrap.bind.dev or [ ]);
-        privateDev = cfg.bubblewrap.apivfs.dev or false;
-        shareIpc = cfg.bubblewrap.shareIpc or false;
-        dconf = cfg.dbus.policies."ca.desrt.dconf" or null;
-      };
+      slothText =
+        v:
+        if builtins.isString v then
+          v
+        else if builtins.isList v then
+          lib.concatMapStringsSep " -> " slothText v
+        else if builtins.isAttrs v then
+          if (v.type or null) == "mkdir" then
+            slothText v.dir
+          else if (v.type or null) == "concat" then
+            "${slothText v.a}${slothText v.b}"
+          else if (v.type or null) == "env" then
+            "$${v.key}"
+          else
+            ""
+        else
+          "";
+      policy =
+        cfg:
+        let
+          rwPaths = map slothText (cfg.bubblewrap.bind.rw or [ ]);
+          roPaths = map slothText (cfg.bubblewrap.bind.ro or [ ]);
+        in
+        {
+          hostShm = lib.elem "/dev/shm" (cfg.bubblewrap.bind.dev or [ ]);
+          privateDev = cfg.bubblewrap.apivfs.dev or false;
+          shareIpc = cfg.bubblewrap.shareIpc or false;
+          dconf = cfg.dbus.policies."ca.desrt.dconf" or null;
+          tzSet = (cfg.bubblewrap.env or { }) ? TZ;
+          docRootRw = lib.elem "$XDG_RUNTIME_DIR/doc" rwPaths;
+          hostCachesRw = lib.any (
+            p:
+            lib.elem p [
+              "$XDG_CACHE_HOME/fontconfig"
+              "$XDG_CACHE_HOME/mesa_shader_cache"
+            ]
+          ) rwPaths;
+          gtk3DirRo = lib.elem "$XDG_CONFIG_HOME/gtk-3.0" roPaths;
+        };
     in
     {
       expr = map policy configs;
@@ -576,6 +610,10 @@ in
         privateDev = true;
         shareIpc = false;
         dconf = null;
+        tzSet = false;
+        docRootRw = false;
+        hostCachesRw = false;
+        gtk3DirRo = false;
       }) configs;
     };
 
