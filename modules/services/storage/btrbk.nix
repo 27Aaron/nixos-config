@@ -45,10 +45,14 @@ in
       };
     };
 
-    systemd.services.btrbk-persistent.unitConfig.RequiresMountsFor = [
-      "/btr_pool"
-      "/snapshots"
-    ];
+    systemd.services.btrbk-persistent = {
+      unitConfig.RequiresMountsFor = [
+        "/btr_pool"
+        "/snapshots"
+      ];
+      # 上游只設 StateDirectory 而未設權限,啟動時會重設回 0755;須維持持久化宣告的 0750。
+      serviceConfig.StateDirectoryMode = "0750";
+    };
 
     # btrbk 服務帳號家目錄兼 systemd StateDirectory。
     preservation'.os.directories = [
