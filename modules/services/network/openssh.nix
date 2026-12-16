@@ -48,6 +48,7 @@ in
       {
         file = "/etc/ssh/ssh_host_ed25519_key";
         how = "symlink";
+        mode = "0600";
         configureParent = true;
       }
     ];

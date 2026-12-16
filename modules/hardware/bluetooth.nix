@@ -24,6 +24,9 @@ in
           mode = "0700";
         }
       ];
+
+      # 避免上游或套件 unit 以 0755 重設持久化目錄。
+      systemd.services.bluetooth.serviceConfig.StateDirectoryMode = lib.mkForce "0700";
     })
   ];
 }

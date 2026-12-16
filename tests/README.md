@@ -32,8 +32,8 @@ nix-trust =
 
 `security.nix` 開頭的清單即安全基線。修改清單等同變更安全決定，須於同一變更說明理由：
 
-- `openPorts`：各主機對外開放、僅限特定介面開放的連接埠，以及 `networking.firewall.extraInputRules` 的每一行。服務新增連接埠或規則、新增主機，都須在此登記。
+- `openPorts`：各主機對外開放、僅限特定介面開放的連接埠，`networking.firewall.extraInputRules` / `extraForwardRules` 的每一行，以及自訂 `networking.nftables.tables`。服務新增連接埠、規則或 table、新增主機，都須在此登記。
 - `baseCaches`、`numtideCache`：信任的二進位快取與簽章金鑰。任一項都能把任意 store 路徑送進系統。
-- `privateDirs`、`privateFiles`、`privateSystemDirs`：一旦持久化，就必須只有擁有者能讀的路徑。
+- `privateDirs`、`privateFiles`、`privateSystemDirs`、`privateSystemFiles`：一旦持久化，就必須只有擁有者能讀的路徑。
 - `kernelSysctl`、`blockedModules`：每臺主機的核心參數基準與禁止載入的模組。
 - `sandboxedApps`：只能以 nixpak 沙箱版本安裝的程式。

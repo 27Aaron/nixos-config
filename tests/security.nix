@@ -2,7 +2,8 @@
 let
   vars = import ../vars;
 
-  # 全主機皆含 sshd 與 mDNS;interfaces 為介面限定埠,rules 為 extraInputRules。
+  # 全主機皆含 sshd 與 mDNS;interfaces 為介面限定埠,rules 與 forwardRules 為
+  # extraInputRules / extraForwardRules,nftables 為自訂 tables。
   openPorts = {
     argus = {
       tcp = [ 233 ];
@@ -41,6 +42,21 @@ let
       udp = [
         5353
       ];
+      # magpie 的 80→3430 redirect 規則。
+      nftables.magpie-web = {
+        family = "inet";
+        enable = true;
+        lines = [
+          "chain prerouting {"
+          "type nat hook prerouting priority dstnat; policy accept;"
+          "ip daddr 10.10.10.254 tcp dport 80 redirect to :3430"
+          "}"
+          "chain output {"
+          "type nat hook output priority dstnat; policy accept;"
+          "ip daddr 10.10.10.254 tcp dport 80 redirect to :3430"
+          "}"
+        ];
+      };
     };
     selene = {
       tcp = [
@@ -129,6 +145,7 @@ let
     "/var/lib/tailscale"
     "/var/lib/vnstat"
   ];
+  privateSystemFiles = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
   kernelSysctl = {
     "dev.tty.ldisc_autoload" = 0;
@@ -171,6 +188,11 @@ let
   };
 
   sorted = list: lib.sort lib.lessThan (lib.unique list);
+  linesOf = text: lib.filter (l: l != "") (map lib.trim (lib.splitString "\n" text));
+  nftable = table: {
+    inherit (table) family enable;
+    lines = linesOf (table.content or "");
+  };
 in
 {
   # 防止修改核心參數提權;帳號由設定宣告。
@@ -307,12 +329,15 @@ in
           allowedUDPPortRanges
           trustedInterfaces
           ;
+        nftablesEnabled = config.networking.nftables.enable;
         interfaces = lib.mapAttrs (_: i: {
           tcp = sorted i.allowedTCPPorts;
           udp = sorted i.allowedUDPPorts;
           ranges = i.allowedTCPPortRanges ++ i.allowedUDPPortRanges;
         }) openOn;
-        rules = lib.filter (l: l != "") (map lib.trim (lib.splitString "\n" fw.extraInputRules));
+        rules = linesOf fw.extraInputRules;
+        forwardRules = linesOf fw.extraForwardRules;
+        nftables = lib.mapAttrs (_: nftable) (removeAttrs config.networking.nftables.tables [ "nixos-fw" ]);
         tcp = sorted fw.allowedTCPPorts;
         udp = sorted fw.allowedUDPPorts;
       };
@@ -320,6 +345,7 @@ in
         enable = true;
         allowedTCPPortRanges = [ ];
         allowedUDPPortRanges = [ ];
+        nftablesEnabled = true;
         interfaces = lib.mapAttrs (_: i: {
           tcp = sorted (i.tcp or [ ]);
           udp = sorted (i.udp or [ ]);
@@ -330,6 +356,8 @@ in
         tcp = sorted ports.tcp;
         udp = sorted ports.udp;
         rules = ports.rules or [ ];
+        forwardRules = ports.forwardRules or [ ];
+        nftables = ports.nftables or { };
       };
     };
 
@@ -374,10 +402,10 @@ in
   mdns =
     { config, ... }:
     {
-      expr = lib.optionalAttrs config.services'.avahi.enable (
-        config.services.avahi.settings.publish.disable-user-service-publishing or null
-      );
-      expected = lib.optionalAttrs config.services'.avahi.enable true;
+      expr =
+        !config.services.avahi.enable
+        || (config.services.avahi.settings.publish.disable-user-service-publishing or false);
+      expected = true;
     };
 
   # 攔截上游新增的快取;numtide 僅限啟用 llm-agents 的主機。
@@ -448,6 +476,33 @@ in
       });
     };
 
+  # rootful podman 發布的埠經 DNAT 走 forward 鏈,不受 input 防火牆控管。
+  podman-published =
+    host:
+    let
+      extended = host.extendModules {
+        modules = [
+          {
+            services'.podman.enable = true;
+          }
+        ];
+      };
+      table = extended.config.networking.nftables.tables.podman-published or null;
+    in
+    {
+      expr = if table == null then null else nftable table;
+      expected = {
+        family = "inet";
+        enable = true;
+        lines = [
+          "chain forward {"
+          "type filter hook forward priority filter; policy accept;"
+          "ct status dnat oifname \"podman*\" iifname != \"podman*\" drop"
+          "}"
+        ];
+      };
+    };
+
   # preservation 對未宣告的目錄每次開機都套用 0755。
   private-state =
     { config, ... }:
@@ -455,6 +510,7 @@ in
       preserved =
         config.preservation.preserveAt."/persistent" or {
           directories = [ ];
+          files = [ ];
           users = { };
         };
       user =
@@ -468,11 +524,13 @@ in
       actual =
         modes "directory" user.directories
         // modes "file" user.files
-        // modes "directory" preserved.directories;
+        // modes "directory" preserved.directories
+        // modes "file" preserved.files;
 
       wanted =
         lib.genAttrs (map (d: "${home}/${d}") privateDirs ++ privateSystemDirs) (_: "0700")
-        // lib.genAttrs (map (f: "${home}/${f}") privateFiles) (_: "0600");
+        // lib.genAttrs (map (f: "${home}/${f}") privateFiles) (_: "0600")
+        // lib.genAttrs privateSystemFiles (_: "0600");
       # 沒有持久化的路徑不會留在磁碟上,不需檢查。
       present = lib.filterAttrs (path: _: actual ? ${path}) wanted;
     in
@@ -508,7 +566,13 @@ in
   sandboxed-apps =
     { config, ... }:
     let
-      names = map (p: p.name or "") config.home-manager.users.${vars.username}.home.packages;
+      nameOf = p: if builtins.isAttrs p && p ? name then p.name else builtins.baseNameOf (toString p);
+      packageLists = [
+        config.environment.systemPackages
+      ]
+      ++ map (u: u.packages or [ ]) (lib.attrValues config.users.users)
+      ++ map (u: u.home.packages or [ ]) (lib.attrValues config.home-manager.users);
+      names = map nameOf (lib.concatLists packageLists);
       unsandboxed =
         pattern:
         lib.filter (name: builtins.match pattern name != null && !lib.hasPrefix "nixpak-" name) names;
@@ -555,19 +619,21 @@ in
       };
     };
 
-  # 遠端部署主機須封禁 SSH 失敗;jail 也須監看實際 sshd 埠(預設 jail.conf 只封鎖 22)。
+  # 遠端部署主機（server profile 或 rootLogin）須封禁 SSH 失敗;
+  # jail 也須監看實際 sshd 埠(預設 jail.conf 只封鎖 22)。
   ssh-bruteforce =
     { config, ... }:
     let
-      enabled = config.services'.fail2ban.enable;
+      needsFail2ban = config.profiles'.server.enable || config.services'.openssh.rootLogin;
+      enabled = config.services.fail2ban.enable;
     in
     {
       expr = {
-        serverCovered = !config.profiles'.server.enable || enabled;
+        covered = !needsFail2ban || enabled;
         jailPort = if enabled then config.services.fail2ban.jails.sshd.settings.port or null else null;
       };
       expected = {
-        serverCovered = true;
+        covered = true;
         jailPort =
           if enabled then lib.concatMapStringsSep "," toString config.services.openssh.ports else null;
       };
@@ -587,6 +653,8 @@ in
 
       normalisePath = dir: if lib.hasPrefix "/" dir then dir else "/var/lib/${dir}";
 
+      isPrivatePath = path: lib.any (p: path == p || lib.hasPrefix "${p}/" path) privateSystemDirs;
+
       normaliseMode =
         mode:
         let
@@ -599,12 +667,12 @@ in
         let
           cfg = service.serviceConfig;
           stateDirectories = toList (cfg.StateDirectory or "");
-          # 上游 unit 可宣告 StateDirectory,此處僅見 NixOS 設定的 StateDirectoryMode。
-          usesPrivateState =
-            lib.any (dir: lib.elem (normalisePath dir) privateSystemDirs) stateDirectories
-            || ((cfg.StateDirectoryMode or null) != null && lib.elem "/var/lib/${name}" privateSystemDirs);
         in
-        usesPrivateState
+        service.enable
+        && (
+          lib.any (dir: isPrivatePath (normalisePath dir)) stateDirectories
+          || isPrivatePath "/var/lib/${name}"
+        )
       ) config.systemd.services;
     in
     {
@@ -622,14 +690,19 @@ in
     in
     {
       expr = lib.optionalAttrs enabled {
-        autoLogin =
-          if config.services.greetd.enable then
-            (config.services.greetd.settings.initial_session or null) != null
-          else
-            false;
+        autoLogin = {
+          greetd =
+            config.services.greetd.enable && (config.services.greetd.settings.initial_session or null) != null;
+          displayManager = config.services.displayManager.autoLogin.enable or false;
+          getty = (config.services.getty.autologinUser or null) != null;
+        };
       };
       expected = lib.optionalAttrs enabled {
-        autoLogin = false;
+        autoLogin = {
+          greetd = false;
+          displayManager = false;
+          getty = false;
+        };
       };
     };
 
