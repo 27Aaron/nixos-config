@@ -27,7 +27,7 @@ in
         pkgs.wqy_zenhei
       ]
       ++ lib.filter (
-        p: lib.types.package.check p && !(lib.hasPrefix "lxgw-wenkai" (p.pname or ""))
+        p: lib.types.package.check p && !(lib.hasPrefix "lxgw-wenkai" (lib.getName p))
       ) config.fonts.packages;
 
       # DW-Proton 含額外反作弊與遊戲修補(鳴潮、星穹鐵道等);GE-Proton 作為一般遊戲備援。

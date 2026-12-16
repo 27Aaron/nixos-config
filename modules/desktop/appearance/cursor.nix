@@ -36,11 +36,5 @@ in
       inherit (cfg) package name size;
       gtk.enable = true;
     };
-
-    # pointerCursor 已安裝游標套件;GTK cursorTheme 沿用名稱與大小但不再重複加入套件。
-    hm'.gtk.cursorTheme = {
-      inherit (cfg) name size;
-      package = null;
-    };
   };
 }

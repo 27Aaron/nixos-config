@@ -21,9 +21,9 @@ in
   config = lib.mkIf cfg.enable {
     services.displayManager.noctalia-greeter = {
       enable = true;
-      settings.cursor.size = cursor.size;
     }
     // lib.optionalAttrs cursor.enable {
+      settings.cursor.size = cursor.size;
       cursorTheme = {
         inherit (cursor) package name;
       };
