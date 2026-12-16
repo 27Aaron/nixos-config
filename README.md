@@ -41,7 +41,7 @@ A Nix flake for NixOS hosts.
 | [`modules/`](modules/README.md) | NixOS modules grouped by domain; Home Manager config lives inline |
 | [`vars/`](vars/) | shared non-secret values (username, SSH public keys) |
 | [`tests/`](tests/README.md) | security eval tests run by `just check` |
-| [`lib/`](lib/) | module collector and shared nixpak sandbox profiles |
+| [`lib/`](lib/) | module collector, shared nixpak sandbox profiles, and service helpers |
 
 ## Security
 

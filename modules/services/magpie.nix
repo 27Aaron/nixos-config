@@ -18,6 +18,16 @@ let
     ]
     || lib.hasPrefix "127." host;
   webOnLan = cfg.web.enable && !(isLoopback cfg.web.bind);
+  waitForAddress = import ../../lib/wait-for-address.nix { inherit lib pkgs; };
+  # 萬用字元不綁定特定位址,不需等位址出現。
+  needsAddressWait =
+    webOnLan
+    && !(lib.elem cfg.web.bind [
+      ""
+      "0.0.0.0"
+      "::"
+      "[::]"
+    ]);
   webBindHost =
     if lib.hasInfix ":" cfg.web.bind && !lib.hasPrefix "[" cfg.web.bind then
       "[${cfg.web.bind}]"
@@ -100,10 +110,9 @@ in
       pathConfig.PathChanged = config.sops.secrets."magpie/env".path;
     };
 
-    # 首次引入 path unit 的該次 switch 由 wantedBy 補做一次;之後由 path unit 觸發。
+    # path unit 僅在環境檔變更時觸發;不隨開機啟動,避免與使用者管理員搶先 restart。
     systemd.services.magpie-user-restart = {
       description = "Restart the magpie user service after its env file changes";
-      wantedBy = [ "multi-user.target" ];
       script = ''
         ${lib.getExe' config.systemd.package "systemctl"} --user -M ${vars.username}@ try-restart magpie.service ||
           echo "magpie-user-restart: user manager unavailable" >&2
@@ -122,6 +131,13 @@ in
 
       Service = {
         Type = "simple";
+        # 使用者管理員與系統的 network-online.target 不同步;等綁定位址實際出現再啟動。
+        ExecStartPre = lib.optional needsAddressWait (
+          lib.escapeShellArgs [
+            waitForAddress
+            cfg.web.bind
+          ]
+        );
         ExecStart = lib.escapeShellArgs (
           [
             (lib.getExe cfg.package)
@@ -131,6 +147,8 @@ in
         );
         Restart = "on-failure";
         RestartSec = 5;
+        RestartSteps = 5;
+        RestartMaxDelaySec = "1min";
         NoNewPrivileges = true;
         UMask = "0077";
         EnvironmentFile = [ config.sops.secrets."magpie/env".path ];
