@@ -37,12 +37,31 @@ in
       RuntimeMaxUse = cfg.journalRuntimeMaxUse;
     };
 
-    # core dump 可能含金鑰:限制容量並於開機清空,僅保留本次開機紀錄。
-    # 上游 tmpfiles 已以 d 建立目錄;以 glob 清除內容避免同名路徑重複告警。
+    # core dump 可能含金鑰:獨立掛載 tmpfs 避免寫進 @persistent 被 btrbk 快照保留 14 天,
+    # 重開機亦會連同 .#core* 暫存檔徹底清空。
     systemd.coredump.settings.Coredump.MaxUse = cfg.coredumpMaxUse;
 
-    systemd.tmpfiles.rules = [
-      "R! /var/lib/systemd/coredump/*"
+    systemd.mounts = [
+      {
+        description = "Volatile core dump storage";
+        what = "tmpfs";
+        where = "/var/lib/systemd/coredump";
+        type = "tmpfs";
+        options = "mode=0755,nosuid,nodev,noexec,size=${cfg.coredumpMaxUse}";
+        # 停用預設依賴(會隱含 Before=local-fs.target),改排在 tmpfiles 與 preservation 之後、
+        # sysinit.target 之前,確保掛載點已就緒且不產生排序環。
+        unitConfig.DefaultDependencies = false;
+        after = [
+          "systemd-tmpfiles-setup.service"
+        ]
+        ++ lib.optional config.hardware'.persistence.enable "preservation.target";
+        conflicts = [ "umount.target" ];
+        before = [
+          "sysinit.target"
+          "umount.target"
+        ];
+        wantedBy = [ "sysinit.target" ];
+      }
     ];
   };
 }
