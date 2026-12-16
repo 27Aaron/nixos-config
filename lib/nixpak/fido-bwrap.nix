@@ -1,10 +1,11 @@
+{ pkgs, fidoDir }:
+
 # 讓沙箱瀏覽器看到 FIDO hidraw 節點的替代 bwrap。
 #
 # 瀏覽器從 /sys/class/hidraw 找到金鑰,再開 /dev/hidrawN;沙箱的 /dev 是
 # 私有 tmpfs,沒有這些節點。主機在插拔時把 FIDO 節點硬連結到
 # /dev/fido-hidraw,沙箱綁定這個目錄;這個腳本在 bwrap 的 "--" 前插入
 # /dev/hidraw0..63 的 symlink,讓熱插拔也能用。
-{ pkgs, fidoDir }:
 pkgs.writers.writePython3Bin "bwrap"
   {
     flakeIgnore = [ "E501" ];

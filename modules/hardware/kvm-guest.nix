@@ -71,13 +71,17 @@ in
       };
     };
 
-    hardware'.grub.enable = lib.mkDefault true;
+    hardware' = {
+      grub.enable = lib.mkDefault true;
 
-    hardware'.disko = lib.mkIf cfg.disk.enable {
-      enable = lib.mkDefault true;
-      device = lib.mkDefault "/dev/sda";
-      bios.enable = lib.mkDefault true;
-      tmpfsSize = lib.mkDefault "512M";
+      disko = lib.mkIf cfg.disk.enable {
+        enable = lib.mkDefault true;
+        device = lib.mkDefault "/dev/sda";
+        bios.enable = lib.mkDefault true;
+        tmpfsSize = lib.mkDefault "512M";
+      };
+
+      persistence.enable = lib.mkDefault true;
     };
 
     services'.zram = {
@@ -92,8 +96,6 @@ in
       journalRuntimeMaxUse = lib.mkDefault "16M";
       coredumpMaxUse = lib.mkDefault "128M";
     };
-
-    hardware'.persistence.enable = lib.mkDefault true;
 
     # 供 Proxmox 正常關機與回報 IP。
     services.qemuGuest.enable = true;

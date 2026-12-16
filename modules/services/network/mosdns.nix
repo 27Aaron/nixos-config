@@ -286,58 +286,62 @@ in
 
     # 持久化時 /var/lib/mosdns 由 preservation 建立,避免與 preservation.conf 重複;
     # rules 子目錄不在持久化宣告清單,每次開機仍以 tmpfiles 建立。
-    systemd.tmpfiles.rules =
-      lib.optional (!config.hardware'.persistence.enable) "d ${stateDir} 0700 mosdns mosdns -"
-      ++ [
-        "d ${rulesDir} 0700 mosdns mosdns -"
-      ];
-
-    systemd.services.mosdns = {
-      description = "mosdns DNS forwarder";
-      documentation = [ "https://irine-sistiana.gitbook.io/mosdns-wiki/" ];
-      after = [ "network-online.target" ];
-      wants = [ "network-online.target" ];
-      wantedBy = [ "multi-user.target" ];
-      serviceConfig = commonServiceConfig // {
-        ExecStartPre = ensureRules;
-        ExecStart = "${lib.getExe pkgs.mosdns} start -c ${pkgs.writeText "mosdns-config.yaml" mosdnsConfig}";
-        Restart = "on-failure";
-        RestartSec = "5s";
-        # 避免上游或套件 unit 以 0755 重設持久化目錄。
-        StateDirectoryMode = "0700";
-        RestrictAddressFamilies = [
-          "AF_INET"
-          "AF_INET6"
+    systemd = {
+      tmpfiles.rules =
+        lib.optional (!config.hardware'.persistence.enable) "d ${stateDir} 0700 mosdns mosdns -"
+        ++ [
+          "d ${rulesDir} 0700 mosdns mosdns -"
         ];
-      };
-    };
 
-    # 以沙箱化的 mosdns 身分更新規則,僅在 ExecStopPost 以 + 提權重啟服務。
-    systemd.services.mosdns-rules-update = {
-      description = "Update mosdns rule files (geosite/geoip)";
-      after = [ "network-online.target" ];
-      wants = [ "network-online.target" ];
-      serviceConfig = commonServiceConfig // {
-        Type = "oneshot";
-        ExecStart = updateRules;
-        # ExecStartPost 只在 ExecStart 成功時執行;部分下載失敗仍須依已寫入的規則重啟。
-        ExecStopPost = "+${restartIfChanged}";
-        RestrictAddressFamilies = [
-          "AF_INET"
-          "AF_INET6"
-          "AF_UNIX"
-        ];
-      };
-    };
+      services = {
+        mosdns = {
+          description = "mosdns DNS forwarder";
+          documentation = [ "https://irine-sistiana.gitbook.io/mosdns-wiki/" ];
+          after = [ "network-online.target" ];
+          wants = [ "network-online.target" ];
+          wantedBy = [ "multi-user.target" ];
+          serviceConfig = commonServiceConfig // {
+            ExecStartPre = ensureRules;
+            ExecStart = "${lib.getExe pkgs.mosdns} start -c ${pkgs.writeText "mosdns-config.yaml" mosdnsConfig}";
+            Restart = "on-failure";
+            RestartSec = "5s";
+            # 避免上游或套件 unit 以 0755 重設持久化目錄。
+            StateDirectoryMode = "0700";
+            RestrictAddressFamilies = [
+              "AF_INET"
+              "AF_INET6"
+            ];
+          };
+        };
 
-    systemd.timers.mosdns-rules-update = {
-      description = "Daily refresh of mosdns rule files";
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnBootSec = "1min";
-        OnUnitActiveSec = "24h";
-        RandomizedDelaySec = "5min";
-        # Persistent 只對 OnCalendar 生效;這個 timer 靠 OnBootSec 補跑。
+        # 以沙箱化的 mosdns 身分更新規則,僅在 ExecStopPost 以 + 提權重啟服務。
+        mosdns-rules-update = {
+          description = "Update mosdns rule files (geosite/geoip)";
+          after = [ "network-online.target" ];
+          wants = [ "network-online.target" ];
+          serviceConfig = commonServiceConfig // {
+            Type = "oneshot";
+            ExecStart = updateRules;
+            # ExecStartPost 只在 ExecStart 成功時執行;部分下載失敗仍須依已寫入的規則重啟。
+            ExecStopPost = "+${restartIfChanged}";
+            RestrictAddressFamilies = [
+              "AF_INET"
+              "AF_INET6"
+              "AF_UNIX"
+            ];
+          };
+        };
+      };
+
+      timers.mosdns-rules-update = {
+        description = "Daily refresh of mosdns rule files";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnBootSec = "1min";
+          OnUnitActiveSec = "24h";
+          RandomizedDelaySec = "5min";
+          # Persistent 只對 OnCalendar 生效;這個 timer 靠 OnBootSec 補跑。
+        };
       };
     };
 

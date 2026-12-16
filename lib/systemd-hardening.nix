@@ -1,7 +1,7 @@
-# 改寫自 xddxdd 的 serviceHardenArgs
-# (github.com/xddxdd/nixos-config, nixos/minimal-modules/harden.nix)。
 { lib }:
 {
+  # 改寫自 xddxdd 的 serviceHardenArgs
+  # (github.com/xddxdd/nixos-config, nixos/minimal-modules/harden.nix)。
   # 給 systemd service 的共用沙箱;需要更多權限的 service 逐項覆寫。
   service = {
     AmbientCapabilities = [ "" ];

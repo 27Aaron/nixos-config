@@ -8,10 +8,11 @@ default:
 fmt:
     @nix fmt .
 
-# Check formatting, deadnix, and flake eval tests
+# Check formatting, deadnix, statix, and flake eval tests
 check:
     @nix fmt . -- --check
     @deadnix --fail .
+    @statix check .
     @nix flake check --no-build --all-systems
 
 # Build host configuration to ./result and show package diff

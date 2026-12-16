@@ -67,9 +67,6 @@ in
       };
     };
 
-    # preservation 為 /var/tmp 產生 d 規則;補上 Age 讓 systemd-tmpfiles-clean 定期清理。
-    systemd.tmpfiles.settings.preservation."/var/tmp".d.age = "30d";
-
     preservation'.os = {
       directories = [
         {
@@ -112,32 +109,41 @@ in
       ];
     };
 
-    # lastlog2 的 tmpfiles 規則與持久化的 /var/lib/lastlog 衝突;見 WA-010。
-    environment.etc."tmpfiles.d/lastlog2-tmpfiles.conf".text = ''
-      # Managed by Preservation.
-    '';
+    environment.etc = {
+      # lastlog2 的 tmpfiles 規則與持久化的 /var/lib/lastlog 衝突;見 WA-010。
+      "tmpfiles.d/lastlog2-tmpfiles.conf".text = ''
+        # Managed by Preservation.
+      '';
 
-    # 上游 tmp.conf 的 q /var/tmp 與 preservation 的 d 重複;保留 q /tmp 的定期清理,
-    # /var/tmp 改由上述帶 Age 的規則清理。見 WA-027。
-    environment.etc."tmpfiles.d/tmp.conf".text = ''
-      # /var/tmp is managed by preservation's /var/tmp rule.
-      q /tmp 1777 root root 10d
-    '';
-    environment.etc."tmpfiles.d/systemd-nspawn.conf".text = ''
-      # Managed by NixOS modules; /var/lib/machines is created by preservation.
-      R! /var/lib/machines/.#*
-      R! /.#machine.*
-      L? /run/systemd/io.systemd.NamespaceResource - - - - /run/host/io.systemd.NamespaceResource
-      L? /run/systemd/io.systemd.MountFileSystem - - - - /run/host/io.systemd.MountFileSystem
-    '';
+      # 上游 tmp.conf 的 q /var/tmp 與 preservation 的 d 重複;保留 q /tmp 的定期清理,
+      # /var/tmp 改由上述帶 Age 的規則清理。見 WA-027。
+      "tmpfiles.d/tmp.conf".text = ''
+        # /var/tmp is managed by preservation's /var/tmp rule.
+        q /tmp 1777 root root 10d
+      '';
+      "tmpfiles.d/systemd-nspawn.conf".text = ''
+        # Managed by NixOS modules; /var/lib/machines is created by preservation.
+        R! /var/lib/machines/.#*
+        R! /.#machine.*
+        L? /run/systemd/io.systemd.NamespaceResource - - - - /run/host/io.systemd.NamespaceResource
+        L? /run/systemd/io.systemd.MountFileSystem - - - - /run/host/io.systemd.MountFileSystem
+      '';
+    };
 
-    # ! 規則在 --clean 會被略過,故開機以 R! 清空 /var/tmp(含隱藏項目),定期清理由 preservation 的 Age 負責;
-    # R! 僅於 --boot 執行,不影響 switch。
-    systemd.tmpfiles.rules = [
-      "R! /var/tmp/{*,.[!.]*,..?*} - - - - -"
-    ];
+    systemd = {
+      # preservation 為 /var/tmp 產生 d 規則;補上 Age 讓 systemd-tmpfiles-clean 定期清理。
+      tmpfiles = {
+        settings.preservation."/var/tmp".d.age = "30d";
 
-    # bind mount 下 systemd-machine-id-commit 必然失敗,予以抑制。
-    systemd.suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];
+        # ! 規則在 --clean 會被略過,故開機以 R! 清空 /var/tmp(含隱藏項目),定期清理由 preservation 的 Age 負責;
+        # R! 僅於 --boot 執行,不影響 switch。
+        rules = [
+          "R! /var/tmp/{*,.[!.]*,..?*} - - - - -"
+        ];
+      };
+
+      # bind mount 下 systemd-machine-id-commit 必然失敗,予以抑制。
+      suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];
+    };
   };
 }

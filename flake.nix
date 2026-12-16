@@ -46,6 +46,7 @@
     nixpak = {
       url = "github:nixpak/nixpak";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "llm-agents/flake-parts";
     };
 
     secrets = {

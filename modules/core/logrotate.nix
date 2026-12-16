@@ -12,8 +12,8 @@
     ];
 
     # 沒有持久化時仍須存在,否則 logrotate 無法寫入狀態檔;有持久化時由 preservation 建立。
-    systemd.tmpfiles.rules = lib.optional (!config.hardware'.persistence.enable) (
-      "d /var/lib/logrotate 0755 root root -"
-    );
+    systemd.tmpfiles.rules = lib.optional (
+      !config.hardware'.persistence.enable
+    ) "d /var/lib/logrotate 0755 root root -";
   };
 }
