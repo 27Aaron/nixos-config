@@ -32,8 +32,6 @@
     openssh.enable = true;
   };
 
-  environment.enableAllTerminfo = false;
-
   time.timeZone = "Asia/Tokyo";
   system.stateVersion = "24.11";
 }

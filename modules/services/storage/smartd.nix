@@ -22,7 +22,9 @@ in
         "--savestates=/var/lib/smartmontools/smartd."
       ];
       # 僅於桌面主機轉送桌面通知,避免伺服器引入桌面相依。
-      notifications.systembus-notify.enable = lib.mkDefault config.profiles'.desktop.enable;
+      notifications.systembus-notify.enable = lib.mkDefault (
+        config.profiles'.desktop.enable || config.desktop'.noctalia.enable
+      );
     };
 
     systemd.services.smartd.serviceConfig = {

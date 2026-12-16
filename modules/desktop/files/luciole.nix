@@ -6,6 +6,20 @@
 }:
 let
   cfg = config.desktop'.luciole;
+
+  # 上游將 org.freedesktop.FileManager1 服務檔命名為 dev.noctalia.luciole.FileManager1.service,
+  # dbus-broker 要求檔名與 D-Bus 名稱一致;見 WA-031。
+  luciole =
+    pkgs.runCommand "luciole-${pkgs.luciole.version}"
+      {
+        inherit (pkgs.luciole) meta;
+      }
+      ''
+        mkdir -p "$out"
+        ${lib.getExe pkgs.lndir} -silent "${pkgs.luciole}" "$out"
+        mv "$out/share/dbus-1/services/dev.noctalia.luciole.FileManager1.service" \
+          "$out/share/dbus-1/services/org.freedesktop.FileManager1.service"
+      '';
 in
 {
   options.desktop'.luciole = {
@@ -15,8 +29,7 @@ in
   config = lib.mkIf cfg.enable {
     desktop'.dconf.enable = lib.mkDefault true;
 
-    # 桌面工作階段僅註冊 D-Bus 服務;裝進系統才能將 .desktop 放入 XDG_DATA_DIRS 供 mime-apps 與 portal 使用。
-    environment.systemPackages = [ pkgs.luciole ];
+    environment.systemPackages = [ luciole ];
 
     # GVfs 提供回收桶、卸除式裝置與遠端位置;user-dirs 的掛載點已帶 x-gvfs-trash。
     services.gvfs.enable = true;
