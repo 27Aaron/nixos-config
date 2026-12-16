@@ -46,8 +46,11 @@ in
         # 避開家目錄頂層 ~/go,集中至 XDG 資料目錄。
         sessionVariables.GOPATH = "$HOME/.local/share/go";
 
-        # NixOS 與 Home Manager 預設不將此目錄加入 PATH,go install 的產物會找不到。
-        sessionPath = [ "$HOME/.local/share/go/bin" ];
+        # NixOS 與 Home Manager 預設不將這些目錄加入 PATH,go/cargo install 的產物會找不到。
+        sessionPath = [
+          "$HOME/.local/share/go/bin"
+          "$HOME/.cargo/bin"
+        ];
       };
 
       # systemd --user 與圖形會話不載入 shell profile,同步寫入 environment.d。

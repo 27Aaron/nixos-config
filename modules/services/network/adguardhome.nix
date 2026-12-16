@@ -53,7 +53,7 @@ in
       enable = true;
       extraArgs = [
         "--web-addr"
-        "0.0.0.0:${toString cfg.webPort}"
+        "${if config.networking.enableIPv6 then "[::]" else "0.0.0.0"}:${toString cfg.webPort}"
       ];
     };
 
