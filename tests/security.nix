@@ -739,7 +739,11 @@ in
         ProtectHome = false;
         ProcSubset = "all";
         CapabilityBoundingSet = [ "" ];
-        ReadWritePaths = [ user.home ] ++ lib.optional config.hardware'.persistence.enable "/persistent";
+        ReadWritePaths = [
+          user.home
+        ]
+        ++ lib.optional config.hardware'.persistence.enable "/persistent"
+        ++ lib.optional config.hardware'.disko.games.enable "/games";
         RestrictAddressFamilies = [ "AF_UNIX" ];
         RemoveIPC = false;
       };
