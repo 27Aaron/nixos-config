@@ -29,6 +29,8 @@ in
 
       fcitx5.enable = lib.mkDefault true;
 
+      gnome-keyring.enable = lib.mkDefault true;
+
       pipewire.enable = lib.mkDefault true;
       kitty.enable = lib.mkDefault true;
     };

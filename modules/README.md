@@ -14,7 +14,7 @@ modules/
 │   ├── power/       # 電源管理與省電設定檔服務（upower、power-profiles-daemon）
 │   └── storage/     # 快照、scrub、磁碟健康、zram
 ├── development/     # 開發環境、工作站 CLI、工具鏈與 AI agent（agents/）
-├── desktop/         # 桌面專用模組（頂層放 dconf、fcitx5、pipewire 等子系統）
+├── desktop/         # 桌面專用模組（頂層放 dconf、fcitx5、gnome-keyring、pipewire 等子系統）
 │   ├── session/     # 登入畫面、視窗管理器、桌面外殼
 │   ├── appearance/  # 字型、主題、游標
 │   ├── files/       # 檔案總管、回收桶、使用者目錄、預設程式
