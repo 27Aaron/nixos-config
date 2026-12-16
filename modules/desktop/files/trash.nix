@@ -45,10 +45,14 @@ in
         ];
 
         # trash-cli 會掃描各掛載點的 .Trash-$uid,需要 /proc/mounts 與使用者
-        # 資料的寫入權限;它不需要模組、裝置或網路。
+        # 資料(含持久化與 /games 子磁碟區)的寫入權限;它不需要模組、裝置或網路。
         ProtectHome = false;
         ProcSubset = "all";
-        ReadWritePaths = [ home ] ++ lib.optional config.hardware'.persistence.enable "/persistent";
+        ReadWritePaths = [
+          home
+        ]
+        ++ lib.optional config.hardware'.persistence.enable "/persistent"
+        ++ lib.optional config.hardware'.disko.games.enable "/games";
         RemoveIPC = false;
         RestrictAddressFamilies = [ "AF_UNIX" ];
       };
