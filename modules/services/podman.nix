@@ -39,6 +39,13 @@ in
           iface == null || lib.hasPrefix "podman" iface;
         message = "services'.podman drops DNAT traffic only on interfaces named podman*; keep the default network interface name or update networking.nftables.tables.podman-published.";
       }
+      {
+        assertion =
+          !(
+            config.hardware'.persistence.enable && config.virtualisation.podman.defaultNetwork.settings != { }
+          );
+        message = "services'.podman preserves /etc/containers/networks, which shadows virtualisation.podman.defaultNetwork.settings.";
+      }
     ];
 
     virtualisation.podman = {
