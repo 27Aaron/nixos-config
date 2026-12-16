@@ -284,10 +284,13 @@ in
       group = "mosdns";
     };
 
-    systemd.tmpfiles.rules = [
-      "d ${stateDir} 0700 mosdns mosdns -"
-      "d ${rulesDir} 0700 mosdns mosdns -"
-    ];
+    # 持久化時 /var/lib/mosdns 由 preservation 建立,避免與 preservation.conf 重複;
+    # rules 子目錄不在持久化宣告清單,每次開機仍以 tmpfiles 建立。
+    systemd.tmpfiles.rules =
+      lib.optional (!config.hardware'.persistence.enable) "d ${stateDir} 0700 mosdns mosdns -"
+      ++ [
+        "d ${rulesDir} 0700 mosdns mosdns -"
+      ];
 
     systemd.services.mosdns = {
       description = "mosdns DNS forwarder";
