@@ -16,8 +16,6 @@ in
   config = lib.mkIf cfg.enable {
     hm'.home.packages = [ magpie ];
 
-    hm'.xdg.mimeApps.defaultApplicationPackages = [ magpie ];
-
     # 系統匣程式兼任本機閘道,關閉視窗仍須背景常駐。
     hm'.systemd.user.services.magpie = {
       Unit = {
@@ -30,13 +28,16 @@ in
         ExecStart = "${lib.getExe magpie} tray";
         Restart = "on-failure";
         RestartSec = 3;
+        NoNewPrivileges = true;
+        UMask = "0077";
       };
 
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
     # 兼任本機模型閘道與系統匣服務,不放進 nixpak 沙箱;金鑰與用量位於 .config/magpie,
-    # WebKit 資料位於 .local/share/magpie,清理 .cache/magpie 時保留 agents-state.json 與 sessions.json。
+    # WebKit 資料位於 .local/share/magpie。.cache/magpie 含 agents-state.json 與
+    # sessions.json 等狀態,整個目錄一併持久化,不視為可拋棄快取。
     preservation'.user.directories = [
       {
         directory = ".config/magpie";
