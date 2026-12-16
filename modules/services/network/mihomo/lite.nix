@@ -119,7 +119,7 @@ in
     # 改以 oneshot 排在掛載後、mihomo 前。
     systemd.services.mihomo-config = {
       description = "Seed the hand-edited mihomo config once";
-      wantedBy = [ "mihomo.service" ];
+      requiredBy = [ "mihomo.service" ];
       before = [ "mihomo.service" ];
       unitConfig.RequiresMountsFor = lib.optionals config.hardware'.persistence.enable [
         "/etc/mihomo"
@@ -162,7 +162,8 @@ in
         RestartSec = 5;
       };
       # mihomo 啟動時若 eth0 尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
-      environment = lib.optionalAttrs cfg.ipv6 {
+      # 設定檔 seed 後可手動開啟 IPv6,故改依主機是否啟用 IPv6 門控。
+      environment = lib.optionalAttrs (cfg.ipv6 || config.networking.enableIPv6) {
         SKIP_SYSTEM_IPV6_CHECK = "true";
       };
     };
