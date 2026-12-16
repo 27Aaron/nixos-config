@@ -194,10 +194,6 @@ let
     substituters = [ "https://cache.nixos.org/" ];
     keys = [ "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=" ];
   };
-  numtideCache = {
-    substituters = [ "https://cache.numtide.com" ];
-    keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
-  };
 
   # 只允許安裝 nixpak 版本;值為套件名稱正規表示式。
   sandboxedApps = {
@@ -434,16 +430,11 @@ in
       expected = true;
     };
 
-  # 攔截上游新增的快取;numtide 僅限啟用 llm-agents 的主機。
+  # 攔截上游或模組新增的額外二進位快取。
   nix-caches =
     { config, ... }:
     let
       s = config.nix.settings;
-      usesLlmAgents = config.development'.claude-code.enable || config.development'.dsh.enable;
-      expectedCaches = {
-        substituters = baseCaches.substituters ++ lib.optionals usesLlmAgents numtideCache.substituters;
-        keys = baseCaches.keys ++ lib.optionals usesLlmAgents numtideCache.keys;
-      };
     in
     {
       expr = {
@@ -452,7 +443,7 @@ in
         );
         keys = sorted (s.trusted-public-keys ++ (s.extra-trusted-public-keys or [ ]));
       };
-      expected = lib.mapAttrs (_: sorted) expectedCaches;
+      expected = lib.mapAttrs (_: sorted) baseCaches;
     };
 
   # trusted-users 可關閉簽章並匯入任意 store 路徑,等同免密碼 root。

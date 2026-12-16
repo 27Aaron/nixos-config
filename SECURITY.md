@@ -9,7 +9,7 @@
 | 控制 | 位置 | 測試 |
 |---|---|---|
 | Nix 受信任使用者僅限 `root`，daemon 只限 `@wheel`，必須有簽章 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-trust`、`daemon-access` |
-| 受信任 substituter 與金鑰的清單（`numtide` 只在使用 `llm-agents` 的主機啟用） | [`modules/core/nix.nix`](modules/core/nix.nix)、[`modules/development/agents/default.nix`](modules/development/agents/default.nix) | `nix-caches` |
+| 受信任 substituter 與金鑰的清單（僅限官方 `cache.nixos.org`） | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-caches` |
 | sshd：只接受金鑰，除非 `services'.openssh.rootLogin` 否則不允許 root 登入，不允許 X11 轉送 | [`modules/services/network/openssh.nix`](modules/services/network/openssh.nix) | `ssh` |
 | 遠端部署主機（server profile 或 `services'.openssh.rootLogin`）預設以 fail2ban 封禁 SSH 失敗，jail 監看實際 sshd 埠；封禁紀錄以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/profiles/server.nix`](modules/profiles/server.nix) | `ssh-bruteforce`、`private-state` |
 | 各主機防火牆對外連接埠、`extraInputRules` / `extraForwardRules` 與自訂 `nftables.tables` 的清單 | 開啟連接埠的服務 | `firewall` |
@@ -68,7 +68,7 @@ sudo sbctl verify                                  # Secure Boot 主機：每個
 | `preservation` | NixOS 持久化 | 預設分支 |
 | `lanzaboote` | Secure Boot 開機載入程式與簽章工具 | 發行標籤 |
 | `sops-nix` | 機密解密 | 預設分支 |
-| `llm-agents` | 程式碼代理與受信任快取 | 預設分支 |
+| `llm-agents` | 程式碼代理套件 | 預設分支 |
 | `nixpak` | 程式沙箱包裝 | 預設分支 |
 | `magpie` | 官方發行的 magpie 二進位 | 預設分支 |
 | `fonts`、`secrets` | 自維儲存庫 | 預設分支 |
