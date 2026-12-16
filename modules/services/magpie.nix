@@ -8,14 +8,16 @@
 }:
 let
   cfg = config.services'.magpie;
-  webOnLan =
-    cfg.web.enable
-    && !(builtins.elem cfg.web.bind [
+  isLoopback =
+    host:
+    lib.elem host [
       "localhost"
       "127.0.0.1"
       "::1"
       "[::1]"
-    ]);
+    ]
+    || lib.hasPrefix "127." host;
+  webOnLan = cfg.web.enable && !(isLoopback cfg.web.bind);
   webBindHost =
     if lib.hasInfix ":" cfg.web.bind && !lib.hasPrefix "[" cfg.web.bind then
       "[${cfg.web.bind}]"

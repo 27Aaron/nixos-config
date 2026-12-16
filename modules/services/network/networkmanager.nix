@@ -28,7 +28,10 @@ in
         directory = "/etc/NetworkManager/system-connections";
         mode = "0700";
       }
-      "/var/lib/NetworkManager"
+      {
+        directory = "/var/lib/NetworkManager";
+        mode = "0700";
+      }
     ];
   };
 }
