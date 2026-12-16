@@ -550,6 +550,47 @@ in
       };
     };
 
+  # systemd StateDirectory 啟動時會重設目錄權限,覆蓋 preservation 宣告。
+  state-directory-modes =
+    { config, ... }:
+    let
+      toList =
+        value:
+        lib.filter (s: s != "") (
+          lib.splitString " " (
+            if builtins.isList value then lib.concatStringsSep " " value else toString value
+          )
+        );
+
+      normalisePath = dir: if lib.hasPrefix "/" dir then dir else "/var/lib/${dir}";
+
+      normaliseMode =
+        mode:
+        let
+          s = toString mode;
+        in
+        if lib.hasPrefix "0" s then s else "0${s}";
+
+      services = lib.filterAttrs (
+        name: service:
+        let
+          cfg = service.serviceConfig;
+          stateDirectories = toList (cfg.StateDirectory or "");
+          # 上游 unit 可宣告 StateDirectory,此處僅見 NixOS 設定的 StateDirectoryMode。
+          usesPrivateState =
+            lib.any (dir: lib.elem (normalisePath dir) privateSystemDirs) stateDirectories
+            || ((cfg.StateDirectoryMode or null) != null && lib.elem "/var/lib/${name}" privateSystemDirs);
+        in
+        usesPrivateState
+      ) config.systemd.services;
+    in
+    {
+      expr = lib.mapAttrs (
+        _: service: normaliseMode (service.serviceConfig.StateDirectoryMode or "0755")
+      ) services;
+      expected = lib.mapAttrs (_: _: "0700") services;
+    };
+
   # TPM2 無 PIN 主機不得自動登入;睡眠前鎖定由 Noctalia 設定。
   tpm2-unlock =
     { config, ... }:

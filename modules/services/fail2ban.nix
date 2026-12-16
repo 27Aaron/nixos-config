@@ -29,6 +29,9 @@ in
       };
     };
 
+    # 上游設為 0750,服務啟動時會重設目錄,須維持持久化宣告的 0700。
+    systemd.services.fail2ban.serviceConfig.StateDirectoryMode = lib.mkForce "0700";
+
     # 保留封禁紀錄,使遞增封禁時間跨重開機延續。
     preservation'.os.directories = [
       {
