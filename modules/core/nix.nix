@@ -15,7 +15,6 @@
     optimise.automatic = true;
     settings = {
       flake-registry = "";
-      builders-use-substitutes = true;
       experimental-features = [
         "nix-command"
         "flakes"
