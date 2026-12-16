@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  pkgs,
   vars,
   ...
 }:
@@ -121,12 +122,11 @@ in
         # /var/tmp is managed by preservation's /var/tmp rule.
         q /tmp 1777 root root 10d
       '';
-      "tmpfiles.d/systemd-nspawn.conf".text = ''
-        # Managed by NixOS modules; /var/lib/machines is created by preservation.
-        R! /var/lib/machines/.#*
-        R! /.#machine.*
-        L? /run/systemd/io.systemd.NamespaceResource - - - - /run/host/io.systemd.NamespaceResource
-        L? /run/systemd/io.systemd.MountFileSystem - - - - /run/host/io.systemd.MountFileSystem
+      # 上游 systemd-nspawn.conf 的 Q /var/lib/machines 與 preservation 重複;
+      # 動態過濾掉該條規則以追蹤其餘上游更新。見 WA-027。
+      "tmpfiles.d/systemd-nspawn.conf".source = pkgs.runCommand "systemd-nspawn-tmpfiles.conf" { } ''
+        ${pkgs.gnugrep}/bin/grep -Ev '^[[:space:]]*[qQdD][[:space:]]+/var/lib/machines([[:space:]]|$)' \
+          "${config.systemd.package}/lib/tmpfiles.d/systemd-nspawn.conf" > "$out"
       '';
     };
 
