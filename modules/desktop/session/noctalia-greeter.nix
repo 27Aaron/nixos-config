@@ -1,11 +1,11 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 let
   cfg = config.desktop'.noctalia-greeter;
+  cursor = config.desktop'.cursor;
 in
 {
   options.desktop'.noctalia-greeter = {
@@ -15,12 +15,11 @@ in
   config = lib.mkIf cfg.enable {
     services.displayManager.noctalia-greeter = {
       enable = true;
-      settings.cursor.size = 24;
+      settings.cursor.size = cursor.size;
     }
-    // lib.optionalAttrs config.desktop'.pointer-cursor.enable {
+    // lib.optionalAttrs cursor.enable {
       cursorTheme = {
-        package = pkgs.bibata-cursors;
-        name = "Bibata-Modern-Ice";
+        inherit (cursor) package name;
       };
     };
 

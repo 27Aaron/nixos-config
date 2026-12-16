@@ -38,7 +38,7 @@ in
         message = "services'.adguardhome.webPort cannot be 53 (reserved for DNS).";
       }
       {
-        assertion = !config.services'.mosdns.enable || config.services'.mosdns.port == 5335;
+        assertion = config.services'.mosdns.enable -> config.services'.mosdns.port == 5335;
         message = "AdGuard Home's wizard upstream is 127.0.0.1:5335; keep services'.mosdns.port at 5335 or update the stored upstream.";
       }
     ];

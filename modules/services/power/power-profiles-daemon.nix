@@ -4,10 +4,10 @@
   ...
 }:
 let
-  cfg = config.desktop'.power-profiles-daemon;
+  cfg = config.services'.power-profiles-daemon;
 in
 {
-  options.desktop'.power-profiles-daemon = {
+  options.services'.power-profiles-daemon = {
     enable = lib.mkEnableOption "power-profiles-daemon";
   };
 

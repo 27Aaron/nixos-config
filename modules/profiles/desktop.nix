@@ -13,7 +13,7 @@ in
 
       fonts.enable = lib.mkDefault true;
       theme.enable = lib.mkDefault true;
-      pointer-cursor.enable = lib.mkDefault true;
+      cursor.enable = lib.mkDefault true;
 
       luciole.enable = lib.mkDefault true;
       trash.enable = lib.mkDefault true;

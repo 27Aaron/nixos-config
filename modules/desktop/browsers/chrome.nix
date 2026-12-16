@@ -7,11 +7,7 @@
 }:
 let
   cfg = config.desktop'.chrome;
-
-  mkNixPak = inputs.nixpak.lib.nixpak {
-    inherit (pkgs) lib;
-    inherit pkgs;
-  };
+  nixpak = import ../../../lib/nixpak { inherit inputs pkgs; };
 
   # Chrome 還需要 portal Secret 加密 cookie 與 PipeWire 相機;NIXOS_OZONE_WL
   # 由沙箱環境提供,包裝腳本會加上 Wayland 旗標。
@@ -25,32 +21,22 @@ let
     commandLineArgs = "--enable-features=${enabledFeatures}";
   };
 
-  sandboxed = mkNixPak {
+  sandboxed = nixpak.mkGuiApp {
+    fido = true;
     config =
       { sloth, ... }:
       {
-        imports = [
-          ../../../lib/nixpak/gui.nix
-          ../../../lib/nixpak/network.nix
-          ../../../lib/nixpak/fido.nix
-        ];
-
         app.package = chrome;
         app.binPath = "bin/google-chrome-stable";
         flatpak.appId = "com.google.Chrome";
 
-        bubblewrap = {
-          bind.rw = [
-            (sloth.concat' sloth.homeDir "/.config/google-chrome")
-            (sloth.concat' sloth.homeDir "/.cache/google-chrome")
-            (sloth.concat' sloth.homeDir "/.pki")
-            (sloth.concat' sloth.homeDir "/.local/share/pki")
-            (sloth.concat' sloth.homeDir "/Downloads")
-          ];
-
-          # Chrome 的包裝腳本只在 NIXOS_OZONE_WL 設定時啟用 Wayland。
-          env.NIXOS_OZONE_WL = "1";
-        };
+        bubblewrap.bind.rw = [
+          (sloth.concat' sloth.homeDir "/.config/google-chrome")
+          (sloth.concat' sloth.homeDir "/.cache/google-chrome")
+          (sloth.concat' sloth.homeDir "/.pki")
+          (sloth.concat' sloth.homeDir "/.local/share/pki")
+          (sloth.concat' sloth.homeDir "/Downloads")
+        ];
       };
   };
 in
@@ -67,7 +53,7 @@ in
 
   config = lib.mkIf cfg.enable {
     desktop'.fido2.enable = lib.mkIf cfg.sandbox true;
-    hm'.home.packages = [ (if cfg.sandbox then sandboxed.config.env else pkgs.google-chrome) ];
+    hm'.home.packages = [ (if cfg.sandbox then sandboxed else chrome) ];
 
     # 保留整個 profile:Chrome 混放使用者資料與可重建元件,且於目錄內原子替換寫檔。
     preservation'.user.directories = [
