@@ -82,12 +82,12 @@ let
     ".ssh"
 
     # Shell 與開發工具
-    ".atuin"
     ".cache/nix"
     ".cache/zsh"
     ".cargo"
     ".config/Code"
     ".config/zed"
+    ".local/share/atuin"
     ".local/share/fish"
     ".local/share/zed"
     ".local/share/zoxide"

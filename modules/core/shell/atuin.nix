@@ -19,7 +19,7 @@
 
   preservation'.user.directories = [
     {
-      directory = ".atuin";
+      directory = ".local/share/atuin";
       mode = "0700";
     }
   ];
