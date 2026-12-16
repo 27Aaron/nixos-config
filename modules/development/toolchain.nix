@@ -11,7 +11,7 @@ in
   options.development'.toolchain.enable = lib.mkEnableOption "language toolchains and language servers";
 
   config = lib.mkIf cfg.enable {
-    # 全域基底工具鏈,專案特定版本由 direnv 或 mise 覆蓋。
+    # 全域基底工具鏈,專案特定版本由 direnv 或 uv 管理。
     hm'.home.packages = [
       pkgs.nixd
       # nixfmt-rs 提供 nixfmt(供 Zed 格式化使用)。
