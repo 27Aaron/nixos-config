@@ -23,7 +23,8 @@ let
     "::"
     "[::]"
   ];
-  webOnLan = !(builtins.elem cfg.web.bind loopbackHosts);
+  isLoopback = host: builtins.elem host loopbackHosts || lib.hasPrefix "127." host;
+  webOnLan = !(isLoopback cfg.web.bind);
 in
 {
   options.development'.dsh = {

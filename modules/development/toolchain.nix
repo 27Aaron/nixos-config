@@ -50,10 +50,14 @@ in
       "$HOME/.local/share/go/bin"
     ];
 
-    # 保留建置與套件快取;~/.cargo 可能含 credentials.toml,須設 0700。
+    # 保留建置與套件快取、uv tool 的執行檔連結及 go env -w 設定;
+    # ~/.cargo 可能含 credentials.toml,須設 0700。
     preservation'.user.directories = [
       ".cache/go-build"
       ".local/share/go"
+      # uv tool install 的執行檔連結位於 .local/bin。
+      ".local/bin"
+      ".config/go"
       {
         directory = ".cargo";
         mode = "0700";
