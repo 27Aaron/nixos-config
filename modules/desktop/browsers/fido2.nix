@@ -27,7 +27,7 @@ in
     # 鍵盤、CCID 等其他介面不會進沙箱。hard link 共用 inode,logind 的 uaccess
     # ACL 仍然有效;拔除時一併刪除,避免同一個 minor 被重用時留下舊節點。
     services.udev.extraRules = ''
-      ACTION=="add", SUBSYSTEM=="hidraw", ENV{ID_FIDO_TOKEN}=="1", RUN+="${pkgs.coreutils}/bin/ln -f /dev/%k /dev/fido-hidraw/%k"
+      ACTION=="add|change", SUBSYSTEM=="hidraw", ENV{ID_FIDO_TOKEN}=="1", RUN+="${pkgs.coreutils}/bin/ln -f /dev/%k /dev/fido-hidraw/%k"
       ACTION=="remove", SUBSYSTEM=="hidraw", RUN+="${pkgs.coreutils}/bin/rm -f /dev/fido-hidraw/%k"
     '';
   };
