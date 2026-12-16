@@ -30,6 +30,7 @@ in
     desktop'.dconf.enable = lib.mkDefault true;
 
     environment.systemPackages = [ luciole ];
+    xdg.portal.extraPortals = lib.mkIf config.xdg.portal.enable [ luciole ];
 
     # GVfs 提供回收桶、卸除式裝置與遠端位置;user-dirs 的掛載點已帶 x-gvfs-trash。
     services.gvfs.enable = true;
