@@ -6,6 +6,9 @@
 }:
 let
   cfg = config.services'.openssh;
+  hardening = import ../../../lib/systemd-hardening.nix { inherit lib; };
+  hostKeyPaths = map (k: k.path) config.services.openssh.hostKeys;
+  hostKeyDirs = lib.unique (map builtins.dirOf hostKeyPaths);
 in
 {
   options.services'.openssh = {
@@ -62,17 +65,30 @@ in
       wantedBy = [ "sshd.service" ];
       before = [ "sshd.service" ];
       after = [ "sshd-keygen.service" ];
-      serviceConfig = {
+      serviceConfig = hardening.mkDefaults hardening.service // {
         Type = "oneshot";
         RemainAfterExit = true;
+        PrivateNetwork = true;
+        RestrictAddressFamilies = [ "AF_UNIX" ];
+        ReadWritePaths = hostKeyDirs;
       };
-      path = [ pkgs.openssh ];
+      path = [
+        config.services.openssh.package
+        pkgs.coreutils
+      ];
       script = ''
         set -eu
-        if [ -s /etc/ssh/ssh_host_ed25519_key ] && [ ! -s /etc/ssh/ssh_host_ed25519_key.pub ]; then
-          umask 022
-          ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key > /etc/ssh/ssh_host_ed25519_key.pub
-        fi
+        for key in ${lib.escapeShellArgs hostKeyPaths}; do
+          pub="$key.pub"
+          if [ -s "$key" ] && [ ! -s "$pub" ]; then
+            tmp=$(mktemp "$pub.XXXXXX")
+            trap 'rm -f "$tmp"' EXIT
+            ssh-keygen -y -f "$key" > "$tmp"
+            chmod 0644 "$tmp"
+            mv -f "$tmp" "$pub"
+            trap - EXIT
+          fi
+        done
       '';
     };
   };
