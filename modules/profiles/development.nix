@@ -8,7 +8,6 @@ in
   config = lib.mkIf cfg.enable {
     development' = {
       cli.enable = lib.mkDefault true;
-      zsh.enable = lib.mkDefault true;
       project-env.enable = lib.mkDefault true;
       toolchain.enable = lib.mkDefault true;
       claude-code.enable = lib.mkDefault true;

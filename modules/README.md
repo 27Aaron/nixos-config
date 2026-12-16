@@ -6,14 +6,14 @@
 modules/
 ├── core/            # 每臺主機一律生效的精簡核心
 │   ├── cli/         # 日常命令列工具：git、ssh、監控與基礎套件
-│   └── shell/       # fish、提示列、歷史與導覽工具（eza、zoxide）
+│   └── shell/       # fish、zsh、提示列、歷史與導覽工具（eza、zoxide）
 ├── hardware/        # 硬體、開機（boot/）、磁碟、KVM 客體機與持久化
 ├── services/        # 背景服務，伺服器也可能用到
 │   ├── monitoring/  # 主機與流量指標
 │   ├── network/     # SSH、代理、DNS、mDNS、網路管理
 │   ├── power/       # 電源管理與省電設定檔服務（upower、power-profiles-daemon）
 │   └── storage/     # 快照、scrub、磁碟健康、zram
-├── development/     # 開發環境、工作站 CLI、Zsh、工具鏈與 AI agent（agents/）
+├── development/     # 開發環境、工作站 CLI、工具鏈與 AI agent（agents/）
 ├── desktop/         # 桌面專用模組（頂層放 dconf、fcitx5、pipewire 等子系統）
 │   ├── session/     # 登入畫面、視窗管理器、桌面外殼
 │   ├── appearance/  # 字型、主題、游標
