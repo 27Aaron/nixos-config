@@ -25,7 +25,6 @@ in
       homeDirectory = config.users.users.${vars.username}.home;
 
       stateVersion = vars.homeStateVersion;
-      language.collate = "C.UTF-8";
     };
 
     # systemd --user 與圖形會話不載入 shell profile,同步將 sessionPath 寫入 environment.d。
@@ -33,11 +32,9 @@ in
     # 追加於既有 PATH 之後,避免使用者可寫目錄遮蔽 /run/wrappers/bin 與系統二進位檔。
     xdg.configFile = lib.optionalAttrs (sessionPath != [ ]) {
       "environment.d/90-session-path.conf".text = ''
-        PATH="''${PATH}:${lib.concatStringsSep ":" sessionPath}"
+        PATH="''${PATH:+''${PATH}:}${lib.concatStringsSep ":" (lib.unique sessionPath)}"
       '';
     };
-
-    programs.home-manager.enable = true;
   };
 
   preservation'.user.directories = [
