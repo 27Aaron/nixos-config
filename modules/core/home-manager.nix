@@ -18,6 +18,8 @@ in
   };
 
   hm' = {
+    xdg.enable = true;
+
     home = {
       inherit (vars) username;
       homeDirectory = config.users.users.${vars.username}.home;
