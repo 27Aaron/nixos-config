@@ -32,7 +32,6 @@ in
 
         fontPkgs.lxgw-wenkai-tc
         fontPkgs.lxgw-wenkai
-        fontPkgs.obel-mono
 
         pkgs.noto-fonts
         pkgs.noto-fonts-color-emoji

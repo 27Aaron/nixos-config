@@ -110,6 +110,9 @@ in
         )
         // lib.optionalAttrs d.luciole.enable {
           "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
+        }
+        // lib.optionalAttrs d.magpie.enable {
+          "x-scheme-handler/magpie" = [ "magpie.desktop" ];
         };
     };
 
