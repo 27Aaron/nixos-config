@@ -71,6 +71,7 @@ let
     ".cache/zsh"
     ".cargo"
     ".config/Code"
+    ".config/zed"
     ".local/share/fish"
     ".local/share/zed"
     ".local/share/zoxide"

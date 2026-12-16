@@ -106,7 +106,10 @@ in
     };
 
     preservation'.user.directories = [
-      ".config/zed"
+      {
+        directory = ".config/zed";
+        mode = "0700";
+      }
       {
         directory = ".local/share/zed";
         mode = "0700";
