@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.services'.mihomo-lite;
+  hardening = import ../../../../lib/systemd-hardening.nix { inherit lib; };
   inherit (import ./common.nix { inherit lib; })
     testUrl
     toBlockYaml
@@ -127,31 +128,13 @@ in
         pkgs.coreutils
         pkgs.gnused
       ];
-      serviceConfig = {
+      serviceConfig = hardening.mkDefaults hardening.service // {
         Type = "oneshot";
         ConfigurationDirectory = "mihomo";
         ConfigurationDirectoryMode = "0700";
         UMask = "0077";
-        CapabilityBoundingSet = [ "" ];
-        NoNewPrivileges = true;
-        PrivateTmp = true;
         PrivateNetwork = true;
-        PrivateDevices = true;
-        ProtectHome = true;
-        ProtectSystem = "strict";
-        ProtectKernelTunables = true;
-        ProtectKernelModules = true;
-        ProtectKernelLogs = true;
-        ProtectControlGroups = true;
-        ProtectClock = true;
-        ProtectHostname = true;
-        LockPersonality = true;
         RestrictAddressFamilies = [ "AF_UNIX" ];
-        RestrictNamespaces = true;
-        RestrictRealtime = true;
-        RestrictSUIDSGID = true;
-        SystemCallArchitectures = "native";
-        SystemCallFilter = [ "@system-service" ];
       };
       script = ''
         set -eu

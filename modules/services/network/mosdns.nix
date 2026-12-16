@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.services'.mosdns;
+  hardening = import ../../../lib/systemd-hardening.nix { inherit lib; };
 
   stateDir = "/var/lib/mosdns";
   rulesDir = "${stateDir}/rules";
@@ -241,28 +242,10 @@ let
     ];
   };
 
-  commonServiceConfig = {
+  commonServiceConfig = hardening.mkDefaults hardening.service // {
     User = "mosdns";
     Group = "mosdns";
-    CapabilityBoundingSet = [ "" ];
-    NoNewPrivileges = true;
-    PrivateTmp = true;
-    PrivateDevices = true;
-    ProtectHome = true;
-    ProtectSystem = "strict";
-    ProtectKernelTunables = true;
-    ProtectKernelModules = true;
-    ProtectKernelLogs = true;
-    ProtectControlGroups = true;
-    ProtectClock = true;
-    ProtectHostname = true;
     ReadWritePaths = [ stateDir ];
-    RestrictNamespaces = true;
-    RestrictRealtime = true;
-    RestrictSUIDSGID = true;
-    LockPersonality = true;
-    MemoryDenyWriteExecute = true;
-    SystemCallArchitectures = "native";
     UMask = "0027";
   };
 in
