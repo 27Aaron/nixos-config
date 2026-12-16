@@ -22,6 +22,9 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # 開放 root 登入的遠端部署目標預設啟用 fail2ban。
+    services'.fail2ban.enable = lib.mkIf cfg.rootLogin (lib.mkDefault true);
+
     services.openssh = {
       enable = true;
       ports = lib.mkDefault [ 233 ];

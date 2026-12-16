@@ -11,7 +11,7 @@
 | Nix 受信任使用者僅限 `root`，daemon 只限 `@wheel`，必須有簽章 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-trust`、`daemon-access` |
 | 受信任 substituter 與金鑰的清單（僅限官方 `cache.nixos.org`） | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-caches` |
 | sshd：只接受金鑰，除非 `services'.openssh.rootLogin` 否則不允許 root 登入，不允許 X11 轉送 | [`modules/services/network/openssh.nix`](modules/services/network/openssh.nix) | `ssh` |
-| 遠端部署主機（server profile 或 `services'.openssh.rootLogin`）預設以 fail2ban 封禁 SSH 失敗，jail 監看實際 sshd 埠；封禁紀錄以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/profiles/server.nix`](modules/profiles/server.nix) | `ssh-bruteforce`、`private-state` |
+| 遠端部署主機（server profile 或 `services'.openssh.rootLogin`）預設以 fail2ban 封禁 SSH 失敗（含公鑰探測與 preauth 濫用），jail 監看實際 sshd 埠；封禁紀錄以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/services/network/openssh.nix`](modules/services/network/openssh.nix)、[`modules/profiles/server.nix`](modules/profiles/server.nix) | `ssh-bruteforce`、`private-state` |
 | 各主機防火牆對外連接埠、`extraInputRules` / `extraForwardRules` 與自訂 `nftables.tables` 的清單 | 開啟連接埠的服務 | `firewall` |
 | mDNS 只發布主機名稱，不允許使用者程序自行發布服務 | [`modules/services/network/avahi.nix`](modules/services/network/avahi.nix) | `mdns` |
 | 設定裡沒有密碼或雜湊；密碼在建立使用者之前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |

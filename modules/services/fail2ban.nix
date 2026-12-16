@@ -12,6 +12,13 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = config.services.openssh.enable;
+        message = "services'.fail2ban configures the sshd jail and requires services.openssh.enable.";
+      }
+    ];
+
     services.fail2ban = {
       enable = true;
       bantime = "1h";
@@ -22,9 +29,10 @@ in
         maxtime = "1w";
         rndtime = "10m";
       };
-      # 內建 sshd jail 的 port 預設解析為 22;本儲存庫的 sshd 改用 233,不覆寫只會封鎖 22。
+      # 全站停用密碼登入,預設 mode = normal 的 publickey = nofail 不計入失敗公鑰探測;
+      # 顯式指定實際 sshd 埠以免退回 22。
       jails.sshd.settings = {
-        enabled = true;
+        filter = "sshd[mode=aggressive, publickey=any]";
         port = lib.concatMapStringsSep "," toString config.services.openssh.ports;
       };
     };

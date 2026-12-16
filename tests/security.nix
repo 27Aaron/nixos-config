@@ -684,11 +684,13 @@ in
       expr = {
         covered = !needsFail2ban || enabled;
         jailPort = if enabled then config.services.fail2ban.jails.sshd.settings.port or null else null;
+        jailFilter = if enabled then config.services.fail2ban.jails.sshd.settings.filter or null else null;
       };
       expected = {
         covered = true;
         jailPort =
           if enabled then lib.concatMapStringsSep "," toString config.services.openssh.ports else null;
+        jailFilter = if enabled then "sshd[mode=aggressive, publickey=any]" else null;
       };
     };
 
