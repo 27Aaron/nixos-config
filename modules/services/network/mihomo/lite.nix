@@ -15,7 +15,8 @@ let
     rejectRuleProviders
     rejectRules
     directRuleProviders
-    directRules
+    privateRules
+    cnDirectRules
     ;
 
   foreignDNS = [
@@ -52,7 +53,7 @@ let
       rule-providers = rejectRuleProviders // directRuleProviders;
 
       # 其餘全部走 Proxy。
-      rules = rejectRules ++ directRules ++ [ "MATCH,Proxy" ];
+      rules = privateRules ++ rejectRules ++ cnDirectRules ++ [ "MATCH,Proxy" ];
     };
 
   # 檔首說明供後續手動維護參考;屬性集鍵會依名稱排序。
