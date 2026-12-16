@@ -36,7 +36,8 @@ in
       timeout = lib.mkDefault 2;
       grub = {
         enable = true;
-        device = lib.mkDefault "nodev";
+        # 使用複數 devices 並以 mkDefault 設值,讓 disko 在 BIOS 分割區寫入的 devices 乾淨覆寫而不混入 nodev。
+        devices = lib.mkDefault [ "nodev" ];
         efiSupport = true;
         efiInstallAsRemovable = true;
         configurationLimit = lib.mkDefault 5;
