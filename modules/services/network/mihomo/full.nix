@@ -18,7 +18,8 @@ let
     rejectRuleProviders
     rejectRules
     directRuleProviders
-    directRules
+    privateRules
+    cnDirectRules
     ;
 
   secretFile = "${inputs.secrets}/services/mihomo.yaml";
@@ -174,9 +175,10 @@ let
         };
 
       rules =
-        rejectRules
+        privateRules
+        ++ rejectRules
         ++ serviceRules
-        ++ directRules
+        ++ cnDirectRules
         ++ [
           "RULE-SET,proxy,Proxies"
           "MATCH,Proxies"

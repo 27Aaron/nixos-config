@@ -92,9 +92,14 @@ in
     private = mrsProvider "private" "domain" "${metaRules}/geosite/private.mrs";
     private_ip = mrsProvider "private_ip" "ipcidr" "${metaRules}/geoip/private.mrs";
   };
-  directRules = [
+  # 私有網域與位址優先直連,避免 QUIC 拒絕與服務規則誤判內網流量。
+  privateRules = [
     "RULE-SET,private,DIRECT"
     "RULE-SET,private_ip,DIRECT,no-resolve"
+  ];
+
+  # 中國大陸直連。
+  cnDirectRules = [
     "GEOSITE,cn,DIRECT"
     "GEOIP,CN,DIRECT,no-resolve"
   ];
