@@ -28,6 +28,7 @@
   };
 
   services' = {
+    fail2ban.enable = true;
     magpie.enable = true;
     openssh.rootLogin = true;
     vnstat.enable = true;

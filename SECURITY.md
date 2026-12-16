@@ -11,8 +11,8 @@
 | Nix 受信任使用者僅限 `root`，daemon 只限 `@wheel`，必須有簽章 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-trust`、`daemon-access` |
 | 受信任 substituter 與金鑰的清單（`numtide` 只在使用 `llm-agents` 的主機啟用） | [`modules/core/nix.nix`](modules/core/nix.nix)、[`modules/development/agents/default.nix`](modules/development/agents/default.nix) | `nix-caches` |
 | sshd：只接受金鑰，除非 `services'.openssh.rootLogin` 否則不允許 root 登入，不允許 X11 轉送 | [`modules/services/network/openssh.nix`](modules/services/network/openssh.nix) | `ssh` |
-| 伺服器 profile 預設以 fail2ban 封禁 SSH 失敗，jail 監看實際 sshd 埠；封禁紀錄以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/profiles/server.nix`](modules/profiles/server.nix) | `ssh-bruteforce`、`private-state` |
-| 各主機防火牆對外連接埠與 `extraInputRules` 的清單 | 開啟連接埠的服務 | `firewall` |
+| 遠端部署主機（server profile 或 `services'.openssh.rootLogin`）預設以 fail2ban 封禁 SSH 失敗，jail 監看實際 sshd 埠；封禁紀錄以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/profiles/server.nix`](modules/profiles/server.nix) | `ssh-bruteforce`、`private-state` |
+| 各主機防火牆對外連接埠、`extraInputRules` / `extraForwardRules` 與自訂 `nftables.tables` 的清單 | 開啟連接埠的服務 | `firewall` |
 | mDNS 只發布主機名稱，不允許使用者程序自行發布服務 | [`modules/services/network/avahi.nix`](modules/services/network/avahi.nix) | `mdns` |
 | 設定裡沒有密碼或雜湊；密碼在建立使用者之前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |
 | sops 只用使用者的 SSH 金鑰解密，沒有金鑰檔 | [`modules/core/sops.nix`](modules/core/sops.nix) | `sops-key` |
@@ -24,9 +24,9 @@
 | 監控端點只對 tailnet 開放，不對其他網路開放 | [`modules/services/monitoring/node-exporter.nix`](modules/services/monitoring/node-exporter.nix) | `firewall` |
 | magpie 的環境金鑰由 sops 以 `0400` 解密；網頁介面只用非特權埠，hydra 對外的 80 由 nftables redirect 轉入 | [`modules/services/magpie.nix`](modules/services/magpie.nix)、[`hosts/hydra/network.nix`](hosts/hydra/network.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
 | dsh 網頁介面僅綁定指定位址（selene 為區網），開埠列入防火牆清單；API key 隨 `0700` 的 `~/.dsh` 持久化 | [`modules/development/agents/dsh.nix`](modules/development/agents/dsh.nix) | `firewall`、`private-state` |
-| 憑證與歷史紀錄目錄以 `0700` 持久化，服務的 systemd `StateDirectoryMode` 不會在啟動時放寬 | 各模組的 `preservation'` 項目與 `systemd.services.*.serviceConfig.StateDirectoryMode` | `private-state`、`state-directory-modes` |
+| 憑證與私鑰檔案、歷史紀錄目錄以 `0700` / `0600` 持久化，服務的 systemd `StateDirectoryMode` 不會在啟動時放寬 | 各模組的 `preservation'` 項目與 `systemd.services.*.serviceConfig.StateDirectoryMode` | `private-state`、`state-directory-modes` |
 | 登入帳號不在 `podman`、`docker` 群組，不開放 `/run/docker.sock` | [`modules/services/podman.nix`](modules/services/podman.nix) | `container-socket` |
-| rootful 容器發布的埠不接受外部連線；rootless 的埠受一般防火牆規則管制 | [`modules/services/podman.nix`](modules/services/podman.nix) | 執行期檢查 |
+| rootful 容器發布的埠不接受外部連線；rootless 的埠受一般防火牆規則管制 | [`modules/services/podman.nix`](modules/services/podman.nix) | `podman-published` |
 | btrbk 依賴 sudo 期間 `execWheelOnly` 保持關閉 | [`modules/services/storage/btrbk.nix`](modules/services/storage/btrbk.nix) | `btrbk-sudo` |
 | 沙箱化的程式只以 nixpak 版本安裝，不共用 host `/dev/shm`，也不得寫入 dconf | [`modules/desktop/apps/telegram.nix`](modules/desktop/apps/telegram.nix)、[`modules/desktop/browsers/`](modules/desktop/browsers/)、[`lib/nixpak/`](lib/nixpak/) | `sandboxed-apps`、`sandbox-policy` |
 | 沙箱瀏覽器只看到過濾後的 FIDO hidraw 節點；udev 只硬連結 `ID_FIDO_TOKEN=1` 的裝置 | [`modules/desktop/browsers/fido2.nix`](modules/desktop/browsers/fido2.nix)、[`lib/nixpak/fido.nix`](lib/nixpak/fido.nix) | `fido-hidraw` |
@@ -44,7 +44,7 @@
 nix config show trusted-users                      # root
 nix config show allowed-users                      # @wheel
 sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication) '   # no / no（開啟 rootLogin 的主機為 prohibit-password / no）
-sudo fail2ban-client status sshd                     # 伺服器：jail 已啟用且監看 233 埠
+sudo fail2ban-client status sshd                     # 遠端部署主機：jail 已啟用且監看 233 埠
 sudo nft list chain inet nixos-fw input-allow      # 只有預期的連接埠
 sudo nft list chain inet podman-published forward  # 啟用 podman 的主機：有 ct status dnat 的 drop 規則
 sudo nft list table inet magpie-web    # hydra：tcp/80 redirect 至 3430（prerouting 與 output）
@@ -130,7 +130,7 @@ sudo nix shell nixpkgs#tpm2-tools -c sh -c 'tpm2_eventlog /sys/kernel/security/t
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
 ```
 
-未加 `--tpm2-with-pin=yes` 時，磁碟開機即自動解鎖。此類主機不得自動登入（eval 測試 `tpm2-unlock` 檢查），睡眠與休眠前須鎖定工作階段，並登記於 [WORKAROUNDS.md（Security exceptions）](WORKAROUNDS.md#security-exceptions)。Noctalia 的 `[lockscreen].lock_before_suspend` 由介面管理，不在 Nix 宣告中，更新後須於執行期確認仍為開啟。
+未加 `--tpm2-with-pin=yes` 時，磁碟開機即自動解鎖。此類主機不得自動登入（eval 測試 `tpm2-unlock` 檢查 greetd、displayManager 與 getty 的自動登入設定），睡眠與休眠前須鎖定工作階段，並登記於 [WORKAROUNDS.md（Security exceptions）](WORKAROUNDS.md#security-exceptions)。Noctalia 的 `[lockscreen].lock_before_suspend` 由介面管理，不在 Nix 宣告中，更新後須於執行期確認仍為開啟。
 
 initrd 依序嘗試 TPM2、FIDO2 與密碼。更換 Secure Boot 金鑰會改變 PCR 7，須加 `--wipe-slot=tpm2` 重新登記。保留密碼 slot 作為備援。
 

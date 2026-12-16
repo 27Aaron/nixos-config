@@ -295,6 +295,8 @@ in
         ExecStart = "${lib.getExe pkgs.mosdns} start -c ${pkgs.writeText "mosdns-config.yaml" mosdnsConfig}";
         Restart = "on-failure";
         RestartSec = "5s";
+        # 避免上游或套件 unit 以 0755 重設持久化目錄。
+        StateDirectoryMode = "0700";
         RestrictAddressFamilies = [
           "AF_INET"
           "AF_INET6"
