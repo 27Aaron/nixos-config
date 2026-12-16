@@ -8,6 +8,7 @@
 }:
 let
   cfg = config.services'.magpie;
+  hardening = import ../../lib/systemd-hardening.nix { inherit lib; };
   isLoopback =
     host:
     lib.elem host [
@@ -124,15 +125,17 @@ in
     systemd.services.magpie-user-restart = {
       description = "Restart the magpie user service after its env file changes";
       script = ''
-        ${lib.getExe' config.systemd.package "systemctl"} --user -M ${vars.username}@ try-restart magpie.service ||
+        export XDG_RUNTIME_DIR="/run/user/$(${lib.getExe' pkgs.coreutils "id"} -u)"
+        ${lib.getExe' config.systemd.package "systemctl"} --user try-restart magpie.service ||
           echo "magpie-user-restart: user manager unavailable" >&2
       '';
-      serviceConfig = {
+      serviceConfig = hardening.mkDefaults hardening.service // {
         Type = "oneshot";
-        NoNewPrivileges = true;
-        PrivateTmp = true;
-        ProtectHome = true;
-        ProtectSystem = "strict";
+        User = config.users.users.${vars.username}.name;
+        PrivateNetwork = true;
+        RestrictAddressFamilies = [ "AF_UNIX" ];
+        # 互動式使用者帳號須關閉 RemoveIPC,以免單元結束時清空其工作階段 IPC。
+        RemoveIPC = false;
       };
     };
 
@@ -161,6 +164,7 @@ in
         RestartMaxDelaySec = "1min";
         NoNewPrivileges = true;
         UMask = "0077";
+        PrivateTmp = true;
         EnvironmentFile = [ config.sops.secrets."magpie/env".path ];
         Environment =
           lib.optional (cfg.address != null) "MAGPIE_ADDR=${cfg.address}"

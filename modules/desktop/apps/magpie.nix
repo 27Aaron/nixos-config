@@ -28,8 +28,14 @@ in
         ExecStart = "${lib.getExe magpie} tray";
         Restart = "on-failure";
         RestartSec = 3;
+        RestartSteps = 5;
+        RestartMaxDelaySec = "1min";
         NoNewPrivileges = true;
         UMask = "0077";
+        LockPersonality = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        SystemCallArchitectures = "native";
       };
 
       Install.WantedBy = [ "graphical-session.target" ];
