@@ -6,6 +6,12 @@
 let
   cfg = config.desktop'.noctalia-greeter;
   cursor = config.desktop'.cursor;
+  greeterUser = config.services.greetd.settings.default_session.user;
+  greeterGroup =
+    let
+      group = config.users.users.${greeterUser}.group or "";
+    in
+    if group != "" then group else "greeter";
 in
 {
   options.desktop'.noctalia-greeter = {
@@ -28,8 +34,8 @@ in
     preservation'.os.directories = [
       {
         directory = "/var/lib/noctalia-greeter";
-        user = "greeter";
-        group = "greeter";
+        user = greeterUser;
+        group = greeterGroup;
         mode = "0750";
       }
     ];
