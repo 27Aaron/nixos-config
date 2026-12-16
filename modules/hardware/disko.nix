@@ -158,122 +158,131 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = cfg.luks.fido2.enable -> cfg.luks.enable;
-        message = "hardware'.disko.luks.fido2.enable requires hardware'.disko.luks.enable.";
-      }
-      {
-        assertion = cfg.luks.tpm2.enable -> cfg.luks.enable;
-        message = "hardware'.disko.luks.tpm2.enable requires hardware'.disko.luks.enable.";
-      }
-      {
-        # 無 Secure Boot 時更換 initrd 不會改變 PCR 7,TPM 仍會釋放金鑰。
-        assertion = cfg.luks.tpm2.enable -> config.hardware'.lanzaboote.enable;
-        message = "hardware'.disko.luks.tpm2.enable requires Secure Boot through hardware'.lanzaboote.";
-      }
-    ];
+  config = lib.mkMerge [
+    {
+      assertions = [
+        {
+          assertion = cfg.luks.enable -> cfg.enable;
+          message = "hardware'.disko.luks.enable requires hardware'.disko.enable.";
+        }
+        {
+          assertion = cfg.luks.fido2.enable -> cfg.luks.enable;
+          message = "hardware'.disko.luks.fido2.enable requires hardware'.disko.luks.enable.";
+        }
+        {
+          assertion = cfg.luks.tpm2.enable -> cfg.luks.enable;
+          message = "hardware'.disko.luks.tpm2.enable requires hardware'.disko.luks.enable.";
+        }
+        {
+          # 無 Secure Boot 時更換 initrd 不會改變 PCR 7,TPM 仍會釋放金鑰。
+          assertion = cfg.luks.tpm2.enable -> config.hardware'.lanzaboote.enable;
+          message = "hardware'.disko.luks.tpm2.enable requires Secure Boot through hardware'.lanzaboote.";
+        }
+      ];
+    }
 
-    # disko 建立的 subvolume 屬於 root;tmpfiles 在 local-fs 之後調整擁有者,免去裝機後手動 chown。
-    # /btr_pool 與 /snapshots 收緊權限(僅 root 或 btrbk 可遍歷),避免繞過各子卷掛載點限制。
-    # ! 規則在 --clean 會被略過,故開機以 R! 清空 /tmp(含隱藏項目),定期清理由 tmp.conf 的 q 規則負責;
-    # R! 僅於 --boot 執行,不影響 switch。
-    systemd.tmpfiles.rules =
-      lib.optional cfg.games.enable "d /games 0700 ${vars.username} users -"
-      ++ lib.optional cfg.snapshots.enable "z /snapshots ${btrPoolAccess} -"
-      ++ [
-        "z /btr_pool ${btrPoolAccess} -"
-        "R! /tmp/{*,.[!.]*,..?*} - - - - -"
+    (lib.mkIf cfg.enable {
+
+      # disko 建立的 subvolume 屬於 root;tmpfiles 在 local-fs 之後調整擁有者,免去裝機後手動 chown。
+      # /btr_pool 與 /snapshots 收緊權限(僅 root 或 btrbk 可遍歷),避免繞過各子卷掛載點限制。
+      # ! 規則在 --clean 會被略過,故開機以 R! 清空 /tmp(含隱藏項目),定期清理由 tmp.conf 的 q 規則負責;
+      # R! 僅於 --boot 執行,不影響 switch。
+      systemd.tmpfiles.rules =
+        lib.optional cfg.games.enable "d /games 0700 ${vars.username} users -"
+        ++ lib.optional cfg.snapshots.enable "z /snapshots ${btrPoolAccess} -"
+        ++ [
+          "z /btr_pool ${btrPoolAccess} -"
+          "R! /tmp/{*,.[!.]*,..?*} - - - - -"
+        ];
+
+      # 磁碟 swap 僅供休眠(執行期走 zram)。amdgpu 凍結時會將 VRAM 搬回系統記憶體,
+      # 預設 image_size(2/5 RAM)易觸發 ENOMEM,設 0 改以盡量寫入 swap。
+      boot.kernel.sysfs.power.image_size = lib.mkIf (cfg.swapSize != null) 0;
+
+      # FIDO2 解鎖需 USB HID 驅動。登記對分割區操作(開機依序嘗試 TPM2、FIDO2、密碼):
+      #   FIDO2: sudo systemd-cryptenroll --fido2-device=auto /dev/disk/by-partlabel/disk-main-luks
+      #   TPM2:  sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
+      # 無鍵盤主機 FIDO2 加 --fido2-with-client-pin=no;無 PIN 的 TPM2 見 WA-022、WA-023 與 SECURITY.md。
+      boot.initrd.availableKernelModules = lib.optionals cfg.luks.fido2.enable [
+        "usbhid"
+        "hid_generic"
       ];
 
-    # 磁碟 swap 僅供休眠(執行期走 zram)。amdgpu 凍結時會將 VRAM 搬回系統記憶體,
-    # 預設 image_size(2/5 RAM)易觸發 ENOMEM,設 0 改以盡量寫入 swap。
-    boot.kernel.sysfs.power.image_size = lib.mkIf (cfg.swapSize != null) 0;
+      disko.devices = {
+        nodev."/" = {
+          fsType = "tmpfs";
+          mountOptions = [
+            "mode=755"
+            "nodev"
+            "nosuid"
+            "size=${cfg.tmpfsSize}"
+          ];
+        };
 
-    # FIDO2 解鎖需 USB HID 驅動。登記對分割區操作(開機依序嘗試 TPM2、FIDO2、密碼):
-    #   FIDO2: sudo systemd-cryptenroll --fido2-device=auto /dev/disk/by-partlabel/disk-main-luks
-    #   TPM2:  sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
-    # 無鍵盤主機 FIDO2 加 --fido2-with-client-pin=no;無 PIN 的 TPM2 見 WA-022、WA-023 與 SECURITY.md。
-    boot.initrd.availableKernelModules = lib.optionals cfg.luks.fido2.enable [
-      "usbhid"
-      "hid_generic"
-    ];
+        disk.main = {
+          type = "disk";
+          inherit (cfg) device;
 
-    disko.devices = {
-      nodev."/" = {
-        fsType = "tmpfs";
-        mountOptions = [
-          "mode=755"
-          "nodev"
-          "nosuid"
-          "size=${cfg.tmpfsSize}"
-        ];
-      };
+          content = {
+            type = "gpt";
+            partitions =
+              lib.optionalAttrs cfg.bios.enable {
+                boot = {
+                  priority = 0;
+                  size = "1M";
+                  type = "EF02";
+                };
+              }
+              // {
+                esp = {
+                  priority = 1;
+                  size = cfg.espSize;
+                  type = "EF00";
+                  content = {
+                    type = "filesystem";
+                    format = "vfat";
+                    mountpoint = "/boot";
+                    extraArgs = [
+                      "-n"
+                      "BOOT"
+                    ];
+                    mountOptions = [ "umask=0077" ];
+                  };
+                };
 
-      disk.main = {
-        type = "disk";
-        inherit (cfg) device;
-
-        content = {
-          type = "gpt";
-          partitions =
-            lib.optionalAttrs cfg.bios.enable {
-              boot = {
-                priority = 0;
-                size = "1M";
-                type = "EF02";
-              };
-            }
-            // {
-              esp = {
-                priority = 1;
-                size = cfg.espSize;
-                type = "EF00";
-                content = {
-                  type = "filesystem";
-                  format = "vfat";
-                  mountpoint = "/boot";
-                  extraArgs = [
-                    "-n"
-                    "BOOT"
-                  ];
-                  mountOptions = [ "umask=0077" ];
+                ${dataPartitionName} = {
+                  priority = 2;
+                  size = "100%";
+                  # 8309 = Linux LUKS; 8300 = Linux filesystem。
+                  type = if cfg.luks.enable then "8309" else "8300";
+                  content =
+                    if cfg.luks.enable then
+                      {
+                        type = "luks";
+                        name = "crypted";
+                        settings = {
+                          allowDiscards = true;
+                          bypassWorkqueues = true;
+                          crypttabExtraOpts = [
+                            "same-cpu-crypt"
+                            "submit-from-crypt-cpus"
+                          ]
+                          ++ lib.optionals cfg.luks.tpm2.enable [ "tpm2-device=auto" ]
+                          ++ lib.optionals cfg.luks.fido2.enable [
+                            "fido2-device=auto"
+                            # 未插金鑰時 2 秒後改以密碼解鎖(預設 30 秒)。
+                            "token-timeout=2"
+                          ];
+                        };
+                        content = btrfs;
+                      }
+                    else
+                      btrfs;
                 };
               };
-
-              ${dataPartitionName} = {
-                priority = 2;
-                size = "100%";
-                # 8309 = Linux LUKS; 8300 = Linux filesystem。
-                type = if cfg.luks.enable then "8309" else "8300";
-                content =
-                  if cfg.luks.enable then
-                    {
-                      type = "luks";
-                      name = "crypted";
-                      settings = {
-                        allowDiscards = true;
-                        bypassWorkqueues = true;
-                        crypttabExtraOpts = [
-                          "same-cpu-crypt"
-                          "submit-from-crypt-cpus"
-                        ]
-                        ++ lib.optionals cfg.luks.tpm2.enable [ "tpm2-device=auto" ]
-                        ++ lib.optionals cfg.luks.fido2.enable [
-                          "fido2-device=auto"
-                          # 未插金鑰時 2 秒後改以密碼解鎖(預設 30 秒)。
-                          "token-timeout=2"
-                        ];
-                      };
-                      content = btrfs;
-                    }
-                  else
-                    btrfs;
-              };
-            };
+          };
         };
       };
-    };
-  };
+    })
+  ];
 }
