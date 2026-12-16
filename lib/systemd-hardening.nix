@@ -22,6 +22,7 @@
     ProtectKernelTunables = true;
     ProtectProc = "invisible";
     ProtectSystem = "strict";
+    # 對專用服務帳號安全;用於互動式登入帳號時須設為 false,避免單元結束清空使用者的 IPC。
     RemoveIPC = true;
     RestrictAddressFamilies = [
       "AF_UNIX"
@@ -37,7 +38,7 @@
     SystemCallErrorNumber = "EPERM";
     SystemCallFilter = [
       "@system-service"
-      "~@clock @cpu-emulation @debug @module @mount @obsolete @privileged @raw-io @reboot @swap"
+      "~@clock @cpu-emulation @debug @module @mount @obsolete @privileged @raw-io @reboot @resources @swap"
     ];
   };
 
