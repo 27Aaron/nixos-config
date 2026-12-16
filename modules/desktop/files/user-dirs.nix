@@ -11,8 +11,6 @@ in
 
   config = lib.mkIf cfg.enable {
     hm'.xdg = {
-      enable = true;
-
       userDirs = {
         enable = true;
         createDirectories = true;
