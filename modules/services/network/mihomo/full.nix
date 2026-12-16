@@ -263,7 +263,7 @@ in
       # UDP/DNS 轉送進 TUN 需 ip_forward(服務受 ProtectKernelTunables 限制無法自設 sysctl)。
       (lib.mkIf cfg.gateway {
         extraInputRules = ''
-          ct status dnat accept
+          meta l4proto tcp ct status dnat accept
         '';
       })
     ];
