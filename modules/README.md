@@ -20,7 +20,7 @@ modules/
 │   ├── files/       # 檔案總管、回收桶、使用者目錄、預設程式
 │   ├── apps/        # 獨立桌面應用程式（1Password、kitty、magpie、seahorse、Telegram）
 │   └── browsers/、editors/、gaming/
-└── profiles/        # 可組合的主機角色預設（desktop、workstation、gaming、server）
+└── profiles/        # 可組合的主機角色預設（基礎角色 desktop/server；疊加層 development/gaming）
 ```
 
 每個目錄都由 `hosts/default.nix` 透過 `lib/default.nix` 的 `listModules` 自動收集，不必手動匯入；子目錄若含 `default.nix`，只載入該檔。

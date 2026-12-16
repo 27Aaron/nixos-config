@@ -7,7 +7,15 @@
 
   profiles' = {
     desktop.enable = true;
-    workstation.enable = true;
+    development.enable = true;
+  };
+
+  desktop' = {
+    # 瀏覽器沙箱不提供 1Password native messaging helper;擴充改用 standalone 模式。
+    chrome.enable = true;
+    firefox.enable = true;
+    seahorse.enable = true;
+    "1password".enable = true;
   };
 
   development' = {
@@ -22,6 +30,7 @@
   services' = {
     magpie.enable = true;
     openssh.rootLogin = true;
+    vnstat.enable = true;
   };
 
   time.timeZone = "Asia/Tokyo";
