@@ -14,9 +14,9 @@ in
   config = lib.mkIf cfg.enable {
     services.avahi = {
       enable = true;
-      # IPv6 主機同時發布 AAAA,兩種 mDNS 解析都開。
+      # 僅在啟用 IPv6 的主機解析 AAAA,避免停用 IPv6 時仍啟用 nss-mdns6。
       nssmdns4 = true;
-      nssmdns6 = true;
+      nssmdns6 = config.networking.enableIPv6;
 
       # publish-addresses 預設為 false,少了會解析不到;disable-user-service-publishing 阻止使用者廣播服務。
       settings.publish = {
