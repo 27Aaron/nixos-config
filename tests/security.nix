@@ -118,6 +118,7 @@ let
   privateSystemDirs = [
     "/etc/NetworkManager/system-connections"
     "/etc/mihomo"
+    "/var/lib/NetworkManager"
     "/var/lib/bluetooth"
     "/var/lib/containers"
     "/var/lib/fail2ban"

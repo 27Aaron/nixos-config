@@ -11,12 +11,14 @@ in
     enable = lib.mkEnableOption "power-profiles-daemon";
   };
 
-  config = {
-    services.power-profiles-daemon.enable = lib.mkIf cfg.enable true;
+  config = lib.mkMerge [
+    (lib.mkIf cfg.enable {
+      services.power-profiles-daemon.enable = true;
+    })
 
     # 依最終服務狀態判斷,上游模組亦可能啟用。
-    preservation'.os.directories = lib.mkIf config.services.power-profiles-daemon.enable [
-      "/var/lib/power-profiles-daemon"
-    ];
-  };
+    (lib.mkIf config.services.power-profiles-daemon.enable {
+      preservation'.os.directories = [ "/var/lib/power-profiles-daemon" ];
+    })
+  ];
 }
