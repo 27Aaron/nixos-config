@@ -16,7 +16,6 @@ in
   dbus.policies = {
     ${appId} = "own";
     "${appId}.*" = "own";
-    "org.freedesktop.DBus" = "talk";
     # dconf 服務僅用於寫入;不開放 ca.desrt.dconf,避免沙箱修改 host 設定。
     "org.freedesktop.Notifications" = "talk";
     "org.kde.StatusNotifierWatcher" = "talk";

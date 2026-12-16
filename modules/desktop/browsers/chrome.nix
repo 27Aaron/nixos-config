@@ -37,11 +37,11 @@ let
         flatpak.appId = "com.google.Chrome";
 
         bubblewrap.bind.rw = [
-          (sloth.mkdir (sloth.concat' sloth.homeDir "/.config/google-chrome"))
-          (sloth.mkdir (sloth.concat' sloth.homeDir "/.cache/google-chrome"))
+          (sloth.mkdir (sloth.concat' sloth.xdgConfigHome "/google-chrome"))
+          (sloth.mkdir (sloth.concat' sloth.xdgCacheHome "/google-chrome"))
           (sloth.mkdir (sloth.concat' sloth.homeDir "/.pki"))
-          (sloth.mkdir (sloth.concat' sloth.homeDir "/.local/share/pki"))
-          (sloth.mkdir (sloth.concat' sloth.homeDir "/Downloads"))
+          (sloth.mkdir (sloth.concat' sloth.xdgDataHome "/pki"))
+          (sloth.mkdir sloth.xdgDownloadDir)
         ];
       };
   };
