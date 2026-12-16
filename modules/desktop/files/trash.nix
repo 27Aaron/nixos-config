@@ -48,10 +48,7 @@ in
         # 資料的寫入權限;它不需要模組、裝置或網路。
         ProtectHome = false;
         ProcSubset = "all";
-        ReadWritePaths = [
-          home
-          "/persistent"
-        ];
+        ReadWritePaths = [ home ] ++ lib.optional config.hardware'.persistence.enable "/persistent";
         RemoveIPC = false;
         RestrictAddressFamilies = [ "AF_UNIX" ];
       };
