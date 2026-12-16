@@ -27,6 +27,8 @@ let
   ];
   isLoopback = host: builtins.elem host loopbackHosts || lib.hasPrefix "127." host;
   webOnLan = !(isLoopback cfg.web.bind);
+  # HTTP 伺服器 --host 不接受帶方括號的 IPv6 字面值。
+  bindHost = lib.removeSuffix "]" (lib.removePrefix "[" cfg.web.bind);
 in
 {
   options.development'.dsh = {
@@ -125,7 +127,7 @@ in
               "web"
               "--no-open"
               "--host"
-              cfg.web.bind
+              bindHost
               "--port"
               (toString cfg.web.port)
             ]
