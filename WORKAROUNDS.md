@@ -30,6 +30,6 @@
 | 編號 | 內容與位置 | 原因 | 移除條件 | 新增日期 |
 |---|---|---|---|---|
 | WA-016 | sops 以使用者 SSH 金鑰解密而非 root 專用金鑰，所有機密共用同一組收件人：[`modules/core/sops.nix`](modules/core/sops.nix)、`nix-secrets` 的 `.sops.yaml` | 簡化金鑰管理。 | 整理 `nix-secrets` 時重新檢討。 | 2026-10-22 |
-| WA-021 | 擁有者加入 `gamemode` 群組：[`modules/desktop/game/gamemode.nix`](modules/desktop/game/gamemode.nix) | GameMode 調整輔助程式需要此群組權限。 | 停用 GameMode 或其不再需要群組授權。 | 2026-10-22 |
+| WA-021 | 擁有者加入 `gamemode` 群組：[`modules/desktop/gaming/gamemode.nix`](modules/desktop/gaming/gamemode.nix) | GameMode 調整輔助程式需要此群組權限。 | 停用 GameMode 或其不再需要群組授權。 | 2026-10-22 |
 | WA-022 | selene 的 TPM2 金鑰未設 PIN，開機自動解鎖磁碟：[`hosts/selene/storage.nix`](hosts/selene/storage.nix)，登記指令見 [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 開機免輸入 PIN。風險由三項機制抵銷：Secure Boot 防竄改、開機不自動登入、Noctalia 睡眠／休眠前鎖定（`[lockscreen].lock_before_suspend` 預設 `true`，於 UI 管理）。 | selene 啟用自動登入或停用睡眠前鎖定時重新檢討。 | 2026-10-23 |
 | WA-023 | hermes 的 TPM2 金鑰未設 PIN，開機自動解鎖磁碟：[`hosts/hermes/storage.nix`](hosts/hermes/storage.nix)，登記指令見 [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 開機免輸入 PIN。風險由三項機制抵銷：Secure Boot 防竄改、開機不自動登入、Noctalia 睡眠／休眠前鎖定（`[lockscreen].lock_before_suspend` 預設 `true`，於 UI 管理）。 | hermes 啟用自動登入或停用睡眠前鎖定時重新檢討。 | 2026-10-23 |

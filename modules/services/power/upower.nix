@@ -4,10 +4,10 @@
   ...
 }:
 let
-  cfg = config.desktop'.upower;
+  cfg = config.services'.upower;
 in
 {
-  options.desktop'.upower = {
+  options.services'.upower = {
     enable = lib.mkEnableOption "UPower power management daemon";
   };
 

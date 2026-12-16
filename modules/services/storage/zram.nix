@@ -46,8 +46,7 @@ in
     zramSwap = {
       enable = true;
       priority = lib.mkDefault 100;
-      memoryPercent = cfg.memoryPercent;
-      memoryMax = cfg.memoryMax;
+      inherit (cfg) memoryPercent memoryMax;
     };
   };
 }

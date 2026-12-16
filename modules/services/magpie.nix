@@ -74,7 +74,7 @@ in
         message = "services'.magpie.address must be host:port.";
       }
       {
-        assertion = !cfg.web.enable || cfg.web.port >= 1024;
+        assertion = cfg.web.enable -> cfg.web.port >= 1024;
         message = "services'.magpie.web.port must be 1024 or above; privileged ports would require lowering net.ipv4.ip_unprivileged_port_start for the whole system.";
       }
     ];
@@ -103,7 +103,7 @@ in
       description = "Restart the magpie user service after its env file changes";
       wantedBy = [ "multi-user.target" ];
       script = ''
-        ${config.systemd.package}/bin/systemctl --user -M ${vars.username}@ try-restart magpie.service ||
+        ${lib.getExe' config.systemd.package "systemctl"} --user -M ${vars.username}@ try-restart magpie.service ||
           echo "magpie-user-restart: user manager unavailable" >&2
       '';
       serviceConfig = {

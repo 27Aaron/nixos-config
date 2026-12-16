@@ -15,7 +15,7 @@
 
   hm' = {
     home = {
-      username = vars.username;
+      inherit (vars) username;
       homeDirectory = config.users.users.${vars.username}.home;
 
       stateVersion = vars.homeStateVersion;

@@ -11,7 +11,7 @@
 
     fonts.enable = true;
     theme.enable = true;
-    pointer-cursor.enable = true;
+    cursor.enable = true;
     pipewire.enable = true;
     kitty.enable = true;
 
@@ -21,15 +21,14 @@
     trash.enable = true;
 
     fcitx5.enable = true;
-
-    power-profiles-daemon.enable = true;
-    upower.enable = true;
   };
 
   services' = {
     avahi.enable = true;
     networkmanager.enable = true;
     openssh.enable = true;
+    power-profiles-daemon.enable = true;
+    upower.enable = true;
   };
 
   time.timeZone = "Asia/Tokyo";

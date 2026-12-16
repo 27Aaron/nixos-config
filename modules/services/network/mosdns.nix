@@ -75,7 +75,7 @@ let
     if [ -f "${changedFlag}" ] && [ ! -L "${changedFlag}" ]; then
       ${pkgs.coreutils}/bin/rm -f "${changedFlag}"
       echo "mosdns-rules: rules changed, restarting mosdns"
-      ${config.systemd.package}/bin/systemctl try-restart mosdns.service
+      ${lib.getExe' config.systemd.package "systemctl"} try-restart mosdns.service
     fi
   '';
 
@@ -235,6 +235,31 @@ let
       }
     ];
   };
+
+  commonServiceConfig = {
+    User = "mosdns";
+    Group = "mosdns";
+    CapabilityBoundingSet = [ "" ];
+    NoNewPrivileges = true;
+    PrivateTmp = true;
+    PrivateDevices = true;
+    ProtectHome = true;
+    ProtectSystem = "strict";
+    ProtectKernelTunables = true;
+    ProtectKernelModules = true;
+    ProtectKernelLogs = true;
+    ProtectControlGroups = true;
+    ProtectClock = true;
+    ProtectHostname = true;
+    ReadWritePaths = [ stateDir ];
+    RestrictNamespaces = true;
+    RestrictRealtime = true;
+    RestrictSUIDSGID = true;
+    LockPersonality = true;
+    MemoryDenyWriteExecute = true;
+    SystemCallArchitectures = "native";
+    UMask = "0027";
+  };
 in
 {
   options.services'.mosdns = {
@@ -265,37 +290,15 @@ in
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
-      serviceConfig = {
-        User = "mosdns";
-        Group = "mosdns";
+      serviceConfig = commonServiceConfig // {
         ExecStartPre = ensureRules;
         ExecStart = "${lib.getExe pkgs.mosdns} start -c ${pkgs.writeText "mosdns-config.yaml" mosdnsConfig}";
         Restart = "on-failure";
         RestartSec = "5s";
-        CapabilityBoundingSet = [ "" ];
-        NoNewPrivileges = true;
-        PrivateTmp = true;
-        PrivateDevices = true;
-        ProtectHome = true;
-        ProtectSystem = "strict";
-        ProtectKernelTunables = true;
-        ProtectKernelModules = true;
-        ProtectKernelLogs = true;
-        ProtectControlGroups = true;
-        ProtectClock = true;
-        ProtectHostname = true;
-        ReadWritePaths = [ stateDir ];
         RestrictAddressFamilies = [
           "AF_INET"
           "AF_INET6"
         ];
-        RestrictNamespaces = true;
-        RestrictRealtime = true;
-        RestrictSUIDSGID = true;
-        LockPersonality = true;
-        MemoryDenyWriteExecute = true;
-        SystemCallArchitectures = "native";
-        UMask = "0027";
       };
     };
 
@@ -304,38 +307,16 @@ in
       description = "Update mosdns rule files (geosite/geoip)";
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
-      serviceConfig = {
+      serviceConfig = commonServiceConfig // {
         Type = "oneshot";
-        User = "mosdns";
-        Group = "mosdns";
         ExecStart = updateRules;
         # ExecStartPost 只在 ExecStart 成功時執行;部分下載失敗仍須依已寫入的規則重啟。
         ExecStopPost = "+${restartIfChanged}";
-        CapabilityBoundingSet = [ "" ];
-        NoNewPrivileges = true;
-        PrivateTmp = true;
-        PrivateDevices = true;
-        ProtectHome = true;
-        ProtectSystem = "strict";
-        ProtectKernelTunables = true;
-        ProtectKernelModules = true;
-        ProtectKernelLogs = true;
-        ProtectControlGroups = true;
-        ProtectClock = true;
-        ProtectHostname = true;
-        ReadWritePaths = [ stateDir ];
         RestrictAddressFamilies = [
           "AF_INET"
           "AF_INET6"
           "AF_UNIX"
         ];
-        RestrictNamespaces = true;
-        RestrictRealtime = true;
-        RestrictSUIDSGID = true;
-        LockPersonality = true;
-        MemoryDenyWriteExecute = true;
-        SystemCallArchitectures = "native";
-        UMask = "0027";
       };
     };
 

@@ -64,15 +64,15 @@ in
     {
       assertions = [
         {
-          assertion = !cfg.web.enable || cfg.enable;
+          assertion = cfg.web.enable -> cfg.enable;
           message = "development'.dsh.web runs the dsh package; enable development'.dsh too.";
         }
         {
-          assertion = !cfg.web.enable || cfg.web.port >= 1024;
+          assertion = cfg.web.enable -> cfg.web.port >= 1024;
           message = "development'.dsh.web.port must be 1024 or above; privileged ports would require lowering net.ipv4.ip_unprivileged_port_start for the whole system.";
         }
         {
-          assertion = !cfg.web.enable || !(builtins.elem cfg.web.bind wildcardHosts);
+          assertion = cfg.web.enable -> !(builtins.elem cfg.web.bind wildcardHosts);
           message = "development'.dsh.web.bind must be a concrete local address, not a wildcard.";
         }
       ];

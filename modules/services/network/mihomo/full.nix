@@ -281,7 +281,7 @@ in
         message = "services'.mihomo.port and controllerPort must differ.";
       }
       {
-        assertion = !cfg.gateway || cfg.tun.enable;
+        assertion = cfg.gateway -> cfg.tun.enable;
         message = "services'.mihomo.gateway requires tun.enable";
       }
     ];

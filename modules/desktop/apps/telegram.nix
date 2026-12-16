@@ -7,21 +7,12 @@
 }:
 let
   cfg = config.desktop'.telegram;
+  nixpak = import ../../../lib/nixpak { inherit inputs pkgs; };
 
-  mkNixPak = inputs.nixpak.lib.nixpak {
-    inherit (pkgs) lib;
-    inherit pkgs;
-  };
-
-  sandboxed = mkNixPak {
+  sandboxed = nixpak.mkGuiApp {
     config =
       { sloth, ... }:
       {
-        imports = [
-          ../../lib/nixpak/gui.nix
-          ../../lib/nixpak/network.nix
-        ];
-
         app.package = pkgs.telegram-desktop;
         app.binPath = "bin/Telegram";
         flatpak.appId = "org.telegram.desktop";
@@ -39,7 +30,7 @@ in
 
   config = lib.mkIf cfg.enable {
     # env 將桌面捷徑與 D-Bus 服務檔的執行檔替換為沙箱版本。
-    hm'.home.packages = [ sandboxed.config.env ];
+    hm'.home.packages = [ sandboxed ];
 
     # 工作階段與設定(tdata 等同帳號登入權限)。
     preservation'.user.directories = [
