@@ -24,7 +24,7 @@
 | 監控端點只對 tailnet 開放，不對其他網路開放 | [`modules/services/monitoring/node-exporter.nix`](modules/services/monitoring/node-exporter.nix) | `firewall` |
 | magpie 的環境金鑰由 sops 以 `0400` 解密；網頁介面只用非特權埠，hydra 對外的 80 由 nftables redirect 轉入 | [`modules/services/magpie.nix`](modules/services/magpie.nix)、[`hosts/hydra/network.nix`](hosts/hydra/network.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
 | dsh 網頁介面僅綁定指定位址（selene 為區網），開埠列入防火牆清單；API key 隨 `0700` 的 `~/.dsh` 持久化 | [`modules/development/agents/dsh.nix`](modules/development/agents/dsh.nix) | `firewall`、`private-state` |
-| 憑證與私鑰檔案、歷史紀錄目錄以 `0700` / `0600` 持久化，服務的 systemd `StateDirectoryMode` 不會在啟動時放寬 | 各模組的 `preservation'` 項目與 `systemd.services.*.serviceConfig.StateDirectoryMode` | `private-state`、`state-directory-modes` |
+| 憑證與私鑰檔案、歷史紀錄目錄以 `0700` / `0600` 持久化，服務的 systemd `StateDirectoryMode`／`ConfigurationDirectoryMode` 不會在啟動時放寬 | 各模組的 `preservation'` 項目與 `systemd.services.*.serviceConfig.{State,Configuration}DirectoryMode` | `private-state`、`state-directory-modes` |
 | 登入帳號不在 `podman`、`docker` 群組，不開放 `/run/docker.sock` | [`modules/services/podman.nix`](modules/services/podman.nix) | `container-socket` |
 | rootful 容器發布的埠不接受外部連線；rootless 的埠受一般防火牆規則管制 | [`modules/services/podman.nix`](modules/services/podman.nix) | `podman-published` |
 | btrbk 依賴 sudo 期間 `execWheelOnly` 保持關閉 | [`modules/services/storage/btrbk.nix`](modules/services/storage/btrbk.nix) | `btrbk-sudo` |

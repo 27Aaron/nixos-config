@@ -689,7 +689,7 @@ in
       };
     };
 
-  # systemd StateDirectory 啟動時會重設目錄權限,覆蓋 preservation 宣告。
+  # systemd StateDirectory 與 ConfigurationDirectory 啟動時會重設目錄權限,覆蓋 preservation 宣告。
   state-directory-modes =
     { config, ... }:
     let
@@ -701,7 +701,12 @@ in
           )
         );
 
-      normalisePath = dir: if lib.hasPrefix "/" dir then dir else "/var/lib/${dir}";
+      normalisePath =
+        prefix: dir:
+        let
+          base = builtins.head (lib.splitString ":" dir);
+        in
+        if lib.hasPrefix "/" base then base else "${prefix}/${base}";
 
       isPrivatePath = path: lib.any (p: path == p || lib.hasPrefix "${p}/" path) privateSystemDirs;
 
@@ -712,7 +717,7 @@ in
         in
         if lib.hasPrefix "0" s then s else "0${s}";
 
-      services = lib.filterAttrs (
+      stateServices = lib.filterAttrs (
         name: service:
         let
           cfg = service.serviceConfig;
@@ -720,16 +725,33 @@ in
         in
         service.enable
         && (
-          lib.any (dir: isPrivatePath (normalisePath dir)) stateDirectories
+          lib.any (dir: isPrivatePath (normalisePath "/var/lib" dir)) stateDirectories
           || ((packagedStateServices ? ${name}) && isPrivatePath packagedStateServices.${name})
         )
       ) config.systemd.services;
+
+      configServices = lib.filterAttrs (
+        _: service:
+        let
+          cfg = service.serviceConfig;
+          configDirectories = toList (cfg.ConfigurationDirectory or "");
+        in
+        service.enable && lib.any (dir: isPrivatePath (normalisePath "/etc" dir)) configDirectories
+      ) config.systemd.services;
     in
     {
-      expr = lib.mapAttrs (
-        _: service: normaliseMode (service.serviceConfig.StateDirectoryMode or "0755")
-      ) services;
-      expected = lib.mapAttrs (_: _: "0700") services;
+      expr = {
+        state = lib.mapAttrs (
+          _: service: normaliseMode (service.serviceConfig.StateDirectoryMode or "0755")
+        ) stateServices;
+        configuration = lib.mapAttrs (
+          _: service: normaliseMode (service.serviceConfig.ConfigurationDirectoryMode or "0755")
+        ) configServices;
+      };
+      expected = {
+        state = lib.mapAttrs (_: _: "0700") stateServices;
+        configuration = lib.mapAttrs (_: _: "0700") configServices;
+      };
     };
 
   # TPM2 無 PIN 主機不得自動登入;睡眠前鎖定由 Noctalia 設定。
