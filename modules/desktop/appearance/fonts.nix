@@ -47,7 +47,11 @@ in
           theme.fonts.ui
           theme.fonts.uiFallback
         ];
-        monospace = [ theme.fonts.mono ];
+        monospace = [
+          theme.fonts.mono
+          theme.fonts.ui
+          theme.fonts.uiFallback
+        ];
         emoji = [ theme.fonts.emoji ];
       };
     };
