@@ -12,8 +12,10 @@ in
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
       services.gnome.gnome-keyring.enable = true;
+    })
 
-      # gnome-keyring.portal 標示 UseIn=gnome,Umbriel 桌面需明確指定 Secret 後端。
+    # gnome-keyring.portal 標示 UseIn=gnome,Umbriel 桌面需明確指定 Secret 後端。
+    (lib.mkIf (cfg.enable && config.programs.umbriel.enable) {
       xdg.portal.config.umbriel."org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
     })
 

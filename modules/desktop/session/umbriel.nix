@@ -14,6 +14,19 @@ in
   config = lib.mkIf cfg.enable {
     programs.umbriel.enable = true;
 
+    # /etc/xdg/xdg-desktop-portal/umbriel-portals.conf 會整份遮蔽上游預設檔且不合併;
+    # 其他模組寫入 Secret 等後端時,須保留上游的 default 與 FileChooser 設定。
+    xdg.portal.config.umbriel = {
+      default = lib.mkDefault [
+        "umbriel"
+        "gtk"
+      ];
+      "org.freedesktop.impl.portal.FileChooser" = lib.mkDefault [
+        "luciole"
+        "gtk"
+      ];
+    };
+
     # 設定由使用者直接編輯,不由 Nix 生成。
     preservation'.user.directories = [
       ".config/umbriel"
