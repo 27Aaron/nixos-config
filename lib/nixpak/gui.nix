@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   sloth,
   ...
 }:
@@ -40,7 +41,8 @@ in
     dieWithParent = true;
 
     # 只帶程式需要的環境變數;host 的 PATH、DISPLAY、SSH/GPG agent 與
-    # D-Bus 位址都不進沙箱。locale、TZ 與 Qt 主題變數由 session 傳入。
+    # D-Bus 位址都不進沙箱。不傳 TZ(空字串在 glibc 下會強制切到 UTC,改讀 /etc/localtime),
+    # 亦不把 Wayland 原生輸入法刻意留空的 IM 變數強制設成空字串。
     clearEnv = true;
     env = {
       HOME = sloth.homeDir;
@@ -53,6 +55,8 @@ in
       XDG_SESSION_TYPE = "wayland";
       XDG_CURRENT_DESKTOP = sloth.envOr "XDG_CURRENT_DESKTOP" "umbriel";
       WAYLAND_DISPLAY = sloth.envOr "WAYLAND_DISPLAY" "wayland-0";
+      TZDIR = sloth.envOr "TZDIR" "/etc/zoneinfo";
+      LOCALE_ARCHIVE = "${pkgs.glibcLocales}/lib/locale/locale-archive";
       # 沙箱裡沒有 X11 socket,Qt 只能走 Wayland。
       QT_QPA_PLATFORM = "wayland";
       # Chromium 系包裝器靠這個變數加 Wayland 旗標;沙箱沒有 X11 socket。
@@ -73,15 +77,10 @@ in
       "LC_MONETARY"
       "LC_NUMERIC"
       "LC_TIME"
-      "TZ"
-      "TZDIR"
       "QT_QPA_PLATFORMTHEME"
       "QT_STYLE_OVERRIDE"
       "QT_PLUGIN_PATH"
-      "QT_IM_MODULE"
       "QT_WAYLAND_DISABLE_WINDOWDECORATION"
-      "GTK_IM_MODULE"
-      "XMODIFIERS"
       "XCURSOR_THEME"
       "XCURSOR_SIZE"
       "NO_AT_BRIDGE"
