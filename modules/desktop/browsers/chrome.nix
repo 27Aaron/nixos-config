@@ -18,7 +18,13 @@ let
   ];
 
   chrome = pkgs.google-chrome.override {
-    commandLineArgs = "--enable-features=${enabledFeatures}";
+    commandLineArgs = lib.concatStringsSep " " (
+      [ "--enable-features=${enabledFeatures}" ]
+      ++ lib.optionals config.desktop'.fcitx5.enable [
+        "--enable-wayland-ime"
+        "--wayland-text-input-version=3"
+      ]
+    );
   };
 
   sandboxed = nixpak.mkGuiApp {
