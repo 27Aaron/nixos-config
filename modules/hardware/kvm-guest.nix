@@ -62,11 +62,11 @@ in
           "virtiofs"
         ];
         # 保留 virtio_balloon 讓 Proxmox 回報記憶體用量;宿主回收量由 PVE 的 balloon 下限控制。
+        # 無頭 VM 在 stage-1 不需 virtio_gpu(會拉入 DRM/KMS/TTM 增大 initrd)。
         kernelModules = [
           "virtio_balloon"
           "virtio_console"
           "virtio_rng"
-          "virtio_gpu"
         ];
       };
     };
