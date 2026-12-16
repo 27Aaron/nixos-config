@@ -29,7 +29,10 @@ in
     # 保留 direnv 與 uv 的快取、資料及工具執行檔,避免重開機後重新抓取或遺失。
     preservation'.user.directories = [
       ".local/bin"
-      ".local/share/direnv"
+      {
+        directory = ".local/share/direnv";
+        mode = "0700";
+      }
       ".local/share/uv"
       ".cache/uv"
     ];

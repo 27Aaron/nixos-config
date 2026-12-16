@@ -21,7 +21,10 @@
   };
 
   preservation'.user.directories = [
-    ".config/fish"
+    {
+      directory = ".config/fish";
+      mode = "0700";
+    }
     {
       directory = ".local/share/fish";
       mode = "0700";

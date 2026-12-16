@@ -41,7 +41,10 @@
   nixpkgs.config.allowUnfree = lib.mkDefault true;
 
   preservation'.user.directories = [
-    ".local/share/nix"
+    {
+      directory = ".local/share/nix";
+      mode = "0700";
+    }
     ".local/state/nix/profiles"
   ];
 }

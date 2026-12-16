@@ -31,6 +31,7 @@ in
       map
         (directory: {
           inherit directory;
+          mode = "0700";
           mountOptions = [ "x-gvfs-trash" ];
         })
         [

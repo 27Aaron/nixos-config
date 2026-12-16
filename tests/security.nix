@@ -86,12 +86,18 @@ let
     ".cache/zsh"
     ".cargo"
     ".config/Code"
+    ".config/fish"
     ".config/zed"
     ".local/share/atuin"
+    ".local/share/direnv"
     ".local/share/fish"
+    ".local/share/nix"
     ".local/share/zed"
     ".local/share/zoxide"
+    ".local/state/lazygit"
     ".local/state/zsh"
+    ".vscode"
+    ".vscode-shared"
     "nixos-config"
 
     # AI 工具
@@ -123,6 +129,12 @@ let
     ".local/state/luciole"
     ".local/state/noctalia"
     ".local/state/wireplumber"
+    "Desktop"
+    "Documents"
+    "Downloads"
+    "Music"
+    "Pictures"
+    "Videos"
 
     # 遊戲與容器
     ".config/containers/networks"

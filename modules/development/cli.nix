@@ -68,7 +68,10 @@ in
         directory = ".gnupg";
         mode = "0700";
       }
-      ".local/state/lazygit"
+      {
+        directory = ".local/state/lazygit";
+        mode = "0700";
+      }
 
       # nh 從固定路徑讀取 flake,僅於工作站持久化倉庫與 eval 快取。
       {

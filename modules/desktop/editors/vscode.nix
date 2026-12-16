@@ -58,8 +58,14 @@ in
         directory = ".config/Code";
         mode = "0700";
       }
-      ".vscode"
-      ".vscode-shared"
+      {
+        directory = ".vscode";
+        mode = "0700";
+      }
+      {
+        directory = ".vscode-shared";
+        mode = "0700";
+      }
     ];
   };
 }
