@@ -13,8 +13,10 @@ Proxmox 上的 NixOS 虛擬機，作為家用實驗室主機：magpie 提供 AI 
 
 ## 服務
 
-- **magpie**：網頁介面 `http://10.10.10.254`，環境金鑰由 sops 提供。
-- **mihomo-lite**：混合代理埠 `7890` 與 zashboard（`9090`）對區網開放；設定檔僅在首次部署時初始化，之後直接編輯 `/etc/mihomo/config.yaml`。
+- **magpie**：網頁介面 `http://10.10.10.254`（`3430/tcp` 僅 eth0 開放，80 經 nftables 轉入），環境金鑰由 sops 提供。
+- **mihomo-lite**：混合代理埠 `7890` 與 zashboard（`9090`）僅 eth0 開放；設定檔僅在首次部署時初始化，之後直接編輯 `/etc/mihomo/config.yaml`。
+- **Claude Code**：透過 `development'.claude-code` 提供 CLI 代理。
+- **SSH**：`233/tcp`，僅公鑰登入。
 
 ## 部署
 

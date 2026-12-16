@@ -14,9 +14,10 @@ in
       type = lib.types.port;
       default = 3000;
       description = ''
-        Web UI port. Passed via `--web-addr 0.0.0.0:<port>` (overrides the
-        config file) and opened in the firewall. Select all interfaces and
-        this port in the first-run wizard.
+        Web UI port. Passed via `--web-addr` (`[::]:<port>` when IPv6 is
+        enabled, `0.0.0.0:<port>` otherwise; overrides the config file) and
+        opened in the firewall. Select all interfaces and this port in the
+        first-run wizard.
       '';
     };
 
