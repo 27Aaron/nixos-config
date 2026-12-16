@@ -37,6 +37,12 @@ in
     # 不持久化 ~/.local/share/Trash:回收桶須與檔案同檔案系統,bind 至持久卷會導致
     # 家目錄頂層檔案無法刪除。持久目錄內的刪除檔進各自的 .Trash-$uid,由 desktop'.trash 定期清理。
     preservation'.user.directories = [
+      # Luciole 書籤共用 ~/.config/gtk-3.0/bookmarks 並以原子替換寫入,
+      # 無法單檔 bind mount,持久化整個目錄。
+      {
+        directory = ".config/gtk-3.0";
+        mode = "0700";
+      }
       {
         directory = ".config/luciole";
         mode = "0700";

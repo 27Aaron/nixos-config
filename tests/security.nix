@@ -97,6 +97,7 @@ let
     ".cache/noctalia"
     ".cache/thumbnails"
     ".config/dconf"
+    ".config/gtk-3.0"
     ".config/luciole"
     ".config/noctalia"
     ".config/pulse"
@@ -600,10 +601,7 @@ in
         ProtectHome = false;
         ProcSubset = "all";
         CapabilityBoundingSet = [ "" ];
-        ReadWritePaths = [
-          user.home
-          "/persistent"
-        ];
+        ReadWritePaths = [ user.home ] ++ lib.optional config.hardware'.persistence.enable "/persistent";
         RestrictAddressFamilies = [ "AF_UNIX" ];
         RemoveIPC = false;
       };
