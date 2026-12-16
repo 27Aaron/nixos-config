@@ -25,7 +25,7 @@ let
       mountOptions = btrfsOptions;
     };
 
-    # /tmp 放磁碟以免大檔撐滿根 tmpfs,開機由 cleanOnBoot 清空。
+    # /tmp 放磁碟以免大檔撐滿根 tmpfs,開機清空並由 tmp.conf 依齡清理。
     "@tmp" = {
       mountpoint = "/tmp";
       mountOptions = btrfsOptions ++ [
@@ -162,11 +162,11 @@ in
       }
     ];
 
-    boot.tmp.cleanOnBoot = true;
-
     # disko 建立的 subvolume 屬於 root;tmpfiles 在 local-fs 之後調整擁有者,免去裝機後手動 chown。
-    systemd.tmpfiles.rules = lib.mkIf cfg.games.enable [
-      "d /games 0700 ${vars.username} users -"
+    # ! 規則在 --clean 會被略過,故開機以 R! 清空 /tmp(含隱藏項目),定期清理由 tmp.conf 的 q 規則負責;
+    # R! 僅於 --boot 執行,不影響 switch。
+    systemd.tmpfiles.rules = lib.optional cfg.games.enable "d /games 0700 ${vars.username} users -" ++ [
+      "R! /tmp/{*,.[!.]*,..?*} - - - - -"
     ];
 
     # 磁碟 swap 僅供休眠(執行期走 zram)。amdgpu 凍結時會將 VRAM 搬回系統記憶體,

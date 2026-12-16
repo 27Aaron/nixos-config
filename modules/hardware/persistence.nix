@@ -67,6 +67,9 @@ in
       };
     };
 
+    # preservation 為 /var/tmp 產生 d 規則;補上 Age 讓 systemd-tmpfiles-clean 定期清理。
+    systemd.tmpfiles.settings.preservation."/var/tmp".d.age = "30d";
+
     preservation'.os = {
       directories = [
         {
@@ -114,13 +117,12 @@ in
       # Managed by Preservation.
     '';
 
-    # 上游 tmp.conf 的 q 規則與 boot.tmp.cleanOnBoot/本模組的 D! 重複,
-    # systemd-nspawn.conf 的 Q /var/lib/machines 與持久化目錄的 d 重複;見 WA-027。
-    environment.etc."tmpfiles.d/tmp.conf" = lib.mkIf config.boot.tmp.cleanOnBoot {
-      text = ''
-        # Managed by NixOS boot-time cleanup.
-      '';
-    };
+    # 上游 tmp.conf 的 q /var/tmp 與 preservation 的 d 重複;保留 q /tmp 的定期清理,
+    # /var/tmp 改由上述帶 Age 的規則清理。見 WA-027。
+    environment.etc."tmpfiles.d/tmp.conf".text = ''
+      # /var/tmp is managed by preservation's /var/tmp rule.
+      q /tmp 1777 root root 10d
+    '';
     environment.etc."tmpfiles.d/systemd-nspawn.conf".text = ''
       # Managed by NixOS modules; /var/lib/machines is created by preservation.
       R! /var/lib/machines/.#*
@@ -129,9 +131,10 @@ in
       L? /run/systemd/io.systemd.MountFileSystem - - - - /run/host/io.systemd.MountFileSystem
     '';
 
-    # 持久卷上的 /var/tmp 於開機清空(systemd 預設僅清 30 天前檔案)。
+    # ! 規則在 --clean 會被略過,故開機以 R! 清空 /var/tmp(含隱藏項目),定期清理由 preservation 的 Age 負責;
+    # R! 僅於 --boot 執行,不影響 switch。
     systemd.tmpfiles.rules = [
-      "D! /var/tmp 1777 root root"
+      "R! /var/tmp/{*,.[!.]*,..?*} - - - - -"
     ];
 
     # bind mount 下 systemd-machine-id-commit 必然失敗,予以抑制。
