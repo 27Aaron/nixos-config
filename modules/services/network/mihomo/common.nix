@@ -128,7 +128,10 @@ in
       keep-alive-idle = 30;
       keep-alive-interval = 15;
       external-controller =
-        if allowLan then "0.0.0.0:${toString controllerPort}" else "127.0.0.1:${toString controllerPort}";
+        if allowLan then
+          if ipv6 then "[::]:${toString controllerPort}" else "0.0.0.0:${toString controllerPort}"
+        else
+          "127.0.0.1:${toString controllerPort}";
       inherit secret;
       profile.store-selected = true;
       profile.store-fake-ip = tun.enable;
