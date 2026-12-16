@@ -1,5 +1,6 @@
 {
   documentation = {
+    enable = false;
     man.enable = false;
     nixos.enable = false;
     doc.enable = false;
