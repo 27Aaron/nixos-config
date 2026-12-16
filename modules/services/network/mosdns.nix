@@ -173,7 +173,8 @@ let
           { exec = "$remote_forward"; }
         ];
       }
-      # 查中國上游,無 CN IP 則丟棄並觸發 fallback 第二路(遠端 DoH)。
+      # 查中國上游,僅在 A/AAAA 查詢有實際位址回應且無 CN IP 時丟棄並觸發 fallback 第二路(遠端 DoH);
+      # 非 IP 查詢與 NXDOMAIN 不受此檢驗。
       {
         tag = "china_verify_seq";
         type = "sequence";
@@ -181,7 +182,11 @@ let
           { exec = "prefer_ipv4"; }
           { exec = "$china_forward"; }
           {
-            matches = [ "!resp_ip $cn_ip" ];
+            matches = [
+              "qtype 1 28"
+              "has_wanted_ans"
+              "!resp_ip $cn_ip"
+            ];
             exec = "drop_resp";
           }
         ];
