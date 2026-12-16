@@ -7,8 +7,6 @@
 let
   cfg = config.desktop'.fcitx5;
   theme = config.desktop'.theme;
-
-  mellow-themes = "${pkgs.fcitx5-mellow-themes}/share/fcitx5/themes";
 in
 {
   options.desktop'.fcitx5 = {
@@ -25,6 +23,7 @@ in
         addons = [
           pkgs.fcitx5-gtk
           pkgs.qt6Packages.fcitx5-qt
+          pkgs.fcitx5-mellow-themes
           (pkgs.fcitx5-rime.override {
             rimeDataPkgs = [ pkgs.rime-ice ];
           })
@@ -61,12 +60,6 @@ in
       };
     };
 
-    # 僅連結主題目錄,維持資料目錄可寫以保存詞庫。
-    hm'.xdg.dataFile = {
-      "fcitx5/themes/mellow-wechat".source = "${mellow-themes}/mellow-wechat";
-      "fcitx5/themes/mellow-wechat-dark".source = "${mellow-themes}/mellow-wechat-dark";
-    };
-
     hm'.xdg.dataFile."fcitx5/rime/default.custom.yaml".text = ''
       patch:
         __include: rime_ice_suggestion:/
@@ -74,7 +67,7 @@ in
           - schema: rime_ice
     '';
 
-    # 只持久化資料目錄(Rime 詞庫、主題連結)。Nix 宣告的設定位於
+    # 只持久化資料目錄(Rime 詞庫)。Nix 宣告的設定位於
     # /etc/xdg/fcitx5;持久化 .config/fcitx5 會讓 UI 寫回的值長期蓋過宣告。
     preservation'.user.directories = [
       {
