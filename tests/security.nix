@@ -18,29 +18,27 @@ let
       };
     };
     charon = {
-      tcp = [
-        233
+      tcp = [ 233 ];
+      udp = [ 5353 ];
+      interfaces.eth0.tcp = [
         7890
         9090
       ];
-      udp = [ 5353 ];
       # mihomo 的 auto-redirect 把閘道客戶端的 TCP 轉進本機臨時埠。
-      rules = [ "meta l4proto tcp ct status dnat accept" ];
+      rules = [ ''iifname "eth0" meta l4proto tcp ct status dnat accept'' ];
     };
     hermes = {
       tcp = [ 233 ];
       udp = [ 5353 ];
     };
     hydra = {
-      tcp = [
-        233
-        # magpie 監聽 3430;80 由 nftables redirect 轉入,轉入後仍經 input 過濾。
+      tcp = [ 233 ];
+      udp = [ 5353 ];
+      # magpie 監聽 3430(80 由 nftables redirect 轉入,轉入後仍經 input 過濾);與 mihomo 均限 eth0。
+      interfaces.eth0.tcp = [
         3430
         7890
         9090
-      ];
-      udp = [
-        5353
       ];
       # magpie 的 80→3430 NAT 規則(prerouting 用 redirect,output 用 dnat 保留 10.10.10.254)。
       nftables.magpie-web = {

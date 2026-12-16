@@ -80,14 +80,26 @@ in
       '';
     };
 
-    firewall.tcpPorts = lib.mkOption {
-      type = lib.types.listOf lib.types.port;
-      default = [ ];
-      description = ''
-        TCP ports to open on all interfaces. The seeded config is
-        hand-edited afterwards, so this is not derived from port and
-        controllerPort; keep them in sync when editing the config file.
-      '';
+    firewall = {
+      tcpPorts = lib.mkOption {
+        type = lib.types.listOf lib.types.port;
+        default = [ ];
+        description = ''
+          TCP ports to open in the firewall. The seeded config is hand-edited
+          afterwards, so this is not derived from port and controllerPort;
+          keep them in sync when editing the config file.
+        '';
+      };
+
+      lanInterface = lib.mkOption {
+        type = lib.types.nullOr lib.types.nonEmptyStr;
+        default = null;
+        example = "eth0";
+        description = ''
+          Interface to scope `firewall.tcpPorts` to. Null opens them on all
+          interfaces.
+        '';
+      };
     };
   }
   // mkOptions { seedOnly = true; };
@@ -180,7 +192,14 @@ in
       }
     ];
 
-    networking.firewall.allowedTCPPorts = cfg.firewall.tcpPorts;
+    networking.firewall = lib.mkMerge [
+      (lib.mkIf (cfg.firewall.lanInterface == null) {
+        allowedTCPPorts = cfg.firewall.tcpPorts;
+      })
+      (lib.mkIf (cfg.firewall.lanInterface != null) {
+        interfaces.${cfg.firewall.lanInterface}.allowedTCPPorts = cfg.firewall.tcpPorts;
+      })
+    ];
 
     # 不另登記持久化:DynamicUser 狀態位於 /var/lib/private/mihomo(已由 hardware'.persistence 涵蓋)。
   };

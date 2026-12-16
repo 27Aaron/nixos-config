@@ -206,6 +206,16 @@ in
         unless `IPv6AcceptRA` is set on the interface.
       '';
     };
+
+    lanInterface = lib.mkOption {
+      type = lib.types.nullOr lib.types.nonEmptyStr;
+      default = null;
+      example = "eth0";
+      description = ''
+        Interface to scope `allowLan` firewall ports and gateway DNAT rules to.
+        Null opens ports on all interfaces.
+      '';
+    };
   }
   // mkOptions { };
 
@@ -253,8 +263,14 @@ in
     ];
 
     networking.firewall = lib.mkMerge [
-      (lib.mkIf cfg.allowLan {
+      (lib.mkIf (cfg.allowLan && cfg.lanInterface == null) {
         allowedTCPPorts = [
+          cfg.port
+          cfg.controllerPort
+        ];
+      })
+      (lib.mkIf (cfg.allowLan && cfg.lanInterface != null) {
+        interfaces.${cfg.lanInterface}.allowedTCPPorts = [
           cfg.port
           cfg.controllerPort
         ];
@@ -263,7 +279,9 @@ in
       # UDP/DNS 轉送進 TUN 需 ip_forward(服務受 ProtectKernelTunables 限制無法自設 sysctl)。
       (lib.mkIf cfg.gateway {
         extraInputRules = ''
-          meta l4proto tcp ct status dnat accept
+          ${
+            lib.optionalString (cfg.lanInterface != null) ''iifname "${cfg.lanInterface}" ''
+          }meta l4proto tcp ct status dnat accept
         '';
       })
     ];

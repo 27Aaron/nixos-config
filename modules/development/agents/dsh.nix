@@ -60,6 +60,16 @@ in
           by hostname rather than the bind address.
         '';
       };
+
+      lanInterface = lib.mkOption {
+        type = lib.types.nullOr lib.types.nonEmptyStr;
+        default = null;
+        example = "eth0";
+        description = ''
+          Interface to scope the web firewall port to when bound to a
+          non-loopback address. Null opens the port on all interfaces.
+        '';
+      };
     };
   };
 
@@ -139,7 +149,16 @@ in
         Install.WantedBy = [ "default.target" ];
       };
 
-      networking.firewall.allowedTCPPorts = lib.optional webOnLan cfg.web.port;
+      networking.firewall = lib.mkIf webOnLan (
+        if cfg.web.lanInterface != null then
+          {
+            interfaces.${cfg.web.lanInterface}.allowedTCPPorts = [ cfg.web.port ];
+          }
+        else
+          {
+            allowedTCPPorts = [ cfg.web.port ];
+          }
+      );
     })
   ];
 }

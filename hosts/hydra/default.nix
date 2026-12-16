@@ -16,16 +16,20 @@
         enable = true;
         bind = "10.10.10.254";
         port = 3430;
+        lanInterface = "eth0";
       };
     };
 
     mihomo-lite = {
       enable = true;
       allowLan = true;
-      firewall.tcpPorts = [
-        7890
-        9090
-      ];
+      firewall = {
+        lanInterface = "eth0";
+        tcpPorts = [
+          7890
+          9090
+        ];
+      };
     };
   };
 
