@@ -37,7 +37,10 @@ let
   // lib.optionalAttrs cfg.snapshots.enable {
     "@snapshots" = {
       mountpoint = "/snapshots";
-      mountOptions = btrfsOptions;
+      mountOptions = btrfsOptions ++ [
+        "nosuid"
+        "nodev"
+      ];
     };
   }
   # 遊戲庫獨立為 subvolume,避免被 @persistent 的快照涵蓋。
@@ -54,6 +57,11 @@ let
   // lib.optionalAttrs (cfg.swapSize != null) {
     "@swap" = {
       mountpoint = "/swap";
+      mountOptions = [
+        "noatime"
+        "nosuid"
+        "nodev"
+      ];
       swap.swapfile.size = cfg.swapSize;
     };
   };
@@ -70,12 +78,15 @@ let
     mountpoint = "/btr_pool";
     mountOptions = [
       "noatime"
+      "nosuid"
+      "nodev"
       "subvolid=5"
     ];
     inherit subvolumes;
   };
   # GPT partlabel 由屬性名生成(disk-main-<name>),改名會破壞 fstab 與 crypttab。
   dataPartitionName = if cfg.luks.enable then "luks" else "root";
+  btrPoolAccess = if config.services'.btrbk.enable then "0750 root btrbk" else "0700 root root";
 in
 {
   imports = [ inputs.disko.nixosModules.default ];
@@ -165,11 +176,16 @@ in
     ];
 
     # disko 建立的 subvolume 屬於 root;tmpfiles 在 local-fs 之後調整擁有者,免去裝機後手動 chown。
+    # /btr_pool 與 /snapshots 收緊權限(僅 root 或 btrbk 可遍歷),避免繞過各子卷掛載點限制。
     # ! 規則在 --clean 會被略過,故開機以 R! 清空 /tmp(含隱藏項目),定期清理由 tmp.conf 的 q 規則負責;
     # R! 僅於 --boot 執行,不影響 switch。
-    systemd.tmpfiles.rules = lib.optional cfg.games.enable "d /games 0700 ${vars.username} users -" ++ [
-      "R! /tmp/{*,.[!.]*,..?*} - - - - -"
-    ];
+    systemd.tmpfiles.rules =
+      lib.optional cfg.games.enable "d /games 0700 ${vars.username} users -"
+      ++ lib.optional cfg.snapshots.enable "z /snapshots ${btrPoolAccess} -"
+      ++ [
+        "z /btr_pool ${btrPoolAccess} -"
+        "R! /tmp/{*,.[!.]*,..?*} - - - - -"
+      ];
 
     # 磁碟 swap 僅供休眠(執行期走 zram)。amdgpu 凍結時會將 VRAM 搬回系統記憶體,
     # 預設 image_size(2/5 RAM)易觸發 ENOMEM,設 0 改以盡量寫入 swap。
