@@ -2,10 +2,12 @@
   config,
   lib,
   pkgs,
+  vars,
   ...
 }:
 let
   cfg = config.development'.toolchain;
+  sessionPath = config.home-manager.users.${vars.username}.home.sessionPath;
 in
 {
   options.development'.toolchain.enable = lib.mkEnableOption "language toolchains and language servers";
@@ -43,12 +45,21 @@ in
 
     # 避開家目錄頂層 ~/go,集中至 XDG 資料目錄。
     hm'.home.sessionVariables.GOPATH = "$HOME/.local/share/go";
+    # systemd --user 與圖形會話不載入 shell profile,同步寫入 environment.d。
+    hm'.systemd.user.sessionVariables.GOPATH = "$HOME/.local/share/go";
 
     # NixOS 與 Home Manager 預設不將這些目錄加入 PATH,go install 與 uv tool install 的產物會找不到。
     hm'.home.sessionPath = [
       "$HOME/.local/bin"
       "$HOME/.local/share/go/bin"
     ];
+
+    # environment.d 依檔名排序,較晚的 90-... 才能覆寫 NixOS 的 50-systemd-path.conf。
+    hm'.xdg.configFile = lib.optionalAttrs (sessionPath != [ ]) {
+      "environment.d/90-session-path.conf".text = ''
+        PATH="${lib.concatStringsSep ":" sessionPath}:''${PATH}"
+      '';
+    };
 
     # 保留建置與套件快取、uv tool 的執行檔連結及 go env -w 設定;
     # ~/.cargo 可能含 credentials.toml,須設 0700。

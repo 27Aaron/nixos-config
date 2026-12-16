@@ -23,6 +23,8 @@ in
 
     # 設定檔以暫存檔加 rename() 寫入(單檔 bind mount 會報 EBUSY),集中至 ~/.claude 目錄。
     hm'.home.sessionVariables.CLAUDE_CONFIG_DIR = "$HOME/.claude";
+    # systemd --user 與圖形會話不載入 shell profile,同步寫入 environment.d。
+    hm'.systemd.user.sessionVariables.CLAUDE_CONFIG_DIR = "$HOME/.claude";
 
     preservation'.user.directories = [
       {
