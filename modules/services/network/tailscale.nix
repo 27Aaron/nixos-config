@@ -26,6 +26,9 @@ in
       inherit (cfg) openFirewall;
     };
 
+    # 避免上游套件 unit 將持久化目錄權限放寬。
+    systemd.services.tailscaled.serviceConfig.StateDirectoryMode = lib.mkForce "0700";
+
     preservation'.os.directories = [
       {
         directory = "/var/lib/tailscale";

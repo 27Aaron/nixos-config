@@ -147,6 +147,13 @@ let
   ];
   privateSystemFiles = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
+  # StateDirectory 定義在上游套件 unit(不在 NixOS serviceConfig)且對應私密目錄的服務。
+  packagedStateServices = {
+    bluetooth = "/var/lib/bluetooth";
+    fail2ban = "/var/lib/fail2ban";
+    tailscaled = "/var/lib/tailscale";
+  };
+
   kernelSysctl = {
     "dev.tty.ldisc_autoload" = 0;
     "fs.protected_fifos" = 2;
@@ -676,7 +683,7 @@ in
         service.enable
         && (
           lib.any (dir: isPrivatePath (normalisePath dir)) stateDirectories
-          || isPrivatePath "/var/lib/${name}"
+          || ((packagedStateServices ? ${name}) && isPrivatePath packagedStateServices.${name})
         )
       ) config.systemd.services;
     in
