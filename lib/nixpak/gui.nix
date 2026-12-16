@@ -87,11 +87,10 @@ in
       "NO_AT_BRIDGE"
     ] (name: sloth.envOr name "");
 
-    # 不綁 host 的 /dev/shm;--dev 提供私有 /dev,加上 /dev/shm tmpfs 避免共用主機 POSIX shm。
-    tmpfs = [
-      "/tmp"
-      "/dev/shm"
-    ];
+    # FHS 環境會在 /tmp/.X11-unix 掛 tmpfs,/tmp 必須存在。
+    # 不綁 host 的 /dev/shm:nixpak 晚於 tmpfs 執行 --dev /dev,會掛載新的私有
+    # /dev tmpfs 並建立 /dev/shm,無須另列 tmpfs "/dev/shm"。
+    tmpfs = [ "/tmp" ];
 
     bind.rw = [
       # libpulse 連線前會在這個目錄 mkdir 與 chmod。

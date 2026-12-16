@@ -193,6 +193,13 @@ let
     inherit (table) family enable;
     lines = linesOf (table.content or "");
   };
+  installedPackages =
+    config:
+    lib.concatLists (
+      [ config.environment.systemPackages ]
+      ++ map (u: u.packages or [ ]) (lib.attrValues config.users.users)
+      ++ map (u: u.home.packages or [ ]) (lib.attrValues config.home-manager.users)
+    );
 in
 {
   # 防止修改核心參數提權;帳號由設定宣告。
@@ -539,17 +546,19 @@ in
       expected = present;
     };
 
-  # 沙箱不得共用 host /dev/shm,也不得寫入 dconf 資料庫。
+  # 沙箱不得共用 host /dev/shm 或 IPC namespace,也不得寫入 dconf 資料庫。
   sandbox-policy =
     { config, ... }:
     let
-      packages = config.home-manager.users.${vars.username}.home.packages;
       configs = map (p: p.passthru.config) (
-        lib.filter (p: (p ? passthru) && (p.passthru ? config) && (p.passthru.config ? dbus)) packages
+        lib.filter (
+          p: builtins.isAttrs p && (p ? passthru) && (p.passthru ? config) && (p.passthru.config ? dbus)
+        ) (installedPackages config)
       );
       policy = cfg: {
         hostShm = lib.elem "/dev/shm" (cfg.bubblewrap.bind.dev or [ ]);
-        privateShm = lib.elem "/dev/shm" (cfg.bubblewrap.tmpfs or [ ]);
+        privateDev = cfg.bubblewrap.apivfs.dev or false;
+        shareIpc = cfg.bubblewrap.shareIpc or false;
         dconf = cfg.dbus.policies."ca.desrt.dconf" or null;
       };
     in
@@ -557,7 +566,8 @@ in
       expr = map policy configs;
       expected = map (_: {
         hostShm = false;
-        privateShm = true;
+        privateDev = true;
+        shareIpc = false;
         dconf = null;
       }) configs;
     };
@@ -567,12 +577,7 @@ in
     { config, ... }:
     let
       nameOf = p: if builtins.isAttrs p && p ? name then p.name else builtins.baseNameOf (toString p);
-      packageLists = [
-        config.environment.systemPackages
-      ]
-      ++ map (u: u.packages or [ ]) (lib.attrValues config.users.users)
-      ++ map (u: u.home.packages or [ ]) (lib.attrValues config.home-manager.users);
-      names = map nameOf (lib.concatLists packageLists);
+      names = map nameOf (installedPackages config);
       unsandboxed =
         pattern:
         lib.filter (name: builtins.match pattern name != null && !lib.hasPrefix "nixpak-" name) names;
