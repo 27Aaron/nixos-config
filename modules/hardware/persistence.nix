@@ -116,7 +116,7 @@ in
       '';
 
       # 上游 tmp.conf 的 q /var/tmp 與 preservation 的 d 重複;保留 q /tmp 的定期清理,
-      # /var/tmp 改由上述帶 Age 的規則清理。見 WA-027。
+      # /var/tmp 改由下方帶 Age 的規則清理。見 WA-027。
       "tmpfiles.d/tmp.conf".text = ''
         # /var/tmp is managed by preservation's /var/tmp rule.
         q /tmp 1777 root root 10d
