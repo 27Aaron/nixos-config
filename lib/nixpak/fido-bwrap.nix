@@ -6,28 +6,22 @@
 # 私有 tmpfs,沒有這些節點。主機在插拔時把 FIDO 節點硬連結到
 # /dev/fido-hidraw,沙箱綁定這個目錄;這個腳本在 bwrap 的 "--" 前插入
 # /dev/hidraw0..63 的 symlink,讓熱插拔也能用。
-pkgs.writers.writePython3Bin "bwrap"
-  {
-    flakeIgnore = [ "E501" ];
-  }
-  ''
-    import os
-    import sys
+pkgs.writeShellScriptBin "bwrap" ''
+  set -eu
 
-    REAL_BWRAP = "${pkgs.bubblewrap}/bin/bwrap"
-    FIDO_DIR = "${fidoDir}"
-    HIDRAW_COUNT = 64
+  args=()
+  injected=0
+  # nixpak 的啟動器在 "--" 前放完 sandbox 選項;D-Bus proxy 的 bwrap
+  # 沒有 "--",保持不變。
+  for arg in "$@"; do
+    if [ "$injected" -eq 0 ] && [ "$arg" = "--" ]; then
+      for ((n = 0; n < 64; n++)); do
+        args+=(--symlink "${fidoDir}/hidraw$n" "/dev/hidraw$n")
+      done
+      injected=1
+    fi
+    args+=("$arg")
+  done
 
-    args = sys.argv[1:]
-
-    # nixpak 的啟動器在 "--" 前放完 sandbox 選項;D-Bus proxy 的 bwrap
-    # 沒有 "--",保持不變。
-    if "--" in args:
-        symlinks = []
-        for n in range(HIDRAW_COUNT):
-            symlinks += ["--symlink", f"{FIDO_DIR}/hidraw{n}", f"/dev/hidraw{n}"]
-        separator = args.index("--")
-        args[separator:separator] = symlinks
-
-    os.execv(REAL_BWRAP, [REAL_BWRAP, *args])
-  ''
+  exec "${pkgs.bubblewrap}/bin/bwrap" "''${args[@]+"''${args[@]}"}"
+''
