@@ -15,6 +15,10 @@
     syntaxHighlighting.enable = true;
   };
 
+  # 系統層未啟用 programs.zsh,上游只在開啟時連結 /share/zsh;系統 profile 的套件補全因此缺席。
+  # 不以啟用系統層 zsh 代替:/etc/zshrc 會重複執行 compinit,使用者層設定仍交由 Home Manager。
+  environment.pathsToLink = [ "/share/zsh" ];
+
   preservation'.user.directories = [
     {
       directory = ".cache/zsh";
