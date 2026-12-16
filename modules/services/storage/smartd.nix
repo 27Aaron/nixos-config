@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.services'.smartd;
+  hardening = import ../../../lib/systemd-hardening.nix { inherit lib; };
 in
 {
   options.services'.smartd = {
@@ -27,9 +28,23 @@ in
       );
     };
 
-    systemd.services.smartd.serviceConfig = {
+    systemd.services.smartd.serviceConfig = hardening.mkDefaults hardening.service // {
       StateDirectory = "smartmontools";
       StateDirectoryMode = "0750";
+      # 讀取 NVMe/SATA SMART 需原始裝置節點、對應能力與 @raw-io;通知僅走本機 D-Bus 與 wall。
+      PrivateDevices = false;
+      PrivateNetwork = true;
+      RestrictAddressFamilies = [ "AF_UNIX" ];
+      CapabilityBoundingSet = [
+        "CAP_SYS_RAWIO"
+        "CAP_SYS_ADMIN"
+        "CAP_DAC_OVERRIDE"
+      ];
+      SystemCallFilter = [
+        "@system-service"
+        "@raw-io"
+        "~@clock @cpu-emulation @debug @module @mount @obsolete @privileged @reboot @resources @swap"
+      ];
     };
 
     preservation'.os.directories = [
