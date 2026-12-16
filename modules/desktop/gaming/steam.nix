@@ -22,8 +22,13 @@ in
       # extest 將 X11 的 Steam Input 事件轉成 uinput,使 Wayland 下手把可操作桌面。
       extest.enable = true;
 
-      # 覆寫預設系統字型(霞鶩文楷),改以文泉驛正黑顯示 Steam 介面。
-      fontPackages = [ pkgs.wqy_zenhei ];
+      # 覆寫預設系統字型(霞鶩文楷),改以文泉驛正黑顯示 Steam 介面;其餘系統字型維持不變。
+      fontPackages = [
+        pkgs.wqy_zenhei
+      ]
+      ++ lib.filter (
+        p: lib.types.package.check p && !(lib.hasPrefix "lxgw-wenkai" (p.pname or ""))
+      ) config.fonts.packages;
 
       # DW-Proton 含額外反作弊與遊戲修補(鳴潮、星穹鐵道等);GE-Proton 作為一般遊戲備援。
       extraCompatPackages = [
