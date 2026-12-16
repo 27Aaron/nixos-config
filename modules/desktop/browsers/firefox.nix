@@ -20,9 +20,9 @@ let
 
         bubblewrap = {
           bind.rw = [
-            (sloth.concat' sloth.homeDir "/.config/mozilla")
-            (sloth.concat' sloth.homeDir "/.cache/mozilla")
-            (sloth.concat' sloth.homeDir "/Downloads")
+            (sloth.mkdir (sloth.concat' sloth.homeDir "/.config/mozilla"))
+            (sloth.mkdir (sloth.concat' sloth.homeDir "/.cache/mozilla"))
+            (sloth.mkdir (sloth.concat' sloth.homeDir "/Downloads"))
           ];
 
           # Firefox 用 MOZ_ENABLE_WAYLAND(不是 Chromium 的 NIXOS_OZONE_WL)。
