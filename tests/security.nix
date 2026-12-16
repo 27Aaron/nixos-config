@@ -33,7 +33,7 @@ let
     hydra = {
       tcp = [
         233
-        # magpie 監聽 3430;80 由 nftables redirect 轉入,不經 input 過濾。
+        # magpie 監聽 3430;80 由 nftables redirect 轉入,轉入後仍經 input 過濾。
         3430
         7890
         9090
