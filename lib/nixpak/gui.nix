@@ -8,6 +8,7 @@
 let
   inherit (config.flatpak) appId;
   runtime = path: sloth.concat' sloth.runtimeDir path;
+  appRuntime = runtime "/app/${appId}";
 in
 {
   # 僅暴露過濾後的 D-Bus 代理,隔離 systemd 使用者服務與鑰匙圈,避免沙箱內透過 systemd 在外部執行指令。
@@ -52,6 +53,9 @@ in
       XDG_CONFIG_HOME = sloth.xdgConfigHome;
       XDG_DATA_HOME = sloth.xdgDataHome;
       XDG_STATE_HOME = sloth.xdgStateHome;
+      # 同一個程式的多次啟動共用此暫存目錄,讓 Chrome SingletonSocket 與 Telegram 單實例
+      # IPC 能交接,同時仍與 host /tmp 及其他沙箱隔離。
+      TMPDIR = appRuntime;
       XDG_SESSION_TYPE = "wayland";
       XDG_CURRENT_DESKTOP = sloth.envOr "XDG_CURRENT_DESKTOP" "umbriel";
       WAYLAND_DISPLAY = sloth.envOr "WAYLAND_DISPLAY" "wayland-0";
@@ -92,6 +96,7 @@ in
     tmpfs = [ "/tmp" ];
 
     bind.rw = [
+      (sloth.mkdir appRuntime)
       # libpulse 連線前會在這個目錄 mkdir 與 chmod。
       (sloth.mkdir (runtime "/pulse"))
       # 從檔案選擇器挑的檔案經 document portal 出現在這裡。
