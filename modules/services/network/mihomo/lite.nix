@@ -147,7 +147,7 @@ in
           secret=$(od -An -tx1 -N24 /dev/urandom | tr -d ' \n')
           tmp=$(mktemp /etc/mihomo/.config.yaml.XXXXXX)
           trap 'rm -f "$tmp"' EXIT
-          sed "s/__MIHOMO_SECRET_PLACEHOLDER__/$secret/" ${initialConfig} > "$tmp"
+          sed "s/__MIHOMO_SECRET_PLACEHOLDER__/\"$secret\"/" ${initialConfig} > "$tmp"
           [ -s "$tmp" ] || { echo "mihomo-config: empty config" >&2; exit 1; }
           mv "$tmp" /etc/mihomo/config.yaml
         fi
