@@ -6,6 +6,16 @@
 }:
 let
   cfg = config.desktop'.vscode;
+
+  # Electron 依 XDG_CURRENT_DESKTOP 偵測鑰匙圈,Umbriel 不在清單內須明指 libsecret;
+  # Wayland 原生 Fcitx5 需要 text-input-v3 旗標。
+  commandLineArgs = lib.concatStringsSep " " (
+    lib.optional config.services.gnome.gnome-keyring.enable "--password-store=gnome-libsecret"
+    ++ lib.optionals config.desktop'.fcitx5.enable [
+      "--enable-wayland-ime"
+      "--wayland-text-input-version=3"
+    ]
+  );
 in
 {
   options.desktop'.vscode.enable = lib.mkEnableOption "Visual Studio Code";
@@ -13,6 +23,7 @@ in
   config = lib.mkIf cfg.enable {
     hm'.programs.vscode = {
       enable = true;
+      package = lib.mkIf (commandLineArgs != "") (pkgs.vscode.override { inherit commandLineArgs; });
 
       profiles.default = {
         # HM 預設把 settings.json 做成唯讀連結;改為可變才能在 UI 改設定,
