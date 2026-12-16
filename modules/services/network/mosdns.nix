@@ -48,7 +48,8 @@ let
     rules_dir="${rulesDir}"
     ${pkgs.coreutils}/bin/mkdir -p "$rules_dir"
     tmp=$(${pkgs.coreutils}/bin/mktemp -d)
-    trap '${pkgs.coreutils}/bin/rm -rf "$tmp"' EXIT
+    staged=""
+    trap '${pkgs.coreutils}/bin/rm -rf "$tmp"; [ -z "$staged" ] || ${pkgs.coreutils}/bin/rm -f "$staged"' EXIT
     failed=0
     ${lib.concatStringsSep "\n" (
       lib.mapAttrsToList (name: spec: ''
@@ -58,7 +59,11 @@ let
             echo "mosdns-rules: ${name} failed validation" >&2
             failed=1
           elif ! ${pkgs.diffutils}/bin/cmp -s "$tmp/${name}" "$rules_dir/${name}"; then
-            ${pkgs.coreutils}/bin/install -m 0640 "$tmp/${name}" "$rules_dir/${name}"
+            # 在同一個檔案系統暫存後 rename,避免並發重啟時 mosdns 讀到截斷的規則檔。
+            staged=$(${pkgs.coreutils}/bin/mktemp "$rules_dir/.${name}.XXXXXX")
+            ${pkgs.coreutils}/bin/install -m 0640 "$tmp/${name}" "$staged"
+            ${pkgs.coreutils}/bin/mv -f "$staged" "$rules_dir/${name}"
+            staged=""
             # 每寫入一個檔案就標記,程序被中斷時下輪仍會觸發重啟。
             ${pkgs.coreutils}/bin/touch "${changedFlag}"
           fi
@@ -74,9 +79,10 @@ let
   restartIfChanged = pkgs.writeShellScript "mosdns-restart-if-changed" ''
     set -eu
     if [ -f "${changedFlag}" ] && [ ! -L "${changedFlag}" ]; then
-      ${pkgs.coreutils}/bin/rm -f "${changedFlag}"
       echo "mosdns-rules: rules changed, restarting mosdns"
       ${lib.getExe' config.systemd.package "systemctl"} try-restart mosdns.service
+      # 重啟成功後才清除標記,失敗時下輪仍會補行重啟。
+      ${pkgs.coreutils}/bin/rm -f "${changedFlag}"
     fi
   '';
 
