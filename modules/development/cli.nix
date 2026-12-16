@@ -15,43 +15,49 @@ in
   options.development'.cli.enable = lib.mkEnableOption "workstation CLI tools, Git tooling, GitHub CLI, and personal SSH aliases";
 
   config = lib.mkIf cfg.enable {
-    hm'.programs.lazygit.enable = true;
+    hm' = {
+      programs = {
+        lazygit.enable = true;
 
-    hm'.programs.delta = {
-      enable = true;
-      enableGitIntegration = true;
-      options = {
-        diff-so-fancy = true;
-        line-numbers = true;
+        delta = {
+          enable = true;
+          enableGitIntegration = true;
+          options = {
+            diff-so-fancy = true;
+            line-numbers = true;
+          };
+        };
+
+        git.lfs.enable = true;
+      };
+
+      home = {
+        packages = [
+          pkgs.dmidecode
+          pkgs.dust
+          pkgs.duf
+          pkgs.fastfetch
+          pkgs.gh
+          pkgs.git-trim
+          pkgs.iperf3
+          pkgs.just
+          pkgs.lm_sensors
+          pkgs.nmap
+          pkgs.sops
+          pkgs.ssh-to-age
+          pkgs.usbutils
+        ];
+
+        # OpenSSH 10 要求 ~/.ssh/config 由本人擁有,store 連結屬 root;見 WA-006。
+        activation.installSshConfig = lib.mkIf (builtins.pathExists sshConfig) (
+          inputs.home-manager.lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+            install -d -m 700 "$HOME/.ssh"
+            rm -f "$HOME/.ssh/config"
+            install -m 600 "${sshConfig}" "$HOME/.ssh/config"
+          ''
+        );
       };
     };
-
-    hm'.programs.git.lfs.enable = true;
-
-    hm'.home.packages = [
-      pkgs.dmidecode
-      pkgs.dust
-      pkgs.duf
-      pkgs.fastfetch
-      pkgs.gh
-      pkgs.git-trim
-      pkgs.iperf3
-      pkgs.just
-      pkgs.lm_sensors
-      pkgs.nmap
-      pkgs.sops
-      pkgs.ssh-to-age
-      pkgs.usbutils
-    ];
-
-    # OpenSSH 10 要求 ~/.ssh/config 由本人擁有,store 連結屬 root;見 WA-006。
-    hm'.home.activation.installSshConfig = lib.mkIf (builtins.pathExists sshConfig) (
-      inputs.home-manager.lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        install -d -m 700 "$HOME/.ssh"
-        rm -f "$HOME/.ssh/config"
-        install -m 600 "${sshConfig}" "$HOME/.ssh/config"
-      ''
-    );
 
     preservation'.user.directories = [
       {

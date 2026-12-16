@@ -12,7 +12,12 @@
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
-  hardware'.lanzaboote.enable = true;
+  hardware' = {
+    lanzaboote.enable = true;
+    amdgpu.enable = true;
+    bluetooth.enable = true;
+    brightness.enable = true;
+  };
 
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
@@ -27,7 +32,4 @@
   };
 
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
-  hardware'.amdgpu.enable = true;
-  hardware'.bluetooth.enable = true;
-  hardware'.brightness.enable = true;
 }

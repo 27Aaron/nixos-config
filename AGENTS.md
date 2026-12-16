@@ -71,7 +71,7 @@
 
 ```bash
 nix fmt
-just check    # fmt --check、deadnix，以及 nix flake check --no-build --all-systems（包含 eval 測試）
+just check    # fmt --check、deadnix、statix，以及 nix flake check --no-build --all-systems（包含 eval 測試）
 just build    # 建置一臺主機；預設為本機主機名稱，也可以明確指定
 ```
 

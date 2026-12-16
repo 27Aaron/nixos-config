@@ -114,24 +114,26 @@ in
 
     games.enable = lib.mkEnableOption "a Btrfs subvolume at /games for game libraries, kept out of snapshots";
 
-    luks.enable = lib.mkEnableOption "LUKS encryption for the data partition";
+    luks = {
+      enable = lib.mkEnableOption "LUKS encryption for the data partition";
 
-    luks.fido2.enable = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Whether to enable FIDO2 LUKS unlock in initrd. Enroll a key manually
-        with systemd-cryptenroll.
-      '';
-    };
+      fido2.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = ''
+          Whether to enable FIDO2 LUKS unlock in initrd. Enroll a key manually
+          with systemd-cryptenroll.
+        '';
+      };
 
-    luks.tpm2.enable = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Whether to enable TPM2 LUKS unlock in initrd (tried before FIDO2 and
-        passphrase). Bound to PCR 7; requires hardware'.lanzaboote.
-      '';
+      tpm2.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = ''
+          Whether to enable TPM2 LUKS unlock in initrd (tried before FIDO2 and
+          passphrase). Bound to PCR 7; requires hardware'.lanzaboote.
+        '';
+      };
     };
 
     bios.enable = lib.mkOption {

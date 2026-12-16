@@ -63,30 +63,37 @@ in
     };
 
     # 系統計時器僅更新 rootful 容器。
-    systemd.timers.podman-auto-update = autoUpdateTimer;
-    systemd.user.timers.podman-auto-update = autoUpdateTimer;
+    systemd = {
+      timers.podman-auto-update = autoUpdateTimer;
 
-    systemd.user.services.podman-prune = {
-      description = "Prune rootless Podman resources";
-      # NixOS 服務預設 PATH 不含 setuid newuidmap。
-      path = [ "/run/wrappers" ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = lib.concatStringsSep " " (
-          [
-            (lib.getExe config.virtualisation.podman.package)
-            "system"
-            "prune"
-            "-f"
-          ]
-          ++ pruneFlags
-        );
+      user = {
+        timers = {
+          podman-auto-update = autoUpdateTimer;
+          podman-prune.timerConfig = {
+            Persistent = true;
+            RandomizedDelaySec = 1800;
+          };
+        };
+
+        services.podman-prune = {
+          description = "Prune rootless Podman resources";
+          # NixOS 服務預設 PATH 不含 setuid newuidmap。
+          path = [ "/run/wrappers" ];
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = lib.concatStringsSep " " (
+              [
+                (lib.getExe config.virtualisation.podman.package)
+                "system"
+                "prune"
+                "-f"
+              ]
+              ++ pruneFlags
+            );
+          };
+          startAt = "weekly";
+        };
       };
-      startAt = "weekly";
-    };
-    systemd.user.timers.podman-prune.timerConfig = {
-      Persistent = true;
-      RandomizedDelaySec = 1800;
     };
 
     # rootful 容器發布埠經 DNAT 走 forward 鏈,繞過 input 防火牆;rootless 埠綁於主機,不受影響。
