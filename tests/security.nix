@@ -63,6 +63,7 @@ let
     ".local/share/fish"
     ".local/share/nix"
     ".local/share/zoxide"
+    ".local/state/lazygit"
 
     # AI 工具
     ".cache/magpie"

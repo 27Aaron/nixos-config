@@ -9,7 +9,7 @@ modules/
 │   └── shell/       # fish、提示列、歷史與導覽工具（eza、zoxide）
 ├── hardware/        # 開機（boot/）、磁碟（disko）、記憶體（zram）、KVM 客體機與持久化
 ├── services/        # 背景與網路服務（SSH、NetworkManager、fail2ban、DNS、mDNS、mihomo、magpie、vnstat）
-├── development/     # 開發工具與 AI agent（claude-code）
+├── development/     # 開發工具與 AI agent（claude-code、lazygit）
 ├── desktop/         # 桌面專用模組
 │   ├── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、umbriel、noctalia）
 │   ├── files/       # 檔案總管與使用者目錄（luciole、user-dirs）

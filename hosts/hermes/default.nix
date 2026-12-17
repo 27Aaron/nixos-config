@@ -14,6 +14,8 @@
     user-dirs.enable = true;
   };
 
+  development'.lazygit.enable = true;
+
   services' = {
     avahi.enable = true;
     networkmanager.enable = true;
