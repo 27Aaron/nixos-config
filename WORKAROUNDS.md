@@ -27,3 +27,4 @@
 | 編號 | 內容與位置 | 原因 | 移除條件 | 新增日期 |
 |---|---|---|---|---|
 | WA-016 | sops 以使用者 SSH 金鑰解密而非 root 專用金鑰，所有機密共用同一組收件人：[`modules/core/sops.nix`](modules/core/sops.nix)、`nix-secrets` 的 `.sops.yaml` | 簡化金鑰管理。 | 整理 `nix-secrets` 時重新檢討。 | 2026-10-22 |
+| WA-032 | hermes 的 TPM2 金鑰未設 PIN，開機自動解鎖磁碟：[`hosts/hermes/storage.nix`](hosts/hermes/storage.nix)，登記指令見 [SECURITY.md](SECURITY.md#secure-boot) | 開機免輸入 PIN。目前為純終端初版，開機不自動登入；須於加入桌面環境時啟用睡眠／休眠前鎖定（未裝桌面階段睡眠前須手動登出或鎖定）。 | hermes 啟用自動登入、改用 TPM2 PIN，或加入桌面環境後更新鎖定機制說明。 | 2026-12-17 |

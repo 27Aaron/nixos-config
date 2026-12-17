@@ -14,7 +14,7 @@
 
 ## Overview
 
-A Nix flake for NixOS Proxmox VE virtual machines.
+A Nix flake for NixOS Proxmox VE virtual machines and bare-metal hosts.
 
 - **Ephemeral root:** `/` is a tmpfs wiped on every boot; only state registered with [preservation](https://github.com/nix-community/preservation) survives on Btrfs subvolumes.
 - **Secrets:** sops-nix with encrypted files in a separate private repository.
@@ -27,6 +27,7 @@ A Nix flake for NixOS Proxmox VE virtual machines.
 | Argus | Proxmox VM | LAN DNS filter (AdGuard Home, mosdns) |
 | Charon | Proxmox VM | LAN gateway and proxy (mihomo) |
 | Hydra | Proxmox VM | AI gateway (magpie, mihomo-lite) |
+| Hermes | MECHREVO WUJIE14XA | Laptop (Ryzen 7 8845HS, LUKS + TPM2, lanzaboote) |
 
 ## Layout
 

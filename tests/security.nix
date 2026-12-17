@@ -23,6 +23,10 @@ let
       ];
       rules = [ ''iifname "eth0" meta l4proto tcp ct status dnat accept'' ];
     };
+    hermes = {
+      tcp = [ 233 ];
+      udp = [ 5353 ];
+    };
     hydra = {
       tcp = [ 233 ];
       udp = [ 5353 ];
@@ -66,7 +70,9 @@ let
   ];
   privateFiles = [ ];
   privateSystemDirs = [
+    "/etc/NetworkManager/system-connections"
     "/etc/mihomo"
+    "/var/lib/NetworkManager"
     "/var/lib/fail2ban"
     "/var/lib/mosdns"
     "/var/lib/private"

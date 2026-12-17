@@ -8,7 +8,7 @@ modules/
 │   ├── cli/         # 日常命令列工具：git、ssh、監控與基礎套件
 │   └── shell/       # fish、提示列、歷史與導覽工具（eza、zoxide）
 ├── hardware/        # 開機（boot/）、磁碟（disko）、記憶體（zram）、KVM 客體機與持久化
-├── services/        # 背景與網路服務（SSH、fail2ban、DNS、mDNS、mihomo、magpie、vnstat）
+├── services/        # 背景與網路服務（SSH、NetworkManager、fail2ban、DNS、mDNS、mihomo、magpie、vnstat）
 ├── development/     # 開發工具與 AI agent（claude-code）
 └── profiles/        # 可組合的主機角色預設（server）
 ```
