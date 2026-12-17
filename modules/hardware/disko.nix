@@ -43,13 +43,6 @@ let
       "--label"
       "NixOS"
     ];
-    mountpoint = "/btr_pool";
-    mountOptions = [
-      "noatime"
-      "nosuid"
-      "nodev"
-      "subvolid=5"
-    ];
     inherit subvolumes;
   };
 in
@@ -91,11 +84,9 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # /btr_pool 收緊權限(僅 root 可遍歷),避免繞過各子卷掛載點限制。
     # ! 規則在 --clean 會被略過,故開機以 R! 清空 /tmp(含隱藏項目),定期清理由 tmp.conf 的 q 規則負責;
     # R! 僅於 --boot 執行,不影響 switch。
     systemd.tmpfiles.rules = [
-      "z /btr_pool 0700 root root -"
       "R! /tmp/{*,.[!.]*,..?*} - - - - -"
     ];
 
