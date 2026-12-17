@@ -6,6 +6,7 @@
   ];
 
   desktop' = {
+    noctalia-greeter.enable = true;
     noctalia.enable = true;
     umbriel.enable = true;
   };
