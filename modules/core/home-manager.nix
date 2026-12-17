@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   vars,
   ...
@@ -15,13 +14,7 @@
 
   hm' = {
     xdg.enable = true;
-
-    home = {
-      inherit (vars) username;
-      homeDirectory = config.users.users.${vars.username}.home;
-
-      stateVersion = vars.homeStateVersion;
-    };
+    home.stateVersion = vars.homeStateVersion;
   };
 
   preservation'.user.directories = [
