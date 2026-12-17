@@ -8,36 +8,38 @@ let
   cfg = config.core'.kernel;
 in
 {
-  options.core'.kernel.blockedModules = lib.mkOption {
-    type = lib.types.listOf lib.types.str;
-    default = [
-      "esp4"
-      "esp6"
-      "rxrpc"
-      "sctp"
-      "rds"
-      "tipc"
-    ];
-    description = ''
-      Kernel modules blocked from loading, even via explicit modprobe.
-      Defaults cover rarely used protocols with privilege-escalation history
-      (IPsec ESP and RxRPC: CVE-2026-43284, CVE-2026-43500; SCTP, RDS, TIPC).
-      Remove entries on hosts that need them (e.g. ESP for strongSwan).
-    '';
-  };
+  options.core'.kernel = {
+    blockedModules = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [
+        "esp4"
+        "esp6"
+        "rxrpc"
+        "sctp"
+        "rds"
+        "tipc"
+      ];
+      description = ''
+        Kernel modules blocked from loading, even via explicit modprobe.
+        Defaults cover rarely used protocols with privilege-escalation history
+        (IPsec ESP and RxRPC: CVE-2026-43284, CVE-2026-43500; SCTP, RDS, TIPC).
+        Remove entries on hosts that need them (e.g. ESP for strongSwan).
+      '';
+    };
 
-  options.core'.kernel.extraParams = lib.mkOption {
-    type = lib.types.listOf lib.types.str;
-    # 未由 nixpkgs 預設核心編譯設定啟用的 KSPP 參數。
-    default = [
-      "slab_nomerge"
-      "page_alloc.shuffle=1"
-    ];
-    description = ''
-      Extra kernel command line parameters for the hardening baseline.
-      Set to [] on hosts that need the default slab merging or page
-      allocator behavior.
-    '';
+    extraParams = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      # 未由 nixpkgs 預設核心編譯設定啟用的 KSPP 參數。
+      default = [
+        "slab_nomerge"
+        "page_alloc.shuffle=1"
+      ];
+      description = ''
+        Extra kernel command line parameters for the hardening baseline.
+        Set to [] on hosts that need the default slab merging or page
+        allocator behavior.
+      '';
+    };
   };
 
   config = {
@@ -81,8 +83,8 @@ in
 
       # blacklist 僅擋自動載入;搭配 install false 一併阻擋明確 modprobe。
       blacklistedKernelModules = cfg.blockedModules;
-      extraModprobeConfig = lib.concatMapStrings (
-        module: "install ${module} ${pkgs.coreutils}/bin/false\n"
+      extraModprobeConfig = lib.concatMapStringsSep "\n" (
+        module: "install ${module} ${lib.getExe' pkgs.coreutils "false"}"
       ) cfg.blockedModules;
     };
   };
