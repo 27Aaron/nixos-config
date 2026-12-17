@@ -7,10 +7,7 @@
   profiles'.server.enable = true;
 
   services' = {
-    adguardhome = {
-      enable = true;
-      webPort = 80;
-    };
+    adguardhome.enable = true;
     mosdns.enable = true;
   };
 

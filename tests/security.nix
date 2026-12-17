@@ -9,7 +9,7 @@ let
       interfaces.eth0 = {
         tcp = [
           53
-          80
+          3000
         ];
         udp = [ 53 ];
       };

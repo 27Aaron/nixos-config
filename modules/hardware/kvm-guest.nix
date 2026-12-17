@@ -63,7 +63,7 @@ in
       zram = {
         enable = lib.mkDefault true;
         memoryPercent = lib.mkDefault 500;
-        memoryMax = lib.mkDefault (513 * 1024 * 1024);
+        memoryMax = lib.mkDefault (512 * 1024 * 1024);
       };
     };
 
