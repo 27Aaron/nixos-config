@@ -1,9 +1,9 @@
 {
   imports = [
-    ./hardware.nix
     ./network.nix
   ];
 
+  hardware'.kvm-guest.enable = true;
   profiles'.server.enable = true;
 
   services' = {

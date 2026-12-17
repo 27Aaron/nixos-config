@@ -13,7 +13,7 @@ in
 
     disk.enable = lib.mkOption {
       type = lib.types.bool;
-      default = false;
+      default = true;
       description = ''
         Whether to apply the plain Btrfs /dev/sda + GRUB layout via
         hardware'.disko.
@@ -22,8 +22,8 @@ in
 
     zramMemoryMax = lib.mkOption {
       type = lib.types.ints.positive;
-      default = 2 * 1024 * 1024 * 1024 + 1024 * 1024;
-      description = "zram swap cap in bytes (default: 2049 MiB).";
+      default = 513 * 1024 * 1024;
+      description = "zram swap cap in bytes (default: 513 MiB).";
     };
   };
 
@@ -54,12 +54,8 @@ in
         availableKernelModules = [
           "virtio_net"
           "virtio_pci"
-          "virtio_mmio"
           "virtio_blk"
           "virtio_scsi"
-          "9p"
-          "9pnet_virtio"
-          "virtiofs"
         ];
         # 保留 virtio_balloon 讓 Proxmox 回報記憶體用量;宿主回收量由 PVE 的 balloon 下限控制。
         # 無頭 VM 在 stage-1 不需 virtio_gpu(會拉入 DRM/KMS/TTM 增大 initrd)。

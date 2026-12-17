@@ -22,7 +22,7 @@ in
     assertions = [
       {
         assertion = !config.boot.loader.systemd-boot.enable;
-        message = "hardware'.grub replaces systemd-boot; disable hardware'.systemd-boot.";
+        message = "hardware'.grub replaces systemd-boot; disable boot.loader.systemd-boot.";
       }
     ];
 
