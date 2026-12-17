@@ -12,7 +12,10 @@
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
-  hardware'.lanzaboote.enable = true;
+  hardware' = {
+    bluetooth.enable = true;
+    lanzaboote.enable = true;
+  };
 
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;

@@ -92,6 +92,7 @@ let
     "/etc/NetworkManager/system-connections"
     "/etc/mihomo"
     "/var/lib/NetworkManager"
+    "/var/lib/bluetooth"
     "/var/lib/fail2ban"
     "/var/lib/mosdns"
     "/var/lib/private"
@@ -102,6 +103,7 @@ let
 
   # StateDirectory 定義在上游套件 unit(不在 NixOS serviceConfig)且對應私密目錄的服務。
   packagedStateServices = {
+    bluetooth = "/var/lib/bluetooth";
     fail2ban = "/var/lib/fail2ban";
   };
 
