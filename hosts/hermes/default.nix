@@ -5,7 +5,10 @@
     ./storage.nix
   ];
 
-  desktop'.umbriel.enable = true;
+  desktop' = {
+    noctalia.enable = true;
+    umbriel.enable = true;
+  };
 
   services' = {
     avahi.enable = true;

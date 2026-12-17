@@ -67,6 +67,12 @@ let
     ".cache/magpie"
     ".claude"
     ".config/magpie"
+
+    # 桌面環境
+    ".cache/noctalia"
+    ".config/noctalia"
+    ".local/share/noctalia"
+    ".local/state/noctalia"
   ];
   privateFiles = [ ];
   privateSystemDirs = [
