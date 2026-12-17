@@ -24,10 +24,6 @@ in
         assertion = !config.boot.loader.systemd-boot.enable;
         message = "hardware'.grub replaces systemd-boot; disable hardware'.systemd-boot.";
       }
-      {
-        assertion = !config.boot.lanzaboote.enable;
-        message = "hardware'.grub and hardware'.lanzaboote are exclusive bootloaders.";
-      }
     ];
 
     # GRUB 編輯器刻意不鎖定:VM 控制台權限即邊界;見 WA-026。

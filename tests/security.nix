@@ -27,10 +27,6 @@ let
       # mihomo 的 auto-redirect 把閘道客戶端的 TCP 轉進本機臨時埠。
       rules = [ ''iifname "eth0" meta l4proto tcp ct status dnat accept'' ];
     };
-    hermes = {
-      tcp = [ 233 ];
-      udp = [ 5353 ];
-    };
     hydra = {
       tcp = [ 233 ];
       udp = [ 5353 ];
@@ -56,112 +52,42 @@ let
         ];
       };
     };
-    selene = {
-      tcp = [
-        233
-        # dsh 網頁介面(綁定區網)。
-        3080
-      ];
-      udp = [ 5353 ];
-    };
   };
 
   # 含憑證、登入狀態或歷史紀錄;持久化時須只限本人讀取。
   privateDirs = [
     # 憑證與金鑰
-    ".android"
-    ".config/1Password"
-    ".config/gh"
-    ".gnupg"
-    ".local/share/com.yubico.yubioath"
-    ".local/share/keyrings"
-    ".local/share/pki"
-    ".pki"
     ".ssh"
 
-    # Shell 與開發工具
-    ".cache/nix"
+    # Shell 與工具
     ".cache/zsh"
-    ".cargo"
-    ".config/Code"
     ".config/fish"
-    ".config/zed"
     ".local/share/atuin"
-    ".local/share/direnv"
     ".local/share/fish"
     ".local/share/nix"
-    ".local/share/zed"
     ".local/share/zoxide"
-    ".local/state/lazygit"
     ".local/state/zsh"
-    ".vscode"
-    ".vscode-shared"
-    "nixos-config"
 
     # AI 工具
     ".cache/magpie"
     ".claude"
     ".config/magpie"
-    ".dsh"
-    ".local/share/magpie"
     ".local/state/magpie"
-
-    # 瀏覽器與通訊
-    ".cache/google-chrome"
-    ".cache/mozilla"
-    ".config/google-chrome"
-    ".config/mozilla"
-    ".local/share/TelegramDesktop"
-
-    # 桌面環境
-    ".cache/noctalia"
-    ".cache/thumbnails"
-    ".config/dconf"
-    ".config/gtk-3.0"
-    ".config/luciole"
-    ".config/noctalia"
-    ".config/pulse"
-    ".local/share/fcitx5"
-    ".local/share/gvfs-metadata"
-    ".local/share/noctalia"
-    ".local/state/luciole"
-    ".local/state/noctalia"
-    ".local/state/wireplumber"
-    "Desktop"
-    "Documents"
-    "Downloads"
-    "Music"
-    "Pictures"
-    "Videos"
-
-    # 遊戲與容器
-    ".config/containers/networks"
-    ".local/share/Steam"
-    ".local/share/containers"
-    ".steam"
   ];
   privateFiles = [ ];
   privateSystemDirs = [
-    "/etc/NetworkManager/system-connections"
     "/etc/mihomo"
-    "/var/lib/NetworkManager"
-    "/var/lib/bluetooth"
-    "/var/lib/containers"
     "/var/lib/fail2ban"
     "/var/lib/machines"
     "/var/lib/mosdns"
     "/var/lib/private"
-    "/var/lib/sbctl"
-    "/var/lib/tailscale"
     "/var/lib/vnstat"
   ];
   privateSystemFiles = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
   # StateDirectory 定義在上游套件 unit(不在 NixOS serviceConfig)且對應私密目錄的服務。
   packagedStateServices = {
-    bluetooth = "/var/lib/bluetooth";
     fail2ban = "/var/lib/fail2ban";
-    tailscaled = "/var/lib/tailscale";
   };
 
   kernelSysctl = {
@@ -204,38 +130,37 @@ let
     keys = [ "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=" ];
   };
 
-  # 只允許安裝 nixpak 版本;值為套件名稱正規表示式。
-  sandboxedApps = {
-    chrome = "google-chrome.*";
-    firefox = "firefox.*";
-    telegram = "telegram-desktop.*";
-  };
-
   sorted = list: lib.sort lib.lessThan (lib.unique list);
   linesOf = text: lib.filter (l: l != "") (map lib.trim (lib.splitString "\n" text));
   nftable = table: {
     inherit (table) family enable;
     lines = linesOf (table.content or "");
   };
-  installedPackages =
-    config:
-    lib.concatLists (
-      [ config.environment.systemPackages ]
-      ++ map (u: u.packages or [ ]) (lib.attrValues config.users.users)
-      ++ map (u: u.home.packages or [ ]) (lib.attrValues config.home-manager.users)
-    );
 in
 {
+  # 禁止以 shell 別名略過 AI 代理的權限提示。
+  agent-trust =
+    { config, ... }:
+    let
+      hm = config.home-manager.users.${vars.username};
+      aliases = hm.home.shellAliases // hm.programs.fish.shellAliases // hm.programs.zsh.shellAliases;
+      bypasses =
+        cmd: lib.hasInfix "dangerously-skip-permissions" cmd || lib.hasInfix "bypassPermissions" cmd;
+    in
+    {
+      expr = lib.filterAttrs (_: bypasses) aliases;
+      expected = { };
+    };
+
   # 防止修改核心參數提權;帳號由設定宣告。
   boot-and-accounts =
     { config, ... }:
     let
       loader = config.boot.loader.systemd-boot;
-      lanzaboote = config.boot.lanzaboote;
     in
     {
       expr = {
-        editor = (loader.enable && loader.editor) || (lanzaboote.enable && lanzaboote.settings.editor);
+        editor = loader.enable && loader.editor;
         inherit (config.users) mutableUsers;
       };
       expected = {
@@ -251,40 +176,8 @@ in
       expr = lib.count (enabled: enabled) [
         config.boot.loader.grub.enable
         config.boot.loader.systemd-boot.enable
-        config.boot.lanzaboote.enable
       ];
       expected = 1;
-    };
-
-  # btrbk 以自己的帳號經 sudo 呼叫 btrfs,開啟 execWheelOnly 會讓快照失敗。
-  btrbk-sudo =
-    { config, ... }:
-    {
-      expr = config.services.btrbk.instances != { } && config.security.sudo.execWheelOnly;
-      expected = false;
-    };
-
-  # 避免經由 rootful socket 提權。
-  container-socket =
-    { config, ... }:
-    let
-      inGroup =
-        group:
-        lib.elem group config.users.users.${vars.username}.extraGroups
-        || lib.elem vars.username (config.users.groups.${group}.members or [ ]);
-    in
-    {
-      expr = {
-        groups = lib.filter inGroup [
-          "docker"
-          "podman"
-        ];
-        dockerSocket = config.virtualisation.podman.dockerSocket.enable;
-      };
-      expected = {
-        groups = [ ];
-        dockerSocket = false;
-      };
     };
 
   # 隔離遭入侵的服務帳號。
@@ -293,55 +186,6 @@ in
     {
       expr = config.nix.settings.allowed-users;
       expected = [ "@wheel" ];
-    };
-
-  # Zed 須明寫 false,因 HM 只合併不刪鍵。
-  editor-and-agent-trust =
-    { config, ... }:
-    let
-      hm = config.home-manager.users.${vars.username};
-      zed = hm.programs.zed-editor;
-      vscode = hm.programs.vscode;
-      aliases = hm.home.shellAliases // hm.programs.fish.shellAliases // hm.programs.zsh.shellAliases;
-      bypasses =
-        cmd: lib.hasInfix "dangerously-skip-permissions" cmd || lib.hasInfix "bypassPermissions" cmd;
-    in
-    {
-      expr = {
-        zed = lib.optionalAttrs zed.enable {
-          trust_all_worktrees = zed.userSettings.session.trust_all_worktrees or null;
-        };
-        vscode = lib.optionalAttrs vscode.enable {
-          workspaceTrust = vscode.profiles.default.userSettings."security.workspace.trust.enabled" or null;
-        };
-        bypassAliases = lib.filterAttrs (_: bypasses) aliases;
-      };
-      expected = {
-        zed = lib.optionalAttrs zed.enable { trust_all_worktrees = false; };
-        vscode = lib.optionalAttrs vscode.enable { workspaceTrust = true; };
-        bypassAliases = { };
-      };
-    };
-
-  # 啟用沙箱瀏覽器的主機要有 FIDO hidraw 過濾目錄與 udev 規則。
-  fido-hidraw =
-    { config, ... }:
-    let
-      enabled =
-        (config.desktop'.firefox.enable && config.desktop'.firefox.sandbox)
-        || (config.desktop'.chrome.enable && config.desktop'.chrome.sandbox);
-    in
-    {
-      expr = lib.optionalAttrs enabled {
-        fido = config.desktop'.fido2.enable;
-        dir = lib.elem "d /dev/fido-hidraw 0755 root root -" config.systemd.tmpfiles.rules;
-        rule = lib.hasInfix "ID_FIDO_TOKEN" config.services.udev.extraRules;
-      };
-      expected = lib.optionalAttrs enabled {
-        fido = true;
-        dir = true;
-        rule = true;
-      };
     };
 
   firewall =
@@ -411,7 +255,7 @@ in
           "slab_nomerge"
           "page_alloc.shuffle=1"
         ];
-        # Nix 的建置沙箱需要 user namespaces;休眠需要可寫入的核心映像。
+        # Nix 的建置沙箱需要 user namespaces;核心映像保護維持與核心模組一致。
         inherit (config.security) allowUserNamespaces;
         inherit (config.security) protectKernelImage;
         # 一般的主機設定就能覆寫基準,不需要 mkForce。
@@ -503,33 +347,6 @@ in
       });
     };
 
-  # rootful podman 發布的埠經 DNAT 走 forward 鏈,不受 input 防火牆控管。
-  podman-published =
-    host:
-    let
-      extended = host.extendModules {
-        modules = [
-          {
-            services'.podman.enable = true;
-          }
-        ];
-      };
-      table = extended.config.networking.nftables.tables.podman-published or null;
-    in
-    {
-      expr = if table == null then null else nftable table;
-      expected = {
-        family = "inet";
-        enable = true;
-        lines = [
-          "chain forward {"
-          "type filter hook forward priority filter; policy accept;"
-          "ct status dnat oifname \"podman*\" iifname != \"podman*\" drop"
-          "}"
-        ];
-      };
-    };
-
   # preservation 對未宣告的目錄每次開機都套用 0755。
   private-state =
     { config, ... }:
@@ -564,85 +381,6 @@ in
     {
       expr = lib.mapAttrs (path: _: actual.${path}) present;
       expected = present;
-    };
-
-  # 沙箱不得共用 host /dev/shm 或 IPC namespace、不得寫入 dconf 或 host 二進位快取、
-  # 不得直接掛載 /doc 根目錄或含書籤的 gtk-3.0 目錄,亦不得以空 TZ 強制切回 UTC。
-  sandbox-policy =
-    { config, ... }:
-    let
-      configs = map (p: p.passthru.config) (
-        lib.filter (
-          p: builtins.isAttrs p && (p ? passthru) && (p.passthru ? config) && (p.passthru.config ? dbus)
-        ) (installedPackages config)
-      );
-      slothText =
-        v:
-        if builtins.isString v then
-          v
-        else if builtins.isList v then
-          lib.concatMapStringsSep " -> " slothText v
-        else if builtins.isAttrs v then
-          if (v.type or null) == "mkdir" then
-            slothText v.dir
-          else if (v.type or null) == "concat" then
-            "${slothText v.a}${slothText v.b}"
-          else if (v.type or null) == "env" then
-            "$${v.key}"
-          else
-            ""
-        else
-          "";
-      policy =
-        cfg:
-        let
-          rwPaths = map slothText (cfg.bubblewrap.bind.rw or [ ]);
-          roPaths = map slothText (cfg.bubblewrap.bind.ro or [ ]);
-        in
-        {
-          hostShm = lib.elem "/dev/shm" (cfg.bubblewrap.bind.dev or [ ]);
-          privateDev = cfg.bubblewrap.apivfs.dev or false;
-          shareIpc = cfg.bubblewrap.shareIpc or false;
-          dconf = cfg.dbus.policies."ca.desrt.dconf" or null;
-          tzSet = (cfg.bubblewrap.env or { }) ? TZ;
-          docRootRw = lib.elem "$XDG_RUNTIME_DIR/doc" rwPaths;
-          hostCachesRw = lib.any (
-            p:
-            lib.elem p [
-              "$XDG_CACHE_HOME/fontconfig"
-              "$XDG_CACHE_HOME/mesa_shader_cache"
-            ]
-          ) rwPaths;
-          gtk3DirRo = lib.elem "$XDG_CONFIG_HOME/gtk-3.0" roPaths;
-        };
-    in
-    {
-      expr = map policy configs;
-      expected = map (_: {
-        hostShm = false;
-        privateDev = true;
-        shareIpc = false;
-        dconf = null;
-        tzSet = false;
-        docRootRw = false;
-        hostCachesRw = false;
-        gtk3DirRo = false;
-      }) configs;
-    };
-
-  # 換回原始套件時就會失敗。
-  sandboxed-apps =
-    { config, ... }:
-    let
-      nameOf = p: if builtins.isAttrs p && p ? name then p.name else builtins.baseNameOf (toString p);
-      names = map nameOf (installedPackages config);
-      unsandboxed =
-        pattern:
-        lib.filter (name: builtins.match pattern name != null && !lib.hasPrefix "nixpak-" name) names;
-    in
-    {
-      expr = lib.mapAttrs (_: unsandboxed) sandboxedApps;
-      expected = lib.mapAttrs (_: _: [ ]) sandboxedApps;
     };
 
   # sops 僅以使用者 SSH 金鑰解密,不留獨立金鑰檔。
@@ -682,7 +420,7 @@ in
       };
     };
 
-  # 遠端部署主機（server profile 或 rootLogin）須封禁 SSH 失敗;
+  # 遠端部署主機(server profile 或 rootLogin)須封禁 SSH 失敗;
   # jail 也須監看實際 sshd 埠(預設 jail.conf 只封鎖 22)。
   ssh-bruteforce =
     { config, ... }:
@@ -766,75 +504,6 @@ in
       expected = {
         state = lib.mapAttrs (_: _: "0700") stateServices;
         configuration = lib.mapAttrs (_: _: "0700") configServices;
-      };
-    };
-
-  # TPM2 無 PIN 主機不得自動登入;睡眠前鎖定由 Noctalia 設定。
-  tpm2-unlock =
-    { config, ... }:
-    let
-      enabled = config.hardware'.disko.luks.tpm2.enable;
-    in
-    {
-      expr = lib.optionalAttrs enabled {
-        autoLogin = {
-          greetd =
-            config.services.greetd.enable && (config.services.greetd.settings.initial_session or null) != null;
-          displayManager = config.services.displayManager.autoLogin.enable or false;
-          getty = (config.services.getty.autologinUser or null) != null;
-        };
-      };
-      expected = lib.optionalAttrs enabled {
-        autoLogin = {
-          greetd = false;
-          displayManager = false;
-          getty = false;
-        };
-      };
-    };
-
-  # 回收桶清理只碰使用者資料;沙箱限制它載入模組、開裝置或使用網路。
-  trash-hardening =
-    { config, ... }:
-    let
-      enabled = config.desktop'.trash.enable;
-      user = config.users.users.${vars.username};
-      unit = config.systemd.services.trash-empty.serviceConfig;
-    in
-    {
-      expr = lib.optionalAttrs enabled {
-        inherit (unit)
-          NoNewPrivileges
-          PrivateDevices
-          PrivateNetwork
-          PrivateTmp
-          ProtectKernelModules
-          ProtectSystem
-          ProtectHome
-          ProcSubset
-          CapabilityBoundingSet
-          ReadWritePaths
-          RestrictAddressFamilies
-          RemoveIPC
-          ;
-      };
-      expected = lib.optionalAttrs enabled {
-        NoNewPrivileges = true;
-        PrivateDevices = true;
-        PrivateNetwork = true;
-        PrivateTmp = true;
-        ProtectKernelModules = true;
-        ProtectSystem = "strict";
-        ProtectHome = false;
-        ProcSubset = "all";
-        CapabilityBoundingSet = [ "" ];
-        ReadWritePaths = [
-          user.home
-        ]
-        ++ lib.optional config.hardware'.persistence.enable "/persistent"
-        ++ lib.optional config.hardware'.disko.games.enable "/games";
-        RestrictAddressFamilies = [ "AF_UNIX" ];
-        RemoveIPC = false;
       };
     };
 

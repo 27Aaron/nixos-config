@@ -36,7 +36,7 @@ let
       cfg.web.bind;
 in
 {
-  # 無螢幕主機常駐服務版,勿與桌面版 desktop'.magpie 同時啟用。
+  # 常駐服務版。
   options.services'.magpie = {
     enable = lib.mkEnableOption "the magpie gateway as a systemd user service";
 
@@ -88,10 +88,6 @@ in
 
   config = lib.mkIf cfg.enable {
     assertions = [
-      {
-        assertion = !config.desktop'.magpie.enable;
-        message = "services'.magpie and desktop'.magpie both run magpie; enable one of them.";
-      }
       {
         assertion = cfg.address == null || lib.hasInfix ":" cfg.address;
         message = "services'.magpie.address must be host:port.";

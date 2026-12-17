@@ -13,11 +13,6 @@
 
     preservation.url = "github:nix-community/preservation";
 
-    lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.2.0";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -33,20 +28,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    fonts = {
-      url = "github:27Aaron/Fonts";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     magpie = {
       url = "github:yetone/magpie-releases";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    nixpak = {
-      url = "github:nixpak/nixpak";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "llm-agents/flake-parts";
     };
 
     secrets = {

@@ -37,7 +37,7 @@ in
       RuntimeMaxUse = cfg.journalRuntimeMaxUse;
     };
 
-    # core dump 可能含金鑰:獨立掛載 tmpfs 避免寫進 @persistent 被 btrbk 快照保留 14 天,
+    # core dump 可能含金鑰:獨立掛載 tmpfs 避免寫入 @persistent,
     # 重開機亦會連同 .#core* 暫存檔徹底清空。
     systemd.coredump.settings.Coredump.MaxUse = cfg.coredumpMaxUse;
 

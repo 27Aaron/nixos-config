@@ -1,19 +1,18 @@
 # Agent Instructions
 
-本儲存庫以 Nix flake 管理 NixOS 主機。根目錄為 tmpfs，每次開機清空；僅登記至 [preservation](https://github.com/nix-community/preservation) 的狀態保留在 Btrfs 磁碟區上（實體機以 LUKS 加密，KVM 虛擬機不加密）。設定維持宣告式、可組合，部署前通過求值驗證。
+本儲存庫以 Nix flake 管理 Proxmox VE 上的 NixOS 虛擬機。根目錄為 tmpfs，每次開機清空；僅登記至 [preservation](https://github.com/nix-community/preservation) 的狀態保留在 Btrfs 磁碟區上。設定維持宣告式、可組合，部署前通過求值驗證。
 
 ## Repository layout
 
 | 路徑 | 內容 |
 |---|---|
 | [`flake.nix`](flake.nix) | 輸入與輸出 |
-| [`lib/`](lib/) | 模組收集器、共用 nixpak 沙箱模組與共用服務輔助函式 |
+| [`lib/`](lib/) | 模組收集器與共用服務輔助函式 |
 | [`hosts/`](hosts/) | 各主機目錄（自動探索） |
 | [`modules/`](modules/) | 依用途分類的可重用模組 |
 | [`modules/core/`](modules/core/) | 全主機固定啟用的基礎模組（含 shell、Git 等日常 CLI） |
-| [`modules/hardware/`](modules/hardware/)、[`modules/services/`](modules/services/) | 硬體與系統服務模組（可開關，伺服器亦適用） |
-| [`modules/development/`](modules/development/) | 開發環境、工具鏈與 AI agent（可開關，桌面與伺服器皆適用） |
-| [`modules/desktop/`](modules/desktop/) | 桌面專用模組（可開關） |
+| [`modules/hardware/`](modules/hardware/)、[`modules/services/`](modules/services/) | 硬體與系統服務模組（可開關） |
+| [`modules/development/`](modules/development/) | 開發工具與 AI agent（可開關） |
 | [`modules/profiles/`](modules/profiles/) | 以 `lib.mkDefault` 組合的主機角色預設（可開關） |
 | [`tests/`](tests/) | `just check` 執行的 eval 測試 |
 | [`vars/`](vars/) | 共用的非機密值 |
@@ -24,7 +23,7 @@
 
 ## Host discovery
 
-每個 `hosts/<name>/default.nix` 自動對應 `nixosConfigurations.<name>`，並以 `hostName` 傳入目錄名稱。`default.nix` 僅放功能開關、時區與 `stateVersion`；單機硬體設定依主題拆至同目錄其他檔案，多機共用設定移至 [`modules/`](modules/)。
+每個 `hosts/<name>/default.nix` 自動對應 `nixosConfigurations.<name>`，並以 `hostName` 傳入目錄名稱。`default.nix` 僅放功能開關、時區與 `stateVersion`；單機硬體與網路設定依主題拆至同目錄其他檔案，多機共用設定移至 [`modules/`](modules/)。
 
 ## Module conventions
 
@@ -39,26 +38,24 @@
 - 未登記路徑重開機即遺失。狀態在產生它的模組內登記：系統狀態於 `preservation'.os`、家目錄狀態於 `preservation'.user`，由 [`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) 在 `hardware'.persistence.enable` 為真時統一轉送，各模組不必再包 `lib.mkIf config.hardware'.persistence.enable`。
 - `~/.cache` 不整體持久化，僅列出需保留的快取。
 - 含憑證、工作階段、金鑰或歷史紀錄的目錄須設 `mode = "0700"`（preservation 預設為 `0755`，且每次開機重新套用）。
-- 服務可能由上游模組啟用時，依最終狀態（如 `config.hardware.bluetooth.enable`）決定是否持久化，而非依本模組開關。
+- 服務可能由上游模組啟用時，依最終狀態決定是否持久化，而非依本模組開關。
 - 先寫暫存檔再以 `rename()` 覆寫的程式（如 logrotate、zsh）在單檔 bind mount 上會報 `EBUSY`，改為持久化上層目錄。
 - machine-id 採 bind mount 並抑制 `systemd-machine-id-commit.service`，勿混用 symlink 做法的 commit 覆寫。
 
 ## Security
 
-- [`SECURITY.md`](SECURITY.md) 記錄安全控制與對應測試、flake 輸入清單、執行期檢查，以及機密、更新與事件處理流程；新增或調整控制、新增輸入或沙箱化程式時，於同一變更同步更新。本儲存庫公開：僅寫控制機制與檢查方式，不寫個人設定細節或可利用弱點。
-- 憑證與機密置於私人 `nix-secrets` 儲存庫，透過 sops-nix 注入系統。`inputs.secrets` 會複製進全域可讀的 `/nix/store`，求值時僅能讀取加密檔案或非敏感資料（如 SSH 主機別名）。[`vars/`](vars/) 僅放非機密值。
+- [`SECURITY.md`](SECURITY.md) 記錄安全控制與對應測試、flake 輸入清單、執行期檢查，以及機密、更新與事件處理流程；新增或調整控制或新增輸入時，於同一變更同步更新。本儲存庫公開：僅寫控制機制與檢查方式，不寫個人設定細節或可利用弱點。
+- 憑證與機密置於私人 `nix-secrets` 儲存庫，透過 sops-nix 注入系統。`inputs.secrets` 會複製進全域可讀的 `/nix/store`，求值時僅能讀取加密檔案或非敏感資料。[`vars/`](vars/) 僅放非機密值。
 - 帳號密碼來自 `nix-secrets` 的 `users/hashed-password.yaml`，以 `neededForUsers` 在建立使用者前解密；設定檔絕不放密碼或雜湊。每臺主機均依賴此機制，故為 core 模組。
 - 主機以使用者的 `~/.ssh/id_ed25519` 解密（`sops.age.sshKeyPaths`；NixOS 主機直接讀取 `/persistent` 副本），不另置 age 金鑰檔。更換金鑰流程見 [SECURITY.md（Secrets）](SECURITY.md#secrets)。
 - 勿將使用者加入 `nix.settings.trusted-users`（受信任使用者可關閉簽章檢查、匯入任意 store 路徑，等同免密碼 root）。僅 `@wheel` 可連線至 daemon（`allowed-users`）。
 - root SSH 登入由各主機透過 `services'.openssh.rootLogin` 自行開啟，僅用於遠端部署目標；其餘主機僅接受使用者金鑰再以 `sudo` 提權。root 保留授權金鑰供部署或救援使用。
-- `security.sudo.execWheelOnly` 維持關閉：上游 btrbk 模組以專用使用者執行，透過 sudo 規則呼叫 `btrfs`。
-- [`core/kernel.nix`](modules/core/kernel.nix) 核心基準使用 `lib.mkDefault`，主機以一般定義覆寫，不用 `mkForce`。兩項刻意不收緊：保留 user namespace（Nix 建置沙箱需要）、關閉 `security.protectKernelImage`（會停用休眠）。主機需用 `core'.kernel.blockedModules` 中的模組（如 IPsec VPN）時，直接從該清單移除。
-- 沙箱化桌面程式使用 [`lib/nixpak/`](lib/nixpak/) 的 nixpak 模組，並列入 [`tests/security.nix`](tests/security.nix) 的 `sandboxedApps`。僅綁定必要路徑，絕不綁定整個 `$XDG_RUNTIME_DIR`（內含可啟動程式的 Umbriel 控制 socket 與 SSH/GPG agent），也絕不綁定未過濾的 session bus（可透過 systemd user manager 在沙箱外執行指令）。FHS 打包程式可在 nixpak 內執行，內層 FHS 可見範圍受外層沙箱限制。
+- [`core/kernel.nix`](modules/core/kernel.nix) 核心基準使用 `lib.mkDefault`，主機以一般定義覆寫，不用 `mkForce`。兩項刻意不收緊：保留 user namespace（Nix 建置沙箱需要）、關閉 `security.protectKernelImage`（與上游相容）。主機需用 `core'.kernel.blockedModules` 中的模組（如 IPsec VPN）時，直接從該清單移除。
 - 未 follow `nixpkgs` 的輸入各自帶有 nixpkgs，須待上游更新 lock 才取得安全修正；目前無此類輸入。
 
 ## Workarounds
 
-所有暫時性權宜做法、版本釘選與已接受的安全例外，均須於引入的同一變更登記至 [`WORKAROUNDS.md`](WORKAROUNDS.md)：取下一個 `WA-NNN` 編號、寫明移除條件，並在程式碼旁註解引用編號。條件達成後一併刪除程式碼與該列，於提交訊息註明編號。nixpkgs、核心或 BIOS 更新後重新檢查相依條目。
+所有暫時性權宜做法、版本釘選與已接受的安全例外，均須於引入的同一變更登記至 [`WORKAROUNDS.md`](WORKAROUNDS.md)：取下一個 `WA-NNN` 編號、寫明移除條件，並在程式碼旁註解引用編號。條件達成後一併刪除程式碼與該列，於提交訊息註明編號。nixpkgs 或核心更新後重新檢查相依條目。
 
 ## Style and formatting
 
@@ -110,7 +107,7 @@ type(scope): description
 - 標題含 `type(scope): ` 不超過 50 字元（GitHub 截斷於 72 字元，squash merge 另附 ` (#123)`）。只寫單一變更結果，省略冠詞與贅字，細節放內文。
 - 內文於 72 字元換行。
 - PR 標題會成為 squash merge 提交標題，遵守相同規則。
-- scope 對應變更路徑或元件：單機用 `{host}` 或 `{host}/{service}`，共用模組用領域名（`core`、`hardware`、`services`、`development`、`desktop`、`modules`），flake 層級檔案、[`lib/`](lib/) 與主機探索用 `flake`，文件用 `docs`。
+- scope 對應變更路徑或元件：單機用 `{host}` 或 `{host}/{service}`，共用模組用領域名（`core`、`hardware`、`services`、`development`、`modules`），flake 層級檔案、[`lib/`](lib/) 與主機探索用 `flake`，文件用 `docs`。
 - 描述變更結果，而非列舉編輯過的檔案。
 
 ```text
