@@ -6,6 +6,7 @@
   ];
 
   desktop' = {
+    kitty.enable = true;
     luciole.enable = true;
     noctalia-greeter.enable = true;
     noctalia.enable = true;
