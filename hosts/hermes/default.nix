@@ -15,6 +15,7 @@
     luciole.enable = true;
     noctalia-greeter.enable = true;
     noctalia.enable = true;
+    pipewire.enable = true;
     theme.enable = true;
     umbriel.enable = true;
     user-dirs.enable = true;
