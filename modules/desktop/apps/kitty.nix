@@ -6,6 +6,7 @@
 let
   cfg = config.desktop'.kitty;
   fonts = config.desktop'.fonts;
+  theme = config.desktop'.theme;
 in
 {
   options.desktop'.kitty.enable = lib.mkEnableOption "the kitty terminal";
@@ -14,7 +15,8 @@ in
     hm'.programs.kitty = {
       enable = true;
 
-      themeFile = "Catppuccin-Macchiato";
+      # Kitty 沒有亮暗跟隨機制;Noctalia 目前只啟用 GTK template,故固定深色。
+      themeFile = if theme.enable then "Catppuccin-${theme.flavorTitle}" else "Catppuccin-Macchiato";
 
       # 字型由 desktop'.fonts 安裝,這裡只指定家族名。
       font = lib.mkIf fonts.enable {
