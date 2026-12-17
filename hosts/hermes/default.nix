@@ -31,7 +31,12 @@
     zed.enable = true;
   };
 
-  development'.lazygit.enable = true;
+  development' = {
+    claude-code.enable = true;
+    cli.enable = true;
+    direnv.enable = true;
+    lazygit.enable = true;
+  };
 
   services' = {
     avahi.enable = true;

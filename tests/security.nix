@@ -55,17 +55,20 @@ let
   privateDirs = [
     # 憑證與金鑰
     ".config/1Password"
+    ".config/gh"
     ".local/share/keyrings"
     ".local/share/pki"
     ".pki"
     ".ssh"
 
     # Shell 與工具
+    ".cache/nix"
     ".config/Code"
     ".config/fish"
     ".config/zed"
     ".dotfiles"
     ".local/share/atuin"
+    ".local/share/direnv"
     ".local/share/fish"
     ".local/share/nix"
     ".local/share/zed"
