@@ -5,6 +5,7 @@
 }:
 let
   cfg = config.desktop'.kitty;
+  fonts = config.desktop'.fonts;
 in
 {
   options.desktop'.kitty.enable = lib.mkEnableOption "the kitty terminal";
@@ -14,6 +15,12 @@ in
       enable = true;
 
       themeFile = "Catppuccin-Macchiato";
+
+      # 字型由 desktop'.fonts 安裝,這裡只指定家族名。
+      font = lib.mkIf fonts.enable {
+        name = fonts.mono;
+        inherit (fonts) size;
+      };
 
       settings = {
         hide_window_decorations = "titlebar-only";

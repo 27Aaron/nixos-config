@@ -1,0 +1,90 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.desktop'.fonts;
+in
+{
+  options.desktop'.fonts = {
+    enable = lib.mkEnableOption "the system fonts and fontconfig defaults";
+
+    ui = lib.mkOption {
+      type = lib.types.nonEmptyStr;
+      default = "LXGW WenKai TC";
+      description = "Primary UI, sans-serif, and serif font family.";
+    };
+
+    uiFallback = lib.mkOption {
+      type = lib.types.nonEmptyStr;
+      default = "LXGW WenKai";
+      description = "Fallback UI font family for characters outside the primary variant.";
+    };
+
+    mono = lib.mkOption {
+      type = lib.types.nonEmptyStr;
+      default = "Maple Mono NF";
+      description = "Monospace font family for terminals and editors.";
+    };
+
+    emoji = lib.mkOption {
+      type = lib.types.nonEmptyStr;
+      default = "Noto Color Emoji";
+      description = "Color emoji font family.";
+    };
+
+    size = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 12;
+      description = "Default UI and terminal font size in points.";
+    };
+
+    extraPackages = lib.mkOption {
+      type = lib.types.listOf lib.types.package;
+      default = [ ];
+      description = "Extra font packages installed system-wide.";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    fonts = {
+      enableDefaultPackages = false;
+
+      packages = [
+        pkgs.maple-mono.NF-unhinted
+        pkgs.nerd-fonts.symbols-only
+
+        pkgs.lxgw-wenkai-tc
+        pkgs.lxgw-wenkai
+
+        pkgs.noto-fonts
+        pkgs.noto-fonts-color-emoji
+      ]
+      ++ cfg.extraPackages;
+
+      fontconfig.defaultFonts = {
+        serif = [
+          cfg.ui
+          cfg.uiFallback
+        ];
+        sansSerif = [
+          cfg.ui
+          cfg.uiFallback
+        ];
+        monospace = [
+          cfg.mono
+          cfg.ui
+          cfg.uiFallback
+        ];
+        emoji = [ cfg.emoji ];
+      };
+    };
+
+    # 系統字型快取在 store,保留使用者快取避免重開機重建。
+    preservation'.user.directories = [
+      ".cache/fontconfig"
+    ];
+  };
+}
