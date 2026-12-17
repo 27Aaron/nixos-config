@@ -6,6 +6,7 @@
   ];
 
   desktop' = {
+    "1password".enable = true;
     chrome.enable = true;
     cursor.enable = true;
     dconf.enable = true;
@@ -19,6 +20,7 @@
     noctalia-greeter.enable = true;
     noctalia.enable = true;
     pipewire.enable = true;
+    seahorse.enable = true;
     theme.enable = true;
     trash.enable = true;
     umbriel.enable = true;

@@ -54,6 +54,7 @@ let
 
   privateDirs = [
     # 憑證與金鑰
+    ".config/1Password"
     ".local/share/keyrings"
     ".local/share/pki"
     ".pki"
