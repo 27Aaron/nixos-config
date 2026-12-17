@@ -20,6 +20,8 @@
     avahi.enable = true;
     networkmanager.enable = true;
     openssh.enable = true;
+    power-profiles-daemon.enable = true;
+    upower.enable = true;
   };
 
   time.timeZone = "Asia/Tokyo";
