@@ -37,13 +37,10 @@
     };
   };
 
-  nixpkgs.config.allowUnfree = lib.mkDefault true;
-
   preservation'.user.directories = [
     {
       directory = ".local/share/nix";
       mode = "0700";
     }
-    ".local/state/nix/profiles"
   ];
 }
