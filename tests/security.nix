@@ -81,6 +81,7 @@ let
     ".cache/magpie"
     ".claude"
     ".config/magpie"
+    ".gemini"
     ".local/share/magpie"
     ".local/state/magpie"
 

@@ -33,6 +33,7 @@
   };
 
   development' = {
+    antigravity-cli.enable = true;
     claude-code.enable = true;
     cli.enable = true;
     direnv.enable = true;
