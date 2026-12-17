@@ -1,5 +1,0 @@
-{
-  imports = [
-    ./claude-code.nix
-  ];
-}
