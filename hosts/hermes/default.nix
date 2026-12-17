@@ -6,6 +6,7 @@
   ];
 
   desktop' = {
+    fcitx5.enable = true;
     fonts.enable = true;
     gnome-keyring.enable = true;
     kitty.enable = true;

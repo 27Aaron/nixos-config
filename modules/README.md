@@ -10,7 +10,7 @@ modules/
 ├── hardware/        # 開機（boot/）、磁碟（disko）、藍牙、記憶體（zram）、KVM 客體機與持久化
 ├── services/        # 背景與網路服務（SSH、NetworkManager、fail2ban、DNS、mDNS、mihomo、magpie、vnstat、power/）
 ├── development/     # 開發工具與 AI agent（claude-code、lazygit）
-├── desktop/         # 桌面專用模組（頂層放 gnome-keyring 等子系統）
+├── desktop/         # 桌面專用模組（頂層放 fcitx5、gnome-keyring 等子系統）
 │   ├── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、umbriel、noctalia）
 │   ├── appearance/  # 字型（fonts）
 │   ├── files/       # 檔案總管與使用者目錄（luciole、user-dirs）

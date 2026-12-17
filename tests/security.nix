@@ -77,6 +77,7 @@ let
     ".config/gtk-3.0"
     ".config/luciole"
     ".config/noctalia"
+    ".local/share/fcitx5"
     ".local/share/gvfs-metadata"
     ".local/share/noctalia"
     ".local/state/luciole"
