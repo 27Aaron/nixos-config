@@ -177,10 +177,6 @@ in
         directory = ".cache/magpie";
         mode = "0700";
       }
-      {
-        directory = ".local/state/magpie";
-        mode = "0700";
-      }
     ];
   };
 }

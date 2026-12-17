@@ -70,7 +70,6 @@ let
     ".cache/magpie"
     ".claude"
     ".config/magpie"
-    ".local/state/magpie"
   ];
   privateFiles = [ ];
   privateSystemDirs = [
