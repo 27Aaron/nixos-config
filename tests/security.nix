@@ -54,6 +54,7 @@ let
 
   privateDirs = [
     # 憑證與金鑰
+    ".local/share/keyrings"
     ".ssh"
 
     # Shell 與工具

@@ -7,6 +7,7 @@
 
   desktop' = {
     fonts.enable = true;
+    gnome-keyring.enable = true;
     kitty.enable = true;
     luciole.enable = true;
     noctalia-greeter.enable = true;
