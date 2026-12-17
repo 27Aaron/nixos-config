@@ -3,25 +3,27 @@
   ...
 }:
 {
-  hm'.programs.git = {
-    enable = true;
-    settings = {
-      user = {
-        name = vars.fullName;
-        inherit (vars) email;
+  hm' = {
+    programs.git = {
+      enable = true;
+      settings = {
+        user = {
+          name = vars.fullName;
+          inherit (vars) email;
+        };
+
+        diff.algorithm = "histogram";
+        fetch.prune = true;
+        init.defaultBranch = "main";
+        log.date = "iso";
+        merge.conflictStyle = "zdiff3";
+        pull.rebase = true;
+        push.autoSetupRemote = true;
+        rebase.autoStash = true;
+        rerere.enabled = true;
       };
-
-      diff.algorithm = "histogram";
-      fetch.prune = true;
-      init.defaultBranch = "main";
-      log.date = "iso";
-      merge.conflictStyle = "zdiff3";
-      pull.rebase = true;
-      push.autoSetupRemote = true;
-      rebase.autoStash = true;
-      rerere.enabled = true;
     };
-  };
 
-  hm'.home.shellAliases.gs = "git status";
+    home.shellAliases.gs = "git status";
+  };
 }

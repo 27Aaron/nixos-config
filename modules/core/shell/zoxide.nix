@@ -1,7 +1,5 @@
 {
-  hm'.programs.zoxide = {
-    enable = true;
-  };
+  hm'.programs.zoxide.enable = true;
 
   preservation'.user.directories = [
     {

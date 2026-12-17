@@ -1,9 +1,11 @@
 {
-  hm'.programs.eza = {
-    enable = true;
-    git = true;
-    icons = "auto";
-  };
+  hm' = {
+    programs.eza = {
+      enable = true;
+      git = true;
+      icons = "auto";
+    };
 
-  hm'.home.shellAliases.ll = "eza -lah";
+    home.shellAliases.ll = "eza -lah";
+  };
 }
