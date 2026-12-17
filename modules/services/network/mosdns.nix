@@ -33,7 +33,7 @@ let
 
   ensureRules = pkgs.writeShellScript "mosdns-ensure-rules" ''
     set -eu
-    ${pkgs.coreutils}/bin/mkdir -p "${rulesDir}"
+    ${pkgs.coreutils}/bin/mkdir -m 0700 -p "${rulesDir}"
     for f in ${lib.concatStringsSep " " (lib.attrNames ruleFiles)}; do
       if [ ! -s "${rulesDir}/$f" ]; then
         ${pkgs.coreutils}/bin/touch "${rulesDir}/$f"
@@ -46,7 +46,7 @@ let
   updateRules = pkgs.writeShellScript "mosdns-update-rules" ''
     set -eu
     rules_dir="${rulesDir}"
-    ${pkgs.coreutils}/bin/mkdir -p "$rules_dir"
+    ${pkgs.coreutils}/bin/mkdir -m 0700 -p "$rules_dir"
     tmp=$(${pkgs.coreutils}/bin/mktemp -d)
     staged=""
     trap '${pkgs.coreutils}/bin/rm -rf "$tmp"; [ -z "$staged" ] || ${pkgs.coreutils}/bin/rm -f "$staged"' EXIT
@@ -274,13 +274,11 @@ in
     };
 
     # 持久化時 /var/lib/mosdns 由 preservation 建立,避免與 preservation.conf 重複;
-    # rules 子目錄不在持久化宣告清單,每次開機仍以 tmpfiles 建立。
+    # rules 子目錄由 ensureRules / updateRules 按需建立。
     systemd = {
-      tmpfiles.rules =
-        lib.optional (!config.hardware'.persistence.enable) "d ${stateDir} 0700 mosdns mosdns -"
-        ++ [
-          "d ${rulesDir} 0700 mosdns mosdns -"
-        ];
+      tmpfiles.rules = lib.optional (
+        !config.hardware'.persistence.enable
+      ) "d ${stateDir} 0700 mosdns mosdns -";
 
       services = {
         mosdns = {
@@ -311,11 +309,6 @@ in
             ExecStart = updateRules;
             # ExecStartPost 只在 ExecStart 成功時執行;部分下載失敗仍須依已寫入的規則重啟。
             ExecStopPost = "+${restartIfChanged}";
-            RestrictAddressFamilies = [
-              "AF_INET"
-              "AF_INET6"
-              "AF_UNIX"
-            ];
           };
         };
       };
