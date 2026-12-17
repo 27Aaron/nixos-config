@@ -55,6 +55,10 @@ in
     preservation = {
       enable = true;
       preserveAt."/persistent" = {
+        commonMountOptions = [
+          "x-gdu.hide"
+          "x-gvfs-hide"
+        ];
         inherit (config.preservation'.os) directories files;
         users.${user} = {
           inherit (config.preservation'.user) directories files;
