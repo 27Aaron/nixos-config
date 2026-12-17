@@ -8,24 +8,7 @@ let
   cfg = config.hardware'.kvm-guest;
 in
 {
-  options.hardware'.kvm-guest = {
-    enable = lib.mkEnableOption "the shared KVM guest baseline";
-
-    disk.enable = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = ''
-        Whether to apply the plain Btrfs /dev/sda + GRUB layout via
-        hardware'.disko.
-      '';
-    };
-
-    zramMemoryMax = lib.mkOption {
-      type = lib.types.ints.positive;
-      default = 513 * 1024 * 1024;
-      description = "zram swap cap in bytes (default: 513 MiB).";
-    };
-  };
+  options.hardware'.kvm-guest.enable = lib.mkEnableOption "the shared KVM guest baseline";
 
   config = lib.mkIf cfg.enable {
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
@@ -46,8 +29,8 @@ in
       ];
 
       initrd = {
-        compressor = "zstd";
-        compressorArgs = [ "-T0" ];
+        compressor = lib.mkDefault "zstd";
+        compressorArgs = lib.mkDefault [ "-T0" ];
 
         # 複製自 profiles/qemu-guest.nix:NixOS 的 imports 無法依 cfg.enable 條件載入。
         availableKernelModules = [
@@ -68,7 +51,7 @@ in
     hardware' = {
       grub.enable = lib.mkDefault true;
 
-      disko = lib.mkIf cfg.disk.enable {
+      disko = {
         enable = lib.mkDefault true;
         device = lib.mkDefault "/dev/sda";
         bios.enable = lib.mkDefault true;
@@ -80,7 +63,7 @@ in
       zram = {
         enable = lib.mkDefault true;
         memoryPercent = lib.mkDefault 500;
-        memoryMax = lib.mkDefault cfg.zramMemoryMax;
+        memoryMax = lib.mkDefault (513 * 1024 * 1024);
       };
     };
 
@@ -90,6 +73,6 @@ in
       coredumpMaxUse = lib.mkDefault "128M";
     };
 
-    services.qemuGuest.enable = true;
+    services.qemuGuest.enable = lib.mkDefault true;
   };
 }
