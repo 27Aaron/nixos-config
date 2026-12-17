@@ -14,7 +14,7 @@ modules/
 │   ├── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、umbriel、noctalia）
 │   ├── appearance/  # 字型、主題、游標（fonts、theme、cursor）
 │   ├── files/       # 檔案總管、回收桶、使用者目錄、預設程式（luciole、trash、user-dirs、mime-apps）
-│   ├── apps/        # 獨立桌面應用程式（1password、kitty、media、seahorse、telegram）
+│   ├── apps/        # 獨立桌面應用程式（1password、kitty、magpie、media、seahorse、telegram）
 │   ├── browsers/    # 瀏覽器（chrome、firefox）
 │   └── editors/     # 編輯器（vscode、zed）
 └── profiles/        # 可組合的主機角色預設（server）

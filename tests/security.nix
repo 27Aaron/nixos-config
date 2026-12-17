@@ -81,6 +81,8 @@ let
     ".cache/magpie"
     ".claude"
     ".config/magpie"
+    ".local/share/magpie"
+    ".local/state/magpie"
 
     # 瀏覽器與通訊
     ".cache/google-chrome"
