@@ -21,5 +21,8 @@ in
         publish-domain = true;
       };
     };
+
+    # 避免早於 resolvconf 啟動時找不到 /etc/resolv.conf 並多觸發一次 SIGHUP。
+    systemd.services.avahi-daemon.after = [ "resolvconf.service" ];
   };
 }

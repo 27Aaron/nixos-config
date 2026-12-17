@@ -28,6 +28,16 @@ in
         "net.ifnames=0"
       ];
 
+      # 無頭 VM 無音訊與無線硬體;封鎖模組避免載入無用驅動並報無解碼器或缺少 regulatory.db。
+      blacklistedKernelModules = [
+        "snd_hda_intel"
+        "cfg80211"
+      ];
+      # systemd-networkd 探測 nl80211 會繞過 blacklist 直接 request_module。
+      extraModprobeConfig = ''
+        install cfg80211 ${lib.getExe' pkgs.coreutils "false"}
+      '';
+
       initrd = {
         compressor = lib.mkDefault "zstd";
         compressorArgs = lib.mkDefault [ "-T0" ];
@@ -63,7 +73,7 @@ in
       zram = {
         enable = lib.mkDefault true;
         memoryPercent = lib.mkDefault 500;
-        memoryMax = lib.mkDefault (512 * 1024 * 1024);
+        memoryMax = lib.mkDefault (513 * 1024 * 1024);
       };
     };
 

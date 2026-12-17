@@ -7,7 +7,7 @@
   ];
 
   systemd.network.networks."10-eth0" = {
-    matchConfig.Name = "eth0";
+    matchConfig.Type = "ether";
     address = [ "10.10.10.9/24" ];
     networkConfig = {
       DHCP = "ipv6";

@@ -25,7 +25,7 @@ in
   };
 
   systemd.network.networks."10-eth0" = {
-    matchConfig.Name = "eth0";
+    matchConfig.Type = "ether";
     address = [ "10.10.10.254/24" ];
     networkConfig = {
       IPv6AcceptRA = false;
