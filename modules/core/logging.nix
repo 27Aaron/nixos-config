@@ -38,7 +38,7 @@ in
     systemd.coredump.settings.Coredump.MaxUse = cfg.coredumpMaxUse;
 
     # /var/lib/systemd 位於持久卷;獨立掛載 tmpfs 避免可能含金鑰的 core dump 寫入磁碟。
-    systemd.mounts = [
+    systemd.mounts = lib.mkIf config.systemd.coredump.enable [
       {
         description = "Volatile core dump storage";
         what = "tmpfs";
