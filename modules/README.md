@@ -12,7 +12,7 @@ modules/
 ├── development/     # 開發工具與 AI agent（claude-code、lazygit）
 ├── desktop/         # 桌面專用模組（頂層放 dconf、fcitx5、gnome-keyring 等子系統）
 │   ├── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、umbriel、noctalia）
-│   ├── appearance/  # 字型、主題（fonts、theme）
+│   ├── appearance/  # 字型、主題、游標（fonts、theme、cursor）
 │   ├── files/       # 檔案總管與使用者目錄（luciole、user-dirs）
 │   └── apps/        # 獨立桌面應用程式（kitty）
 └── profiles/        # 可組合的主機角色預設（server）

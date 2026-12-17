@@ -5,6 +5,7 @@
 }:
 let
   cfg = config.desktop'.noctalia-greeter;
+  cursor = config.desktop'.cursor;
   greeterUser = config.services.greetd.settings.default_session.user;
   greeterGroup =
     let
@@ -18,7 +19,15 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    services.displayManager.noctalia-greeter.enable = true;
+    services.displayManager.noctalia-greeter = {
+      enable = true;
+    }
+    // lib.optionalAttrs cursor.enable {
+      settings.cursor.size = cursor.size;
+      cursorTheme = {
+        inherit (cursor) package name;
+      };
+    };
 
     # 與上游 noctalia-greeter 模組的 tmpfiles 規則一致,避免 duplicate notice;
     # 保留 Sync 狀態與桌布供重開機後使用。
