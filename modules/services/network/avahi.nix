@@ -18,10 +18,9 @@ in
       nssmdns4 = true;
       nssmdns6 = config.networking.enableIPv6;
 
-      # publish-addresses 預設為 false,少了會解析不到;disable-user-service-publishing 阻止使用者廣播服務。
+      # publish-addresses 預設為 false,少了會解析不到;disable-user-service-publishing 由上游預設為 true 並受安全測試把關。
       settings.publish = {
         disable-publishing = false;
-        disable-user-service-publishing = true;
         publish-addresses = true;
         publish-domain = true;
       };
