@@ -14,6 +14,7 @@ let
     base
     mkOptions
     mkService
+    mkSystemdService
     rejectRuleProviders
     rejectRules
     directRuleProviders
@@ -108,6 +109,10 @@ in
         assertion = cfg.port != cfg.controllerPort;
         message = "services'.mihomo-lite.port and controllerPort must differ.";
       }
+      {
+        assertion = cfg.ipv6 -> config.networking.enableIPv6;
+        message = "services'.mihomo-lite.ipv6 requires networking.enableIPv6.";
+      }
     ];
 
     # 以 oneshot 取代 activationScripts:live switch 時 preservation 掛載晚於 activation,會遮蔽已寫入檔案。
@@ -151,16 +156,9 @@ in
       tunMode = true;
     };
 
-    systemd.services.mihomo = {
-      serviceConfig = {
-        Restart = "on-failure";
-        RestartSec = 5;
-      };
-      # 啟動時若介面尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
-      # 手動編輯設定檔後可能啟用 IPv6,故同時依主機 enableIPv6 門控。
-      environment = lib.optionalAttrs (cfg.ipv6 || config.networking.enableIPv6) {
-        SKIP_SYSTEM_IPV6_CHECK = "true";
-      };
+    # 手動編輯設定檔後可能啟用 IPv6,故同時依主機 enableIPv6 門控。
+    systemd.services.mihomo = mkSystemdService {
+      skipIpv6Check = cfg.ipv6 || config.networking.enableIPv6;
     };
 
     # 持久化整個目錄以支援編輯器 rename() 原子寫入(單檔 bind mount 會報 EBUSY)。
@@ -171,13 +169,11 @@ in
       }
     ];
 
-    networking.firewall = lib.mkMerge [
-      (lib.mkIf (cfg.firewall.lanInterface == null) {
-        allowedTCPPorts = cfg.firewall.tcpPorts;
-      })
-      (lib.mkIf (cfg.firewall.lanInterface != null) {
-        interfaces.${cfg.firewall.lanInterface}.allowedTCPPorts = cfg.firewall.tcpPorts;
-      })
-    ];
+    networking.firewall = lib.mkIf (cfg.firewall.tcpPorts != [ ]) (
+      if cfg.firewall.lanInterface != null then
+        { interfaces.${cfg.firewall.lanInterface}.allowedTCPPorts = cfg.firewall.tcpPorts; }
+      else
+        { allowedTCPPorts = cfg.firewall.tcpPorts; }
+    );
   };
 }

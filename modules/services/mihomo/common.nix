@@ -44,7 +44,7 @@ in
 {
   inherit mrsProvider metaRules;
 
-  # 此版 nixpkgs 的 toYAML 即 toJSON,改於建置期轉區塊式 YAML(無 IFD);quoteSops 為 <SOPS:…> 加引號以防含冒號破壞語法。
+  # 建置期以 yj 轉為區塊式 YAML(無 IFD);quoteSops 為 <SOPS:…> 加引號以防含冒號破壞語法。
   # secret 值若含引號、反斜線或換行仍會破壞 YAML,因此 sops 內請使用 URL 或 hex 等格式。
   toBlockYaml =
     {
@@ -61,7 +61,7 @@ in
           "json"
           "header"
         ];
-        json = lib.generators.toYAML { } data;
+        json = builtins.toJSON data;
         inherit header;
       }
       ''
@@ -272,5 +272,20 @@ in
       enable = true;
       inherit configFile tunMode;
       webui = pkgs.zashboard;
+    };
+
+  mkSystemdService =
+    {
+      skipIpv6Check ? false,
+    }:
+    {
+      serviceConfig = {
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
+      # 啟動時若介面尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
+      environment = lib.optionalAttrs skipIpv6Check {
+        SKIP_SYSTEM_IPV6_CHECK = "true";
+      };
     };
 }

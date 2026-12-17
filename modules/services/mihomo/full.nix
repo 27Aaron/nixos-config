@@ -15,6 +15,7 @@ let
     base
     mkOptions
     mkService
+    mkSystemdService
     rejectRuleProviders
     rejectRules
     directRuleProviders
@@ -154,8 +155,7 @@ let
         (serviceGroup "Twitter" "Twitter" regionFallback)
         (serviceGroup "Steam" "Steam" regionFallback)
         (serviceGroup "Proxies" "Proxy" regionFallback)
-      ]
-      ++ [
+
         (regionGroup "HKG" "Hong_Kong" "(?i)(🇭🇰|香港|Hong.?Kong|\\bHKG\\b|\\bHK\\b)")
         (regionGroup "JPN" "Japan" "(?i)(🇯🇵|日本|东京|東京|大阪|Japan|\\bJPN\\b|\\bJP\\b)")
         (regionGroup "SGP" "Singapore" "(?i)(🇸🇬|新加坡|狮城|Singapore|\\bSGP\\b|\\bSG\\b)")
@@ -224,32 +224,23 @@ in
       tunMode = cfg.tun.enable;
     };
 
-    systemd.services.mihomo = lib.mkMerge [
-      {
-        serviceConfig = {
-          Restart = "on-failure";
-          RestartSec = 5;
-        };
-      }
-      (lib.mkIf cfg.ipv6 {
-        # 啟動時若介面尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
-        environment.SKIP_SYSTEM_IPV6_CHECK = "true";
-      })
-    ];
+    systemd.services.mihomo = mkSystemdService {
+      skipIpv6Check = cfg.ipv6;
+    };
 
     networking.firewall = lib.mkMerge [
-      (lib.mkIf (cfg.allowLan && cfg.lanInterface == null) {
-        allowedTCPPorts = [
-          cfg.port
-          cfg.controllerPort
-        ];
-      })
-      (lib.mkIf (cfg.allowLan && cfg.lanInterface != null) {
-        interfaces.${cfg.lanInterface}.allowedTCPPorts = [
-          cfg.port
-          cfg.controllerPort
-        ];
-      })
+      (lib.mkIf cfg.allowLan (
+        let
+          ports = [
+            cfg.port
+            cfg.controllerPort
+          ];
+        in
+        if cfg.lanInterface != null then
+          { interfaces.${cfg.lanInterface}.allowedTCPPorts = ports; }
+        else
+          { allowedTCPPorts = ports; }
+      ))
       # auto-redirect 於 PREROUTING 將區網 TCP 轉至本機臨時埠,須在 INPUT 放行 DNAT 流量。
       (lib.mkIf cfg.gateway {
         extraInputRules = ''
@@ -278,6 +269,10 @@ in
       {
         assertion = cfg.gateway -> cfg.tun.enable;
         message = "services'.mihomo.gateway requires tun.enable";
+      }
+      {
+        assertion = cfg.ipv6 -> config.networking.enableIPv6;
+        message = "services'.mihomo.ipv6 requires networking.enableIPv6.";
       }
     ];
   };
