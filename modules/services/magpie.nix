@@ -4,7 +4,6 @@
   lib,
   lib',
   pkgs,
-  vars,
   ...
 }:
 let
@@ -93,7 +92,7 @@ in
     sops.secrets."magpie/env" = {
       sopsFile = inputs.secrets + "/services/magpie.env";
       format = "dotenv";
-      owner = config.users.users.${vars.username}.name;
+      owner = config.user'.name;
       mode = "0400";
     };
 
@@ -113,7 +112,7 @@ in
       '';
       serviceConfig = hardening.mkDefaults hardening.service // {
         Type = "oneshot";
-        User = config.users.users.${vars.username}.name;
+        User = config.user'.name;
         PrivateNetwork = true;
         RestrictAddressFamilies = [ "AF_UNIX" ];
         # 互動式帳號須關閉 RemoveIPC,避免單元結束清空其 IPC。
