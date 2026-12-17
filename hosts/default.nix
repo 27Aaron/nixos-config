@@ -5,6 +5,7 @@ let
   lib' = import ../lib { inherit lib; };
 
   vars = import ../vars;
+  sharedModules = lib'.listModules ../modules;
 
   hostsIn =
     dir:
@@ -19,7 +20,7 @@ let
         hostName = name;
         inherit inputs lib' vars;
       };
-      modules = lib'.listModules ../modules ++ [ ./${name} ];
+      modules = sharedModules ++ [ ./${name} ];
     };
 in
 {
