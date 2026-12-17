@@ -1,6 +1,6 @@
 # Hermes
 
-MECHREVO 無界 14XA（WUJIE14XA）筆電，AMD Ryzen 7 8845HS。初版僅含基礎系統、磁碟加密、Secure Boot、網路與電源管理，不含桌面環境。
+MECHREVO 無界 14XA（WUJIE14XA）筆電，AMD Ryzen 7 8845HS。採磁碟加密、Secure Boot 與電源管理，桌面環境使用 Umbriel、Noctalia、Noctalia Greeter 與 Luciole。
 
 ## 硬體
 

@@ -70,8 +70,13 @@ let
 
     # 桌面環境
     ".cache/noctalia"
+    ".cache/thumbnails"
+    ".config/gtk-3.0"
+    ".config/luciole"
     ".config/noctalia"
+    ".local/share/gvfs-metadata"
     ".local/share/noctalia"
+    ".local/state/luciole"
     ".local/state/noctalia"
   ];
   privateFiles = [ ];

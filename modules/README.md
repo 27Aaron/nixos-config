@@ -11,7 +11,8 @@ modules/
 ├── services/        # 背景與網路服務（SSH、NetworkManager、fail2ban、DNS、mDNS、mihomo、magpie、vnstat）
 ├── development/     # 開發工具與 AI agent（claude-code）
 ├── desktop/         # 桌面專用模組
-│   └── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、umbriel、noctalia）
+│   ├── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、umbriel、noctalia）
+│   └── files/       # 檔案總管（luciole）
 └── profiles/        # 可組合的主機角色預設（server）
 ```
 
