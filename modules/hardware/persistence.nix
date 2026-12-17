@@ -2,7 +2,6 @@
   config,
   inputs,
   lib,
-  pkgs,
   vars,
   ...
 }:
@@ -82,10 +81,6 @@ in
           mode = "0700";
         }
         {
-          directory = "/var/lib/machines";
-          mode = "0700";
-        }
-        {
           # 上游 var.conf 未指定擁有者,以 "-" 匹配避免 tmpfiles duplicate 告警。
           directory = "/var/log";
           user = "-";
@@ -121,12 +116,6 @@ in
       "tmpfiles.d/tmp.conf".text = ''
         # /var/tmp is managed by preservation's /var/tmp rule.
         q /tmp 1777 root root 10d
-      '';
-      # 上游 systemd-nspawn.conf 的 Q /var/lib/machines 與 preservation 重複;
-      # 動態過濾掉該條規則以追蹤其餘上游更新。見 WA-027。
-      "tmpfiles.d/systemd-nspawn.conf".source = pkgs.runCommand "systemd-nspawn-tmpfiles.conf" { } ''
-        ${pkgs.gnugrep}/bin/grep -Ev '^[[:space:]]*[qQdD][[:space:]]+/var/lib/machines([[:space:]]|$)' \
-          "${config.systemd.package}/lib/tmpfiles.d/systemd-nspawn.conf" > "$out"
       '';
     };
 

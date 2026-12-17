@@ -78,7 +78,6 @@ let
   privateSystemDirs = [
     "/etc/mihomo"
     "/var/lib/fail2ban"
-    "/var/lib/machines"
     "/var/lib/mosdns"
     "/var/lib/private"
     "/var/lib/vnstat"
