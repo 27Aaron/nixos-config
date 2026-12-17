@@ -32,11 +32,11 @@ in
       # 調優配方(Pop!_OS 同款):
       #   https://wiki.archlinux.org/title/Zram#Optimizing_swap_on_zram
       #   https://github.com/pop-os/default-settings/pull/163
-      kernel.sysctl = {
-        "vm.swappiness" = lib.mkDefault 180;
-        "vm.page-cluster" = lib.mkDefault 0;
-        "vm.watermark_boost_factor" = lib.mkDefault 0;
-        "vm.watermark_scale_factor" = lib.mkDefault 125;
+      kernel.sysctl = lib.mapAttrs (_: lib.mkDefault) {
+        "vm.swappiness" = 180;
+        "vm.page-cluster" = 0;
+        "vm.watermark_boost_factor" = 0;
+        "vm.watermark_scale_factor" = 125;
       };
     };
 

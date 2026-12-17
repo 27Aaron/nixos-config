@@ -7,15 +7,13 @@ let
   cfg = config.hardware'.grub;
 in
 {
-  options.hardware'.grub = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Whether to install GRUB as a removable EFI bootloader for firmware
-        that drops systemd-boot NVRAM entries.
-      '';
-    };
+  options.hardware'.grub.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = ''
+      Whether to install GRUB as a removable EFI bootloader for firmware
+      that drops systemd-boot NVRAM entries.
+    '';
   };
 
   config = lib.mkIf cfg.enable {
