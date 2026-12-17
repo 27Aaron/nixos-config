@@ -76,12 +76,12 @@ in
       };
 
       persistence.enable = lib.mkDefault true;
-    };
 
-    services'.zram = {
-      enable = lib.mkDefault true;
-      memoryPercent = lib.mkDefault 500;
-      memoryMax = lib.mkDefault cfg.zramMemoryMax;
+      zram = {
+        enable = lib.mkDefault true;
+        memoryPercent = lib.mkDefault 500;
+        memoryMax = lib.mkDefault cfg.zramMemoryMax;
+      };
     };
 
     core'.logging = {

@@ -27,7 +27,7 @@
 
 ## Module conventions
 
-- 模組由 [`lib/default.nix`](lib/default.nix) 的 `listModules` 自動收集；含 `default.nix` 的子目錄只透過該檔載入。
+- 模組由 [`lib/default.nix`](lib/default.nix) 的 `listModules` 自動收集；含 `default.nix` 的子目錄只透過該檔載入。共用輔助函式（如 `systemdHardening`、`mkWaitForAddress`）經 `specialArgs` 以 `lib'` 注入，模組不以相對路徑直接 `import` `lib/`。
 - 模組置於可運作的最通用層級，順序見 [`modules/README.md`](modules/README.md)。
 - 所有模組皆為 NixOS 模組。使用者設定以 `hm'`（`home-manager.users.<使用者>` 別名）與 `user'`（`users.users.<使用者>` 別名）寫在同一檔案，與系統設定及持久化集中管理，不另拆 Home Manager 模組。
 - `core/` 下的模組一律生效，不設 `enable` 選項；其餘模組預設關閉，命名空間與 `enable` 開關比照相鄰模組。

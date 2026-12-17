@@ -18,7 +18,9 @@ let
       ))
       lib.flatten
     ];
+  systemdHardening = import ./systemd-hardening.nix { inherit lib; };
+  mkWaitForAddress = pkgs: import ./wait-for-address.nix { inherit lib pkgs; };
 in
 {
-  inherit listModules;
+  inherit listModules systemdHardening mkWaitForAddress;
 }

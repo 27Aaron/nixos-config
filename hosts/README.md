@@ -10,7 +10,7 @@ hosts/
 ## 主機目錄結構
 
 - `default.nix`：主機功能開關、時區與 `stateVersion`。
-- 其他 `.nix` 檔：單機硬體設定，依主題拆檔（磁碟、開機、電源等）。
+- 其他 `.nix` 檔：單機硬體與網路設定，依主題拆檔（如 `network.nix`）。
 - `README.md`：硬體規格與韌體備忘。
 
 多機共用設定放 `modules/`。

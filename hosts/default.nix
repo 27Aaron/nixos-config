@@ -2,7 +2,7 @@
 
 let
   inherit (inputs.nixpkgs) lib;
-  inherit (import ../lib { inherit lib; }) listModules;
+  lib' = import ../lib { inherit lib; };
 
   vars = import ../vars;
 
@@ -17,9 +17,9 @@ let
     lib.nixosSystem {
       specialArgs = {
         hostName = name;
-        inherit inputs vars;
+        inherit inputs lib' vars;
       };
-      modules = listModules ../modules ++ [ ./${name} ];
+      modules = lib'.listModules ../modules ++ [ ./${name} ];
     };
 in
 {

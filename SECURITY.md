@@ -10,15 +10,15 @@
 |---|---|---|
 | Nix 受信任使用者僅限 `root`，daemon 只限 `@wheel`，必須有簽章 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-trust`、`daemon-access` |
 | 受信任 substituter 與金鑰的清單（僅限官方 `cache.nixos.org`） | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-caches` |
-| sshd：只接受金鑰，除非 `services'.openssh.rootLogin` 否則不允許 root 登入，不允許 X11 轉送 | [`modules/services/network/openssh.nix`](modules/services/network/openssh.nix) | `ssh` |
-| 遠端部署主機（server profile 或 `services'.openssh.rootLogin`）預設以 fail2ban 封禁 SSH 失敗（含公鑰探測與 preauth 濫用），jail 監看實際 sshd 埠；封禁紀錄以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/services/network/openssh.nix`](modules/services/network/openssh.nix)、[`modules/profiles/server.nix`](modules/profiles/server.nix) | `ssh-bruteforce`、`private-state` |
+| sshd：只接受金鑰，除非 `services'.openssh.rootLogin` 否則不允許 root 登入，不允許 X11 轉送 | [`modules/services/openssh.nix`](modules/services/openssh.nix) | `ssh` |
+| 遠端部署主機（server profile 或 `services'.openssh.rootLogin`）預設以 fail2ban 封禁 SSH 失敗（含公鑰探測與 preauth 濫用），jail 監看實際 sshd 埠；封禁紀錄以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/services/openssh.nix`](modules/services/openssh.nix)、[`modules/profiles/server.nix`](modules/profiles/server.nix) | `ssh-bruteforce`、`private-state` |
 | 各主機防火牆對外連接埠、`extraInputRules` / `extraForwardRules` 與自訂 `nftables.tables` 的清單 | 開啟連接埠的服務 | `firewall` |
-| mDNS 只發布主機名稱，不允許使用者程序自行發布服務 | [`modules/services/network/avahi.nix`](modules/services/network/avahi.nix) | `mdns` |
+| mDNS 只發布主機名稱，不允許使用者程序自行發布服務 | [`modules/services/avahi.nix`](modules/services/avahi.nix) | `mdns` |
 | 設定裡沒有密碼或雜湊；密碼在建立使用者之前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |
 | sops 只用使用者的 SSH 金鑰解密，沒有金鑰檔 | [`modules/core/sops.nix`](modules/core/sops.nix) | `sops-key` |
-| 開機載入程式設定與不可變使用者帳號檢查（GRUB 編輯器例外見 WA-026） | [`modules/hardware/boot/grub.nix`](modules/hardware/boot/grub.nix)、[`users.nix`](modules/core/users.nix) | `boot-and-accounts`、`bootloader` |
+| 開機載入程式設定與不可變使用者帳號檢查（GRUB 編輯器例外見 WA-026） | [`modules/hardware/grub.nix`](modules/hardware/grub.nix)、[`users.nix`](modules/core/users.nix) | `boot-and-accounts`、`bootloader` |
 | 核心 sysctl 基準（含停用 `kexec_load` 與 ICMP redirects）、KSPP 開機參數、禁止載入的模組、保留 user namespace | [`modules/core/kernel.nix`](modules/core/kernel.nix) | `kernel` |
-| 禁止以 shell 別名略過 AI 代理的權限提示 | [`modules/development/agents/`](modules/development/agents/) | `agent-trust` |
+| 禁止以 shell 別名略過 AI 代理的權限提示 | [`modules/development/claude-code.nix`](modules/development/claude-code.nix) | `agent-trust` |
 | magpie 的環境金鑰由 sops 以 `0400` 解密；網頁介面只用非特權埠，hydra 對外的 80 由 nftables redirect 轉入 | [`modules/services/magpie.nix`](modules/services/magpie.nix)、[`hosts/hydra/network.nix`](hosts/hydra/network.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
 | 憑證與私鑰檔案、歷史紀錄目錄以 `0700` / `0600` 持久化，服務的 systemd `StateDirectoryMode`／`ConfigurationDirectoryMode` 不會在啟動時放寬 | 各模組的 `preservation'` 項目與 `systemd.services.*.serviceConfig.{State,Configuration}DirectoryMode` | `private-state`、`state-directory-modes` |
 

@@ -4,10 +4,10 @@
   ...
 }:
 let
-  cfg = config.services'.zram;
+  cfg = config.hardware'.zram;
 in
 {
-  options.services'.zram = {
+  options.hardware'.zram = {
     enable = lib.mkEnableOption "compressed RAM swap with zram";
 
     memoryPercent = lib.mkOption {

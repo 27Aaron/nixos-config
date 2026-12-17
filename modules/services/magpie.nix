@@ -2,13 +2,14 @@
   config,
   inputs,
   lib,
+  lib',
   pkgs,
   vars,
   ...
 }:
 let
   cfg = config.services'.magpie;
-  hardening = import ../../lib/systemd-hardening.nix { inherit lib; };
+  hardening = lib'.systemdHardening;
   isLoopback =
     host:
     lib.elem host [
@@ -19,7 +20,7 @@ let
     ]
     || lib.hasPrefix "127." host;
   webOnLan = cfg.web.enable && !(isLoopback cfg.web.bind);
-  waitForAddress = import ../../lib/wait-for-address.nix { inherit lib pkgs; };
+  waitForAddress = lib'.mkWaitForAddress pkgs;
   needsAddressWait =
     webOnLan
     && !(lib.elem cfg.web.bind [

@@ -1,12 +1,13 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   cfg = config.services'.mosdns;
-  hardening = import ../../../lib/systemd-hardening.nix { inherit lib; };
+  hardening = lib'.systemdHardening;
 
   stateDir = "/var/lib/mosdns";
   rulesDir = "${stateDir}/rules";

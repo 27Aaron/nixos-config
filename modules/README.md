@@ -7,12 +7,9 @@ modules/
 ├── core/            # 每臺主機一律生效的精簡核心
 │   ├── cli/         # 日常命令列工具：git、ssh、監控與基礎套件
 │   └── shell/       # fish、提示列、歷史與導覽工具（eza、zoxide）
-├── hardware/        # 開機（boot/）、磁碟、KVM 客體機與持久化
-├── services/        # 背景與網路服務
-│   ├── monitoring/  # 流量指標（vnstat）
-│   ├── network/     # SSH、代理、DNS、mDNS
-│   └── storage/     # zram
-├── development/     # 開發工具與 AI agent（agents/）
+├── hardware/        # 開機（grub）、磁碟（disko）、記憶體（zram）、KVM 客體機與持久化
+├── services/        # 背景與網路服務（SSH、fail2ban、DNS、mDNS、mihomo、magpie、vnstat）
+├── development/     # 開發工具與 AI agent（claude-code）
 └── profiles/        # 可組合的主機角色預設（server）
 ```
 
@@ -23,8 +20,8 @@ modules/
 由通用到專用，選第一個符合的位置：
 
 1. 全主機必備且不可關閉 → `core/`
-2. 硬體、開機、磁碟或持久化 → `hardware/`
-3. 背景或網路服務（SSH、代理、DNS 等）→ `services/`
+2. 硬體、開機、磁碟、記憶體（zram）或持久化 → `hardware/`
+3. 背景或網路服務（SSH、代理、DNS、監控等）→ `services/`
 4. 開發工具 → `development/`
 5. 跨主機共用的角色組合（僅以 `lib.mkDefault` 啟用上述模組）→ `profiles/`
 

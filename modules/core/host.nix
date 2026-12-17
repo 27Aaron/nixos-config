@@ -1,4 +1,0 @@
-{ hostName, ... }:
-{
-  networking.hostName = hostName;
-}
