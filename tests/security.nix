@@ -58,6 +58,7 @@ let
 
     # Shell 與工具
     ".config/fish"
+    ".dotfiles"
     ".local/share/atuin"
     ".local/share/fish"
     ".local/share/nix"

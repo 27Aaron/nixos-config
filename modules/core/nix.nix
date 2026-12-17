@@ -24,7 +24,7 @@
 
   programs.nh = {
     enable = lib.mkDefault true;
-    flake = lib.mkDefault "${config.user'.home}/nixos-config";
+    flake = lib.mkDefault "${config.user'.home}/.dotfiles";
 
     # 取代 nix.gc(同時啟用會觸發警告)。
     clean = {
@@ -34,6 +34,10 @@
   };
 
   preservation'.user.directories = [
+    {
+      directory = ".dotfiles";
+      mode = "0700";
+    }
     {
       directory = ".local/share/nix";
       mode = "0700";
