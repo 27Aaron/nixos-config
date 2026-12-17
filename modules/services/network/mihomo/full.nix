@@ -52,10 +52,6 @@ let
     inherit name proxies;
     type = "select";
     url = testUrl;
-    interval = 600;
-    timeout = 3000;
-    max-failed-times = 3;
-    lazy = true;
     icon = "${iconBase}/${icon}.png";
   };
 
@@ -166,23 +162,9 @@ let
         (regionGroup "USA" "United_States" "(?i)(🇺🇸|美国|美國|United.?States|America|\\bUSA\\b|\\bUS\\b)")
       ];
 
-      rule-providers =
-        serviceRuleProviders
-        // rejectRuleProviders
-        // directRuleProviders
-        // {
-          proxy = mrsProvider "proxy" "domain" "${metaRules}/geosite/geolocation-!cn.mrs";
-        };
+      rule-providers = serviceRuleProviders // rejectRuleProviders // directRuleProviders;
 
-      rules =
-        privateRules
-        ++ rejectRules
-        ++ serviceRules
-        ++ cnDirectRules
-        ++ [
-          "RULE-SET,proxy,Proxies"
-          "MATCH,Proxies"
-        ];
+      rules = privateRules ++ rejectRules ++ serviceRules ++ cnDirectRules ++ [ "MATCH,Proxies" ];
     };
 
   mihomoConfigFile = toBlockYaml {
@@ -224,12 +206,10 @@ in
       mihomo-subscription = {
         sopsFile = secretFile;
         key = "subscription";
-        restartUnits = [ "mihomo.service" ];
       };
       mihomo-secret = {
         sopsFile = secretFile;
         key = "secret";
-        restartUnits = [ "mihomo.service" ];
       };
     };
 
@@ -244,7 +224,6 @@ in
       tunMode = cfg.tun.enable;
     };
 
-    # 這個 unit 只在 systemd activation 模式存在;一般 activation 會在服務啟動前完成。
     systemd.services.mihomo = lib.mkMerge [
       {
         serviceConfig = {
@@ -252,10 +231,6 @@ in
           RestartSec = 5;
         };
       }
-      (lib.mkIf config.sops.useSystemdActivation {
-        after = [ "sops-install-secrets.service" ];
-        wants = [ "sops-install-secrets.service" ];
-      })
       (lib.mkIf cfg.ipv6 {
         # mihomo 啟動時若 eth0 尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
         environment.SKIP_SYSTEM_IPV6_CHECK = "true";
