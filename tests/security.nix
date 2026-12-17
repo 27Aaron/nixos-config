@@ -60,13 +60,11 @@ let
     ".ssh"
 
     # Shell 與工具
-    ".cache/zsh"
     ".config/fish"
     ".local/share/atuin"
     ".local/share/fish"
     ".local/share/nix"
     ".local/share/zoxide"
-    ".local/state/zsh"
 
     # AI 工具
     ".cache/magpie"

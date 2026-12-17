@@ -39,7 +39,7 @@
 - `~/.cache` 不整體持久化，僅列出需保留的快取。
 - 含憑證、工作階段、金鑰或歷史紀錄的目錄須設 `mode = "0700"`（preservation 預設為 `0755`，且每次開機重新套用）。
 - 服務可能由上游模組啟用時，依最終狀態決定是否持久化，而非依本模組開關。
-- 先寫暫存檔再以 `rename()` 覆寫的程式（如 logrotate、zsh）在單檔 bind mount 上會報 `EBUSY`，改為持久化上層目錄。
+- 先寫暫存檔再以 `rename()` 覆寫的程式（如 logrotate）在單檔 bind mount 上會報 `EBUSY`，改為持久化上層目錄。
 - machine-id 採 bind mount 並抑制 `systemd-machine-id-commit.service`，勿混用 symlink 做法的 commit 覆寫。
 
 ## Security
