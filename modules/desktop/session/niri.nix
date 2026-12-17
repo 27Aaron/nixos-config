@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -15,11 +16,15 @@ in
     (lib.mkIf cfg.enable {
       programs.niri.enable = true;
 
+      # Niri 25.08+ 會於 X11 程式連線時自動從 PATH 按需啟動 xwayland-satellite,
+      # 不可另外啟用獨立的 xwayland-satellite.service 以免衝突。
+      environment.systemPackages = [ pkgs.xwayland-satellite ];
+
       # 讓 Electron 程式與瀏覽器預設走原生 Wayland。
       environment.sessionVariables.NIXOS_OZONE_WL = "1";
     })
 
-    # 依最終狀態判斷(iNiR 等上游模組亦可能啟用);設定由使用者與 iNiR 直接維護。
+    # 依最終狀態判斷;設定由使用者直接編輯,不由 Nix 生成。
     (lib.mkIf config.programs.niri.enable {
       preservation'.user.directories = [
         ".config/niri"

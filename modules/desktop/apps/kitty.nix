@@ -15,7 +15,7 @@ in
     hm'.programs.kitty = {
       enable = true;
 
-      # Kitty 沒有內建亮暗跟隨機制,預設使用深色 Catppuccin 配色。
+      # Kitty 沒有亮暗跟隨機制;Noctalia 目前只啟用 GTK template,故固定深色。
       themeFile = if theme.enable then "Catppuccin-${theme.flavorTitle}" else "Catppuccin-Macchiato";
 
       # 字型由 desktop'.fonts 安裝,這裡只指定家族名。

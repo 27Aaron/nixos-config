@@ -38,11 +38,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    inir = {
-      url = "github:snowarch/iNiR/v3.2.1";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     secrets = {
       url = "git+ssh://git@github.com/27Aaron/nix-secrets.git?shallow=1";
       flake = false;

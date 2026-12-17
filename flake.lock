@@ -121,27 +121,6 @@
         "type": "github"
       }
     },
-    "inir": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797228704,
-        "narHash": "sha256-Z6S4gM0AZD/+xk2EkqlwgnHqUYwiY0pLrTXyMC/IRqM=",
-        "owner": "snowarch",
-        "repo": "iNiR",
-        "rev": "904e2b9315877ac51cbc74bc7a080529dbc0adfa",
-        "type": "github"
-      },
-      "original": {
-        "owner": "snowarch",
-        "ref": "v3.2.1",
-        "repo": "iNiR",
-        "type": "github"
-      }
-    },
     "lanzaboote": {
       "inputs": {
         "crane": "crane",
@@ -266,7 +245,6 @@
       "inputs": {
         "disko": "disko",
         "home-manager": "home-manager",
-        "inir": "inir",
         "lanzaboote": "lanzaboote",
         "llm-agents": "llm-agents",
         "magpie": "magpie",

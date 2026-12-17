@@ -37,7 +37,7 @@ sudo nft list chain inet nixos-fw input-allow      # 只有預期的連接埠
 sudo nft list table inet magpie-web    # hydra：tcp/80 轉至 3430（prerouting redirect 與 output dnat）
 systemctl --failed                                 # 沒有失敗的單元
 systemctl show trash-empty -p NoNewPrivileges -p PrivateDevices -p ProtectSystem  # true true strict
-# TPM2 無 PIN 主機：確認 iNiR 的 idle.lockBeforeSleep 未關閉
+# TPM2 無 PIN 主機：確認 Noctalia 的 [lockscreen].lock_before_suspend 仍為開啟
 bootctl status | grep 'Secure Boot'                # Secure Boot 主機：enabled (user)
 sudo sbctl verify                                  # Secure Boot 主機：每個 stub 都已簽章
 ```
@@ -56,7 +56,6 @@ sudo sbctl verify                                  # Secure Boot 主機：每個
 | `sops-nix` | 機密解密 | 預設分支 |
 | `llm-agents` | 程式碼代理套件 | 預設分支 |
 | `magpie` | 官方發行的 magpie 二進位 | 預設分支 |
-| `inir` | Niri 桌面外殼與登入畫面模組 | 發行標籤 |
 | `secrets` | 自維儲存庫 | 預設分支 |
 
 ## Secrets

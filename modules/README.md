@@ -11,9 +11,9 @@ modules/
 ├── services/        # 背景與網路服務（SSH、NetworkManager、fail2ban、DNS、mDNS、mihomo、magpie、vnstat、power/）
 ├── development/     # 開發工具與 AI agent（antigravity-cli、claude-code、cli、direnv、lazygit）
 ├── desktop/         # 桌面專用模組（頂層放 dconf、fcitx5、gnome-keyring、pipewire 等子系統）
-│   ├── session/     # 登入畫面、視窗管理器、桌面外殼（niri、inir）
+│   ├── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、niri、noctalia）
 │   ├── appearance/  # 字型、主題、游標（fonts、theme、cursor）
-│   ├── files/       # 回收桶、使用者目錄、預設程式（trash、user-dirs、mime-apps）
+│   ├── files/       # 檔案總管、回收桶、使用者目錄、預設程式（luciole、trash、user-dirs、mime-apps）
 │   ├── apps/        # 獨立桌面應用程式（1password、kitty、magpie、media、seahorse、telegram）
 │   ├── browsers/    # 瀏覽器（chrome、firefox）
 │   └── editors/     # 編輯器（vscode、zed）

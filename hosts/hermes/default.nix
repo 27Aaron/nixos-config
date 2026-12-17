@@ -14,12 +14,14 @@
     firefox.enable = true;
     fonts.enable = true;
     gnome-keyring.enable = true;
-    inir.enable = true;
     kitty.enable = true;
+    luciole.enable = true;
     magpie.enable = true;
     media.enable = true;
     mime-apps.enable = true;
     niri.enable = true;
+    noctalia-greeter.enable = true;
+    noctalia.enable = true;
     pipewire.enable = true;
     seahorse.enable = true;
     telegram.enable = true;
