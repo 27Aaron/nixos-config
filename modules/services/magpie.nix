@@ -44,13 +44,6 @@ in
       lib.mkPackageOption inputs.magpie.packages.${pkgs.stdenv.hostPlatform.system} "magpie-cli"
         { };
 
-    address = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      example = "127.0.0.1:3425";
-      description = "MAGPIE_ADDR. Null keeps the saved gateway address (default: 127.0.0.1:3425).";
-    };
-
     publicUrl = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -88,10 +81,6 @@ in
 
   config = lib.mkIf cfg.enable {
     assertions = [
-      {
-        assertion = cfg.address == null || lib.hasInfix ":" cfg.address;
-        message = "services'.magpie.address must be host:port.";
-      }
       {
         assertion = cfg.web.enable -> cfg.web.port >= 1024;
         message = "services'.magpie.web.port must be 1024 or above; privileged ports would require lowering net.ipv4.ip_unprivileged_port_start for the whole system.";
@@ -162,9 +151,7 @@ in
         UMask = "0077";
         PrivateTmp = true;
         EnvironmentFile = [ config.sops.secrets."magpie/env".path ];
-        Environment =
-          lib.optional (cfg.address != null) "MAGPIE_ADDR=${cfg.address}"
-          ++ lib.optional (cfg.publicUrl != null) "MAGPIE_PUBLIC_URL=${cfg.publicUrl}";
+        Environment = lib.optional (cfg.publicUrl != null) "MAGPIE_PUBLIC_URL=${cfg.publicUrl}";
       };
 
       Install.WantedBy = [ "default.target" ];

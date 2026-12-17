@@ -15,7 +15,6 @@
       web = {
         enable = true;
         bind = "10.10.10.254";
-        port = 3430;
         lanInterface = "eth0";
       };
     };
