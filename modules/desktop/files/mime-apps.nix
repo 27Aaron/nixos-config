@@ -27,6 +27,19 @@ let
       desktop = "firefox.desktop";
     }
   ];
+
+  editor = ordered cfg.preferredEditor [
+    {
+      name = "zed";
+      enabled = d.zed.enable;
+      desktop = "dev.zed.Zed.desktop";
+    }
+    {
+      name = "vscode";
+      enabled = d.vscode.enable;
+      desktop = "code.desktop";
+    }
+  ];
 in
 {
   options.desktop'.mime-apps = {
@@ -39,6 +52,15 @@ in
       ];
       default = "chrome";
       description = "Preferred browser for web and PDF MIME types; the other enabled browser remains as fallback.";
+    };
+
+    preferredEditor = lib.mkOption {
+      type = lib.types.enum [
+        "zed"
+        "vscode"
+      ];
+      default = "zed";
+      description = "Preferred editor for text and JSON MIME types; the other enabled editor remains as fallback.";
     };
   };
 
@@ -68,6 +90,15 @@ in
             "x-scheme-handler/https"
           ] (_: browser)
         )
+        // lib.optionalAttrs (editor != [ ]) (
+          lib.genAttrs [
+            "text/plain"
+            "application/json"
+          ] (_: editor)
+        )
+        // lib.optionalAttrs d.vscode.enable {
+          "x-scheme-handler/vscode" = [ "code-url-handler.desktop" ];
+        }
         // lib.optionalAttrs d.luciole.enable {
           "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
         };

@@ -23,6 +23,8 @@
     trash.enable = true;
     umbriel.enable = true;
     user-dirs.enable = true;
+    vscode.enable = true;
+    zed.enable = true;
   };
 
   development'.lazygit.enable = true;

@@ -15,7 +15,8 @@ modules/
 │   ├── appearance/  # 字型、主題、游標（fonts、theme、cursor）
 │   ├── files/       # 檔案總管、回收桶、使用者目錄、預設程式（luciole、trash、user-dirs、mime-apps）
 │   ├── apps/        # 獨立桌面應用程式（kitty）
-│   └── browsers/    # 瀏覽器（chrome、firefox）
+│   ├── browsers/    # 瀏覽器（chrome、firefox）
+│   └── editors/     # 編輯器（vscode、zed）
 └── profiles/        # 可組合的主機角色預設（server）
 ```
 

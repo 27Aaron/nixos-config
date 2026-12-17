@@ -60,13 +60,18 @@ let
     ".ssh"
 
     # Shell 與工具
+    ".config/Code"
     ".config/fish"
+    ".config/zed"
     ".dotfiles"
     ".local/share/atuin"
     ".local/share/fish"
     ".local/share/nix"
+    ".local/share/zed"
     ".local/share/zoxide"
     ".local/state/lazygit"
+    ".vscode"
+    ".vscode-shared"
 
     # AI 工具
     ".cache/magpie"
