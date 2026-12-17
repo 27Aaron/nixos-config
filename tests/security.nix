@@ -130,12 +130,33 @@ in
     { config, ... }:
     let
       hm = config.home-manager.users.${vars.username};
-      aliases = hm.home.shellAliases // hm.programs.fish.shellAliases // hm.programs.zsh.shellAliases;
+      asCommand =
+        v:
+        if v == null then
+          ""
+        else if builtins.isAttrs v then
+          if (v.expansion or null) == null then "" else v.expansion
+        else
+          toString v;
+      sources = {
+        "environment.shellAliases" = config.environment.shellAliases;
+        "programs.fish.shellAliases" = config.programs.fish.shellAliases;
+        "programs.fish.shellAbbrs" = config.programs.fish.shellAbbrs;
+        "hm.home.shellAliases" = hm.home.shellAliases;
+        "hm.programs.bash.shellAliases" = hm.programs.bash.shellAliases;
+        "hm.programs.fish.shellAliases" = hm.programs.fish.shellAliases;
+        "hm.programs.fish.shellAbbrs" = hm.programs.fish.shellAbbrs;
+        "hm.programs.zsh.shellAliases" = hm.programs.zsh.shellAliases;
+      };
+      commands = lib.concatMapAttrs (
+        source: entries:
+        lib.mapAttrs' (name: value: lib.nameValuePair "${source}.${name}" (asCommand value)) entries
+      ) sources;
       bypasses =
         cmd: lib.hasInfix "dangerously-skip-permissions" cmd || lib.hasInfix "bypassPermissions" cmd;
     in
     {
-      expr = lib.filterAttrs (_: bypasses) aliases;
+      expr = lib.filterAttrs (_: bypasses) commands;
       expected = { };
     };
 
@@ -224,10 +245,13 @@ in
     host@{ config, ... }:
     let
       expectedSysctl = kernelSysctl // lib.optionalAttrs config.networking.enableIPv6 kernelSysctlIPv6;
+      modprobeLines = linesOf config.boot.extraModprobeConfig;
       blocked =
         module:
         lib.elem module config.boot.blacklistedKernelModules
-        && lib.hasInfix "install ${module} " config.boot.extraModprobeConfig;
+        && lib.any (
+          line: lib.hasPrefix "install ${module} " line && lib.hasSuffix "/bin/false" line
+        ) modprobeLines;
     in
     {
       expr = {
@@ -237,8 +261,7 @@ in
           "slab_nomerge"
           "page_alloc.shuffle=1"
         ];
-        inherit (config.security) allowUserNamespaces;
-        inherit (config.security) protectKernelImage;
+        inherit (config.security) allowUserNamespaces protectKernelImage;
         hostOverride =
           (host.extendModules {
             modules = [ { boot.kernel.sysctl."fs.protected_regular" = 1; } ];
@@ -363,11 +386,15 @@ in
     {
       expr = {
         inherit (config.sops.age) keyFile sshKeyPaths generateKey;
+        gnupgHome = config.sops.gnupg.home;
+        gnupgSshKeyPaths = config.sops.gnupg.sshKeyPaths;
       };
       expected = {
         keyFile = null;
         sshKeyPaths = [ "/persistent/home/${vars.username}/.ssh/id_ed25519" ];
         generateKey = false;
+        gnupgHome = null;
+        gnupgSshKeyPaths = [ ];
       };
     };
 
