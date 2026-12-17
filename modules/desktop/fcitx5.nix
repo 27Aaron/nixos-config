@@ -7,6 +7,31 @@
 let
   cfg = config.desktop'.fcitx5;
   fonts = config.desktop'.fonts;
+
+  # 直接把 default.yaml 與預編譯產物包進 rimeDataPkgs:避免 hm'.xdg.dataFile
+  # 與 preservation 掛載競態,也避免 /nix/store 固定 mtime 導致持久化 build/
+  # 在日後更新 rime-ice 或方案設定時不會自動重編。
+  rimeDefault = pkgs.writeTextDir "share/rime-data/default.yaml" ''
+    __include: rime_ice_suggestion:/
+    schema_list:
+      - schema: rime_ice
+  '';
+
+  rimeData = pkgs.symlinkJoin {
+    name = "rime-ice-configured";
+    paths = [
+      pkgs.rime-ice
+      rimeDefault
+    ];
+    postBuild = ''
+      rm -rf "$out/share/rime-data/build"
+      mkdir -p "$out/share/rime-data/build" "$TMPDIR/rime-user"
+      GLOG_logtostderr=1 ${pkgs.librime}/bin/rime_deployer --build \
+        "$TMPDIR/rime-user" \
+        "$out/share/rime-data" \
+        "$out/share/rime-data/build"
+    '';
+  };
 in
 {
   options.desktop'.fcitx5 = {
@@ -25,7 +50,7 @@ in
           pkgs.qt6Packages.fcitx5-qt
           pkgs.fcitx5-mellow-themes
           (pkgs.fcitx5-rime.override {
-            rimeDataPkgs = [ pkgs.rime-ice ];
+            rimeDataPkgs = [ rimeData ];
           })
         ];
 
@@ -61,13 +86,6 @@ in
         };
       };
     };
-
-    hm'.xdg.dataFile."fcitx5/rime/default.custom.yaml".text = ''
-      patch:
-        __include: rime_ice_suggestion:/
-        schema_list:
-          - schema: rime_ice
-    '';
 
     # 只持久化資料目錄(Rime 詞庫)。Nix 宣告的設定位於
     # /etc/xdg/fcitx5;持久化 .config/fcitx5 會讓 UI 寫回的值長期蓋過宣告。
