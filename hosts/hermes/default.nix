@@ -6,9 +6,11 @@
   ];
 
   desktop' = {
+    chrome.enable = true;
     cursor.enable = true;
     dconf.enable = true;
     fcitx5.enable = true;
+    firefox.enable = true;
     fonts.enable = true;
     gnome-keyring.enable = true;
     kitty.enable = true;

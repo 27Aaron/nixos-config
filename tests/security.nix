@@ -55,6 +55,8 @@ let
   privateDirs = [
     # 憑證與金鑰
     ".local/share/keyrings"
+    ".local/share/pki"
+    ".pki"
     ".ssh"
 
     # Shell 與工具
@@ -70,6 +72,12 @@ let
     ".cache/magpie"
     ".claude"
     ".config/magpie"
+
+    # 瀏覽器與通訊
+    ".cache/google-chrome"
+    ".cache/mozilla"
+    ".config/google-chrome"
+    ".config/mozilla"
 
     # 桌面環境
     ".cache/noctalia"

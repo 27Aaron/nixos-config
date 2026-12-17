@@ -7,20 +7,70 @@
 let
   cfg = config.desktop'.mime-apps;
   d = config.desktop';
+
+  ordered =
+    preferred: candidates:
+    let
+      partitions = lib.partition (c: c.name == preferred) (lib.filter (c: c.enabled) candidates);
+    in
+    map (c: c.desktop) (partitions.right ++ partitions.wrong);
+
+  browser = ordered cfg.preferredBrowser [
+    {
+      name = "chrome";
+      enabled = d.chrome.enable;
+      desktop = "google-chrome.desktop";
+    }
+    {
+      name = "firefox";
+      enabled = d.firefox.enable;
+      desktop = "firefox.desktop";
+    }
+  ];
 in
 {
   options.desktop'.mime-apps = {
     enable = lib.mkEnableOption "default applications for MIME types";
+
+    preferredBrowser = lib.mkOption {
+      type = lib.types.enum [
+        "chrome"
+        "firefox"
+      ];
+      default = "chrome";
+      description = "Preferred browser for web and PDF MIME types; the other enabled browser remains as fallback.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
-    # 僅綁定主機已啟用的程式,避免懸空 desktop 項目。
     hm'.xdg.mimeApps = {
       enable = true;
 
-      defaultApplications = lib.optionalAttrs d.luciole.enable {
-        "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
-      };
+      defaultApplications =
+        lib.optionalAttrs (browser != [ ]) (
+          lib.genAttrs [
+            "text/html"
+            "text/xml"
+            "application/xml"
+            "application/xhtml+xml"
+            "application/xhtml_xml"
+            "application/rdf+xml"
+            "application/rss+xml"
+            "application/pdf"
+            "application/x-extension-htm"
+            "application/x-extension-html"
+            "application/x-extension-shtml"
+            "application/x-extension-xht"
+            "application/x-extension-xhtml"
+            "x-scheme-handler/about"
+            "x-scheme-handler/ftp"
+            "x-scheme-handler/http"
+            "x-scheme-handler/https"
+          ] (_: browser)
+        )
+        // lib.optionalAttrs d.luciole.enable {
+          "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
+        };
     };
 
     hm'.home.packages = [ pkgs.xdg-utils ];
