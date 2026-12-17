@@ -2,7 +2,6 @@
   config,
   inputs,
   lib,
-  vars,
   ...
 }:
 {
@@ -25,7 +24,7 @@
 
   programs.nh = {
     enable = lib.mkDefault true;
-    flake = lib.mkDefault "${config.users.users.${vars.username}.home}/nixos-config";
+    flake = lib.mkDefault "${config.user'.home}/nixos-config";
 
     # 取代 nix.gc(同時啟用會觸發警告)。
     clean = {
