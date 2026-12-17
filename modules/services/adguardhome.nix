@@ -22,7 +22,7 @@ in
     };
 
     lanInterface = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.nonEmptyStr;
       default = "eth0";
       description = "LAN interface on which DNS and the web UI are opened.";
     };

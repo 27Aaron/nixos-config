@@ -7,9 +7,7 @@ let
   cfg = config.services'.avahi;
 in
 {
-  options.services'.avahi = {
-    enable = lib.mkEnableOption "Avahi mDNS, publishing this host as <hostName>.local on the LAN";
-  };
+  options.services'.avahi.enable = lib.mkEnableOption "Avahi mDNS, publishing this host as <hostName>.local on the LAN";
 
   config = lib.mkIf cfg.enable {
     services.avahi = {
