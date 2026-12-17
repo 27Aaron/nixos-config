@@ -7,7 +7,7 @@
 let
   cfg = config.desktop'.vscode;
 
-  # Electron 依 XDG_CURRENT_DESKTOP 偵測鑰匙圈,Umbriel 不在預設清單內須明指 libsecret。
+  # Electron 依 XDG_CURRENT_DESKTOP 偵測鑰匙圈,Niri 不在預設清單內須明指 libsecret。
   # NIXOS_OZONE_WL=1 時 nixpkgs 的 wrapper 已會附加 Wayland IME 旗標,避免重複傳入。
   needsWaylandImeFlags =
     config.desktop'.fcitx5.enable && (config.environment.sessionVariables.NIXOS_OZONE_WL or "") != "1";

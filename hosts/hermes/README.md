@@ -1,6 +1,6 @@
 # Hermes
 
-MECHREVO 無界 14XA（WUJIE14XA）筆電，AMD Ryzen 7 8845HS。採磁碟加密、Secure Boot 與電源管理，桌面環境使用 Umbriel、Noctalia、Noctalia Greeter 與 Luciole。
+MECHREVO 無界 14XA（WUJIE14XA）筆電，AMD Ryzen 7 8845HS。採磁碟加密、Secure Boot 與電源管理，桌面環境使用 Niri 與 iNiR（SDDM `ii-pixel` 登入畫面、Material 家族）。
 
 ## 硬體
 

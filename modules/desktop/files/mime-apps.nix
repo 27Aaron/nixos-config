@@ -106,8 +106,11 @@ in
             "x-scheme-handler/ton"
           ] (_: [ "org.telegram.desktop.desktop" ])
         )
-        // lib.optionalAttrs d.luciole.enable {
-          "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
+        // lib.optionalAttrs d.inir.enable {
+          "inode/directory" = [
+            "inir-files.desktop"
+            "org.gnome.Nautilus.desktop"
+          ];
         }
         // lib.optionalAttrs d.magpie.enable {
           "x-scheme-handler/magpie" = [ "magpie.desktop" ];

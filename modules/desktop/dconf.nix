@@ -17,7 +17,7 @@ in
     })
 
     (lib.mkIf config.programs.dconf.enable {
-      # gsettings 需要 org.gnome.desktop.interface schema(Noctalia 用它同步 color-scheme);
+      # gsettings 需要 org.gnome.desktop.interface schema(桌面外殼用它同步 color-scheme);
       # glib 的 setup-hook 將 schema 移至 share/gsettings-schemas/<name>,須透過 XDG_DATA_DIRS 暴露。
       environment.systemPackages = [
         pkgs.glib.bin
