@@ -10,6 +10,8 @@ modules/
 ├── hardware/        # 開機（boot/）、磁碟（disko）、記憶體（zram）、KVM 客體機與持久化
 ├── services/        # 背景與網路服務（SSH、NetworkManager、fail2ban、DNS、mDNS、mihomo、magpie、vnstat）
 ├── development/     # 開發工具與 AI agent（claude-code）
+├── desktop/         # 桌面專用模組
+│   └── session/     # 視窗管理器（umbriel）
 └── profiles/        # 可組合的主機角色預設（server）
 ```
 
@@ -23,7 +25,8 @@ modules/
 2. 硬體、開機、磁碟、記憶體（zram）或持久化 → `hardware/`
 3. 背景或網路服務（SSH、代理、DNS、監控等）→ `services/`
 4. 開發工具 → `development/`
-5. 跨主機共用的角色組合（僅以 `lib.mkDefault` 啟用上述模組）→ `profiles/`
+5. 僅桌面環境適用（登入畫面、視窗管理器、桌面外殼、檔案總管等）→ `desktop/`
+6. 跨主機共用的角色組合（僅以 `lib.mkDefault` 啟用上述模組）→ `profiles/`
 
 選項命名空間取自目錄名，加上單引號與上游區隔（如 `hardware'.*`、`development'.*`、`profiles'.*`）；子目錄僅作分組，不增加命名空間層級。
 

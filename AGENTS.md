@@ -13,6 +13,7 @@
 | [`modules/core/`](modules/core/) | 全主機固定啟用的基礎模組（含 shell、Git 等日常 CLI） |
 | [`modules/hardware/`](modules/hardware/)、[`modules/services/`](modules/services/) | 硬體與系統服務模組（可開關） |
 | [`modules/development/`](modules/development/) | 開發工具與 AI agent（可開關） |
+| [`modules/desktop/`](modules/desktop/) | 桌面專用模組（可開關） |
 | [`modules/profiles/`](modules/profiles/) | 以 `lib.mkDefault` 組合的主機角色預設（可開關） |
 | [`tests/`](tests/) | `just check` 執行的 eval 測試 |
 | [`vars/`](vars/) | 共用的非機密值 |
