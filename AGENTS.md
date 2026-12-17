@@ -129,7 +129,7 @@ refactor(home): bind flake packages directly                               # 44 
    ```
 
 3. 視為供應鏈事件審查。先對照 [SECURITY.md（Flake inputs）](SECURITY.md#flake-inputs) 確認本儲存庫的實際使用範圍：
-   - 提供 NixOS / Home Manager 模組的輸入（`home-manager`、`disko`、`preservation`、`sops-nix`）：檢視被匯入模組的差異，留意 `nix.settings` 的 substituter、受信任金鑰或受信任使用者、啟用腳本、root 服務、sudo/polkit 規則、放寬擁有者或權限的 `environment.etc` / `home.file`、`lib.mkForce` 覆寫與 IFD。
+   - 提供 NixOS / Home Manager 模組的輸入（`home-manager`、`disko`、`preservation`、`lanzaboote`、`sops-nix`）：檢視被匯入模組的差異，留意 `nix.settings` 的 substituter、受信任金鑰或受信任使用者、啟用腳本、root 服務、sudo/polkit 規則、放寬擁有者或權限的 `environment.etc` / `home.file`、`lib.mkForce` 覆寫與 IFD。
    - 套件輸入：確認本儲存庫所用套件的變更與描述相符。
    - `just check` 會攔截新增的快取與對外連接埠；`just build` 會印出與執行中系統的套件差異。
 4. 內文僅保留實質變更，安全修正須明確標出。

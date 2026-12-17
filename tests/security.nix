@@ -70,6 +70,7 @@ let
     "/var/lib/fail2ban"
     "/var/lib/mosdns"
     "/var/lib/private"
+    "/var/lib/sbctl"
     "/var/lib/vnstat"
   ];
   privateSystemFiles = [ "/etc/ssh/ssh_host_ed25519_key" ];
@@ -164,10 +165,11 @@ in
     { config, ... }:
     let
       loader = config.boot.loader.systemd-boot;
+      inherit (config.boot) lanzaboote;
     in
     {
       expr = {
-        editor = loader.enable && loader.editor;
+        editor = (loader.enable && loader.editor) || (lanzaboote.enable && lanzaboote.settings.editor);
         inherit (config.users) mutableUsers;
       };
       expected = {
@@ -183,6 +185,7 @@ in
       expr = lib.count (enabled: enabled) [
         config.boot.loader.grub.enable
         config.boot.loader.systemd-boot.enable
+        config.boot.lanzaboote.enable
       ];
       expected = 1;
     };
