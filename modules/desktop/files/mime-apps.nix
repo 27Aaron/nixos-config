@@ -99,9 +99,38 @@ in
         // lib.optionalAttrs d.vscode.enable {
           "x-scheme-handler/vscode" = [ "code-url-handler.desktop" ];
         }
+        // lib.optionalAttrs d.telegram.enable (
+          lib.genAttrs [
+            "x-scheme-handler/tg"
+            "x-scheme-handler/tonsite"
+            "x-scheme-handler/ton"
+          ] (_: [ "org.telegram.desktop.desktop" ])
+        )
         // lib.optionalAttrs d.luciole.enable {
           "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
-        };
+        }
+        // lib.optionalAttrs d.media.enable (
+          lib.genAttrs [
+            "image/avif"
+            "image/bmp"
+            "image/gif"
+            "image/jpeg"
+            "image/jxl"
+            "image/png"
+            "image/svg+xml"
+            "image/tiff"
+            "image/webp"
+          ] (_: [ "org.gnome.Loupe.desktop" ])
+          // lib.genAttrs [
+            "video/mp4"
+            "video/mpeg"
+            "video/ogg"
+            "video/quicktime"
+            "video/webm"
+            "video/x-matroska"
+            "video/x-msvideo"
+          ] (_: [ "mpv.desktop" ])
+        );
     };
 
     hm'.home.packages = [ pkgs.xdg-utils ];

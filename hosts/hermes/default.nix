@@ -16,11 +16,13 @@
     gnome-keyring.enable = true;
     kitty.enable = true;
     luciole.enable = true;
+    media.enable = true;
     mime-apps.enable = true;
     noctalia-greeter.enable = true;
     noctalia.enable = true;
     pipewire.enable = true;
     seahorse.enable = true;
+    telegram.enable = true;
     theme.enable = true;
     trash.enable = true;
     umbriel.enable = true;

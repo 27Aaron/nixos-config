@@ -84,6 +84,7 @@ let
     ".cache/mozilla"
     ".config/google-chrome"
     ".config/mozilla"
+    ".local/share/TelegramDesktop"
 
     # 桌面環境
     ".cache/noctalia"
