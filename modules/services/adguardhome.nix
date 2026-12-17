@@ -55,9 +55,11 @@ in
       ];
     };
 
-    systemd.services.adguardhome = lib.mkIf config.services'.mosdns.enable {
-      after = [ "mosdns.service" ];
-      wants = [ "mosdns.service" ];
+    systemd.services.adguardhome = {
+      after = lib.optional config.services'.mosdns.enable "mosdns.service";
+      wants = lib.optional config.services'.mosdns.enable "mosdns.service";
+      # 上游未設 StateDirectoryMode(預設 0755),會觸發 AdGuard Home 啟動 permcheck 告警。
+      serviceConfig.StateDirectoryMode = "0700";
     };
 
     networking.firewall.interfaces.${cfg.lanInterface} = {
