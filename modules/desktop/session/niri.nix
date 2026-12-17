@@ -18,7 +18,10 @@ in
 
       # Niri 25.08+ 會於 X11 程式連線時自動從 PATH 按需啟動 xwayland-satellite,
       # 不可另外啟用獨立的 xwayland-satellite.service 以免衝突。
-      environment.systemPackages = [ pkgs.xwayland-satellite ];
+      environment.systemPackages = [
+        pkgs.wl-clipboard
+        pkgs.xwayland-satellite
+      ];
 
       # 讓 Electron 程式與瀏覽器預設走原生 Wayland。
       environment.sessionVariables.NIXOS_OZONE_WL = "1";
