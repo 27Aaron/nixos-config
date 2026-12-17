@@ -27,6 +27,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    desktop'.dconf.enable = lib.mkDefault true;
+
     environment.systemPackages = [ luciole ];
     xdg.portal.extraPortals = lib.mkIf config.xdg.portal.enable [ luciole ];
 

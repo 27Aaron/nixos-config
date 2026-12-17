@@ -74,6 +74,7 @@ let
     # 桌面環境
     ".cache/noctalia"
     ".cache/thumbnails"
+    ".config/dconf"
     ".config/gtk-3.0"
     ".config/luciole"
     ".config/noctalia"
