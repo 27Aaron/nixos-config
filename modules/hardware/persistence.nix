@@ -8,6 +8,9 @@
 let
   cfg = config.hardware'.persistence;
   user = vars.username;
+  entryListType = lib.types.listOf (
+    lib.types.either lib.types.str (lib.types.attrsOf lib.types.anything)
+  );
 in
 {
   imports = [
@@ -15,19 +18,17 @@ in
   ];
 
   options = {
-    hardware'.persistence = {
-      enable = lib.mkEnableOption "Preservation for an ephemeral NixOS root";
-    };
+    hardware'.persistence.enable = lib.mkEnableOption "Preservation for an ephemeral NixOS root";
 
     preservation' = {
       os = {
         directories = lib.mkOption {
-          type = lib.types.listOf lib.types.anything;
+          type = entryListType;
           default = [ ];
           description = "System directories preserved at /persistent when hardware'.persistence.enable is true.";
         };
         files = lib.mkOption {
-          type = lib.types.listOf lib.types.anything;
+          type = entryListType;
           default = [ ];
           description = "System files preserved at /persistent when hardware'.persistence.enable is true.";
         };
@@ -35,12 +36,12 @@ in
 
       user = {
         directories = lib.mkOption {
-          type = lib.types.listOf lib.types.anything;
+          type = entryListType;
           default = [ ];
           description = "Primary user directories preserved at /persistent when hardware'.persistence.enable is true.";
         };
         files = lib.mkOption {
-          type = lib.types.listOf lib.types.anything;
+          type = entryListType;
           default = [ ];
           description = "Primary user files preserved at /persistent when hardware'.persistence.enable is true.";
         };
