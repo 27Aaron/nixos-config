@@ -14,10 +14,12 @@ let
     toBlockYaml
     base
     mkOptions
+    mkLanFirewall
     mkService
     mkSystemdService
     rejectRuleProviders
-    rejectRules
+    adRejectRules
+    quicRejectRules
     directRuleProviders
     privateRules
     cnDirectRules
@@ -90,15 +92,20 @@ let
     steam = mrsProvider "steam" "domain" "${metaRules}/geosite/steam.mrs";
     steam_cn = mrsProvider "steam_cn" "domain" "${metaRules}/geosite/steam@cn.mrs";
   };
-  serviceRules = [
+  # .mrs domain 規則集不支援 DOMAIN-KEYWORD,於此補齊自訂規則所需項目。
+  aiRules = [
     "DOMAIN-KEYWORD,datadog,AI"
-    "DOMAIN-KEYWORD,sentry,AI"
-    "DOMAIN-KEYWORD,sift,AI"
-    "DOMAIN-KEYWORD,siri,AI"
+    "DOMAIN-SUFFIX,sentry-cdn.com,AI"
+    "DOMAIN-SUFFIX,sift.com,AI"
+    "DOMAIN-SUFFIX,siftscience.com,AI"
+    "AND,((DOMAIN-KEYWORD,siri),(DOMAIN-SUFFIX,apple.com)),AI"
     "RULE-SET,Anthropic,AI"
     "RULE-SET,Anthropic_ip,AI,no-resolve"
     "RULE-SET,AppleAI,AI"
     "RULE-SET,AI,AI"
+  ];
+
+  serviceRules = [
     "RULE-SET,ApplePush,Proxies"
     "RULE-SET,ApplePush_ip,Proxies,no-resolve"
     "RULE-SET,google,Google"
@@ -164,7 +171,15 @@ let
 
       rule-providers = serviceRuleProviders // rejectRuleProviders // directRuleProviders;
 
-      rules = privateRules ++ rejectRules ++ serviceRules ++ cnDirectRules ++ [ "MATCH,Proxies" ];
+      # aiRules 排在 adRejectRules 之前,避免 category-ads-all 誤殺 statsig、sentry、datadog 等 AI 依賴網域。
+      rules =
+        privateRules
+        ++ quicRejectRules
+        ++ aiRules
+        ++ adRejectRules
+        ++ serviceRules
+        ++ cnDirectRules
+        ++ [ "MATCH,Proxies" ];
     };
 
   mihomoConfigFile = toBlockYaml {
@@ -186,16 +201,6 @@ in
         forwarding) and accepts redirected TCP in the firewall. Requires
         `tun.enable`. Note: IPv6 forwarding makes systemd-networkd ignore RAs
         unless `IPv6AcceptRA` is set on the interface.
-      '';
-    };
-
-    lanInterface = lib.mkOption {
-      type = lib.types.nullOr lib.types.nonEmptyStr;
-      default = null;
-      example = "eth0";
-      description = ''
-        Interface to scope `allowLan` firewall ports and gateway DNAT rules to.
-        Null opens ports on all interfaces.
       '';
     };
   }
@@ -229,18 +234,7 @@ in
     };
 
     networking.firewall = lib.mkMerge [
-      (lib.mkIf cfg.allowLan (
-        let
-          ports = [
-            cfg.port
-            cfg.controllerPort
-          ];
-        in
-        if cfg.lanInterface != null then
-          { interfaces.${cfg.lanInterface}.allowedTCPPorts = ports; }
-        else
-          { allowedTCPPorts = ports; }
-      ))
+      (mkLanFirewall cfg)
       # auto-redirect 於 PREROUTING 將區網 TCP 轉至本機臨時埠,須在 INPUT 放行 DNAT 流量。
       (lib.mkIf cfg.gateway {
         extraInputRules = ''

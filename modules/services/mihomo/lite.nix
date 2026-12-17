@@ -13,10 +13,12 @@ let
     toBlockYaml
     base
     mkOptions
+    mkLanFirewall
     mkService
     mkSystemdService
     rejectRuleProviders
-    rejectRules
+    adRejectRules
+    quicRejectRules
     directRuleProviders
     privateRules
     cnDirectRules
@@ -53,7 +55,7 @@ let
 
       rule-providers = rejectRuleProviders // directRuleProviders;
 
-      rules = privateRules ++ rejectRules ++ cnDirectRules ++ [ "MATCH,Proxy" ];
+      rules = privateRules ++ quicRejectRules ++ adRejectRules ++ cnDirectRules ++ [ "MATCH,Proxy" ];
     };
 
   initialConfig = toBlockYaml {
@@ -77,28 +79,6 @@ in
         China-direct rules, plus a single Proxy group). Seeded once at
         /etc/mihomo/config.yaml and hand-edited afterwards.
       '';
-    };
-
-    firewall = {
-      tcpPorts = lib.mkOption {
-        type = lib.types.listOf lib.types.port;
-        default = [ ];
-        description = ''
-          TCP ports to open in the firewall. The seeded config is hand-edited
-          afterwards, so this is not derived from port and controllerPort;
-          keep them in sync when editing the config file.
-        '';
-      };
-
-      lanInterface = lib.mkOption {
-        type = lib.types.nullOr lib.types.nonEmptyStr;
-        default = null;
-        example = "eth0";
-        description = ''
-          Interface to scope `firewall.tcpPorts` to. Null opens them on all
-          interfaces.
-        '';
-      };
     };
   }
   // mkOptions { seedOnly = true; };
@@ -169,11 +149,6 @@ in
       }
     ];
 
-    networking.firewall = lib.mkIf (cfg.firewall.tcpPorts != [ ]) (
-      if cfg.firewall.lanInterface != null then
-        { interfaces.${cfg.firewall.lanInterface}.allowedTCPPorts = cfg.firewall.tcpPorts; }
-      else
-        { allowedTCPPorts = cfg.firewall.tcpPorts; }
-    );
+    networking.firewall = mkLanFirewall cfg;
   };
 }

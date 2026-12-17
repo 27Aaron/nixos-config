@@ -22,13 +22,7 @@
     mihomo-lite = {
       enable = true;
       allowLan = true;
-      firewall = {
-        lanInterface = "eth0";
-        tcpPorts = [
-          7890
-          9090
-        ];
-      };
+      lanInterface = "eth0";
     };
   };
 

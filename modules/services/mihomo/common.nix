@@ -80,8 +80,10 @@ in
   rejectRuleProviders = {
     ads = mrsProvider "ads" "domain" "${metaRules}/geosite/category-ads-all.mrs";
   };
-  rejectRules = [
+  adRejectRules = [
     "RULE-SET,ads,REJECT"
+  ];
+  quicRejectRules = [
     "AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((GEOSITE,cn),(GEOIP,CN,no-resolve)))))),REJECT"
   ];
 
@@ -236,10 +238,18 @@ in
         type = lib.types.bool;
         default = false;
         description =
-          if seedOnly then
-            "Listen on all interfaces in the initial config; open firewall.tcpPorts for LAN clients."
-          else
-            "Listen on all interfaces and open the firewall for LAN clients and the dashboard.";
+          "Listen on all interfaces and open the firewall for LAN clients and the dashboard."
+          + lib.optionalString seedOnly " Listen address is baked into the initial config; firewall ports follow `port` and `controllerPort`.";
+      };
+
+      lanInterface = lib.mkOption {
+        type = lib.types.nullOr lib.types.nonEmptyStr;
+        default = null;
+        example = "eth0";
+        description =
+          "Interface to scope `allowLan` firewall ports"
+          + lib.optionalString (!seedOnly) " and `gateway` DNAT rules"
+          + " to. Null opens ports on all interfaces.";
       };
 
       tun.enable = lib.mkOption {
@@ -260,6 +270,21 @@ in
           + lib.optionalString seedOnly " Baked into the initial config; edit the config file after seeding.";
       };
     };
+
+  mkLanFirewall =
+    cfg:
+    lib.mkIf cfg.allowLan (
+      let
+        ports = [
+          cfg.port
+          cfg.controllerPort
+        ];
+      in
+      if cfg.lanInterface != null then
+        { interfaces.${cfg.lanInterface}.allowedTCPPorts = ports; }
+      else
+        { allowedTCPPorts = ports; }
+    );
 
   # 上游以 DynamicUser 將狀態存於 /var/lib/private/mihomo(已持久化),不另登記 preservation。
   mkService =
