@@ -79,6 +79,12 @@ let
     ".local/share/noctalia"
     ".local/state/luciole"
     ".local/state/noctalia"
+    "Desktop"
+    "Documents"
+    "Downloads"
+    "Music"
+    "Pictures"
+    "Videos"
   ];
   privateFiles = [ ];
   privateSystemDirs = [
