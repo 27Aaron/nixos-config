@@ -13,7 +13,7 @@ modules/
 ├── desktop/         # 桌面專用模組（頂層放 dconf、fcitx5、gnome-keyring、pipewire 等子系統）
 │   ├── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、umbriel、noctalia）
 │   ├── appearance/  # 字型、主題、游標（fonts、theme、cursor）
-│   ├── files/       # 檔案總管、使用者目錄、預設程式（luciole、user-dirs、mime-apps）
+│   ├── files/       # 檔案總管、回收桶、使用者目錄、預設程式（luciole、trash、user-dirs、mime-apps）
 │   └── apps/        # 獨立桌面應用程式（kitty）
 └── profiles/        # 可組合的主機角色預設（server）
 ```

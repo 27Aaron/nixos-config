@@ -18,6 +18,7 @@
     noctalia.enable = true;
     pipewire.enable = true;
     theme.enable = true;
+    trash.enable = true;
     umbriel.enable = true;
     user-dirs.enable = true;
   };
