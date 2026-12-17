@@ -232,7 +232,7 @@ in
         };
       }
       (lib.mkIf cfg.ipv6 {
-        # mihomo 啟動時若 eth0 尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
+        # 啟動時若介面尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
         environment.SKIP_SYSTEM_IPV6_CHECK = "true";
       })
     ];
@@ -250,8 +250,7 @@ in
           cfg.controllerPort
         ];
       })
-      # auto-redirect 於 PREROUTING 將區網 TCP 轉至本機臨時埠(須靠 DNAT 規則在 INPUT 放行);
-      # UDP/DNS 轉送進 TUN 需 ip_forward(服務受 ProtectKernelTunables 限制無法自設 sysctl)。
+      # auto-redirect 於 PREROUTING 將區網 TCP 轉至本機臨時埠,須在 INPUT 放行 DNAT 流量。
       (lib.mkIf cfg.gateway {
         extraInputRules = ''
           ${
@@ -261,6 +260,7 @@ in
       })
     ];
 
+    # UDP/DNS 轉送進 TUN 需 ip_forward;服務受 ProtectKernelTunables 限制無法自設。
     boot.kernel.sysctl = lib.mkIf cfg.gateway (
       {
         "net.ipv4.ip_forward" = 1;
@@ -280,7 +280,5 @@ in
         message = "services'.mihomo.gateway requires tun.enable";
       }
     ];
-
-    # 不另登記持久化:DynamicUser 狀態位於 /var/lib/private/mihomo(已由 hardware'.persistence 涵蓋)。
   };
 }

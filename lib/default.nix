@@ -1,6 +1,5 @@
 { lib }:
 let
-  # 遞迴收集一般 .nix 檔;含 default.nix 的子目錄視為入口,不再深入。
   listModules =
     dir:
     lib.pipe (builtins.readDir dir) [

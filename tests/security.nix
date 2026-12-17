@@ -2,13 +2,10 @@
 let
   vars = import ../vars;
 
-  # 全主機皆含 sshd 與 mDNS;interfaces 為介面限定埠,rules 與 forwardRules 為
-  # extraInputRules / extraForwardRules,nftables 為自訂 tables。
   openPorts = {
     argus = {
       tcp = [ 233 ];
       udp = [ 5353 ];
-      # AdGuard Home 僅區網開放。
       interfaces.eth0 = {
         tcp = [
           53
@@ -24,19 +21,16 @@ let
         7890
         9090
       ];
-      # mihomo 的 auto-redirect 把閘道客戶端的 TCP 轉進本機臨時埠。
       rules = [ ''iifname "eth0" meta l4proto tcp ct status dnat accept'' ];
     };
     hydra = {
       tcp = [ 233 ];
       udp = [ 5353 ];
-      # magpie 監聽 3430(80 由 nftables redirect 轉入,轉入後仍經 input 過濾);與 mihomo 均限 eth0。
       interfaces.eth0.tcp = [
         3430
         7890
         9090
       ];
-      # magpie 的 80→3430 NAT 規則(prerouting 用 redirect,output 用 dnat 保留 10.10.10.254)。
       nftables.magpie-web = {
         family = "inet";
         enable = true;
@@ -54,7 +48,6 @@ let
     };
   };
 
-  # 含憑證、登入狀態或歷史紀錄;持久化時須只限本人讀取。
   privateDirs = [
     # 憑證與金鑰
     ".ssh"
@@ -120,7 +113,6 @@ let
     "tipc"
   ];
 
-  # 受信任快取可匯入任意 store 路徑。
   baseCaches = {
     substituters = [ "https://cache.nixos.org/" ];
     keys = [ "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=" ];
@@ -134,7 +126,6 @@ let
   };
 in
 {
-  # 禁止以 shell 別名略過 AI 代理的權限提示。
   agent-trust =
     { config, ... }:
     let
@@ -148,7 +139,6 @@ in
       expected = { };
     };
 
-  # 防止修改核心參數提權;帳號由設定宣告。
   boot-and-accounts =
     { config, ... }:
     let
@@ -176,7 +166,6 @@ in
       expected = 1;
     };
 
-  # 隔離遭入侵的服務帳號。
   daemon-access =
     { config, ... }:
     {
@@ -222,7 +211,6 @@ in
           udp = sorted (i.udp or [ ]);
           ranges = [ ];
         }) (ports.interfaces or { });
-        # lo 由 NixOS 的防火牆模組預設信任。
         trustedInterfaces = [ "lo" ];
         tcp = sorted ports.tcp;
         udp = sorted ports.udp;
@@ -232,7 +220,6 @@ in
       };
     };
 
-  # 模組只靠 blacklist 擋不住明確的 modprobe,要同時有 install 規則。
   kernel =
     host@{ config, ... }:
     let
@@ -246,15 +233,12 @@ in
       expr = {
         sysctl = lib.mapAttrs (key: _: config.boot.kernel.sysctl.${key} or null) expectedSysctl;
         modules = lib.genAttrs blockedModules blocked;
-        # 這兩項不在 nixpkgs 的預設核心設定內,須由模組補上。
         params = lib.all (param: lib.elem param config.boot.kernelParams) [
           "slab_nomerge"
           "page_alloc.shuffle=1"
         ];
-        # Nix 的建置沙箱需要 user namespaces;核心映像保護維持與核心模組一致。
         inherit (config.security) allowUserNamespaces;
         inherit (config.security) protectKernelImage;
-        # 一般的主機設定就能覆寫基準,不需要 mkForce。
         hostOverride =
           (host.extendModules {
             modules = [ { boot.kernel.sysctl."fs.protected_regular" = 1; } ];
@@ -270,7 +254,6 @@ in
       };
     };
 
-  # mDNS 只發布主機名稱;使用者程序不得自行廣播服務。
   mdns =
     { config, ... }:
     {
@@ -280,7 +263,6 @@ in
       expected = true;
     };
 
-  # 攔截上游或模組新增的額外二進位快取。
   nix-caches =
     { config, ... }:
     let
@@ -296,7 +278,6 @@ in
       expected = lib.mapAttrs (_: sorted) baseCaches;
     };
 
-  # trusted-users 可關閉簽章並匯入任意 store 路徑,等同免密碼 root。
   nix-trust =
     { config, ... }:
     {
@@ -309,7 +290,7 @@ in
       };
     };
 
-  # 避免密碼進 /nix/store;僅檢查 null 以免失敗時印出雜湊。
+  # 僅比對是否為 null,避免測試失敗時於輸出中印出密碼或雜湊。
   password-source =
     { config, ... }:
     let
@@ -343,7 +324,6 @@ in
       });
     };
 
-  # preservation 對未宣告的目錄每次開機都套用 0755。
   private-state =
     { config, ... }:
     let
@@ -371,7 +351,6 @@ in
         lib.genAttrs (map (d: "${home}/${d}") privateDirs ++ privateSystemDirs) (_: "0700")
         // lib.genAttrs (map (f: "${home}/${f}") privateFiles) (_: "0600")
         // lib.genAttrs privateSystemFiles (_: "0600");
-      # 沒有持久化的路徑不會留在磁碟上,不需檢查。
       present = lib.filterAttrs (path: _: actual ? ${path}) wanted;
     in
     {
@@ -379,7 +358,6 @@ in
       expected = present;
     };
 
-  # sops 僅以使用者 SSH 金鑰解密,不留獨立金鑰檔。
   sops-key =
     { config, ... }:
     {
@@ -393,7 +371,6 @@ in
       };
     };
 
-  # 僅 rootLogin 主機允許 root,全主機限公鑰登入;繞過 services'.openssh 亦會失敗。
   ssh =
     { config, ... }:
     let
@@ -416,8 +393,6 @@ in
       };
     };
 
-  # 遠端部署主機(server profile 或 rootLogin)須封禁 SSH 失敗;
-  # jail 也須監看實際 sshd 埠(預設 jail.conf 只封鎖 22)。
   ssh-bruteforce =
     { config, ... }:
     let
@@ -503,7 +478,6 @@ in
       };
     };
 
-  # 不得為單一服務調降全系統的特權埠門檻;需要 80 的服務改用 nftables redirect。
   unprivileged-port-start =
     { config, ... }:
     {

@@ -11,7 +11,6 @@ let
   stateDir = "/var/lib/mosdns";
   rulesDir = "${stateDir}/rules";
 
-  # 驗證失敗時保留舊檔,避免 HTTP 錯誤頁或截斷內容覆蓋可用規則。
   ruleFiles = {
     "direct-list.txt" = {
       url = "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/direct-list.txt";
@@ -86,12 +85,6 @@ let
     fi
   '';
 
-  # 中國/國外分流:
-  #   geosite:cn    -> 中國 UDP DNS(ali + dnspod,並發)
-  #   geosite:proxy -> 直連 Google 與 Cloudflare DoH
-  #   其餘          -> 先問中國上游;答案沒有 CN IP(被污染/國外主機)
-  #                    就改走遠端 DoH。
-  # bootstrap 只用來解析 DoH 伺服器的網域,查詢本身走 TLS。
   mosdnsConfig = lib.generators.toYAML { } {
     log.level = "info";
     plugins = [
@@ -164,7 +157,6 @@ let
 
       {
         tag = "china_seq";
-        # prefer_ipv4:雙棧域名略過 AAAA,純 IPv6 域名不受影響。
         type = "sequence";
         args = [
           { exec = "prefer_ipv4"; }
@@ -173,15 +165,12 @@ let
       }
       {
         tag = "remote_seq";
-        # 同 china_seq 的 prefer_ipv4。
         type = "sequence";
         args = [
           { exec = "prefer_ipv4"; }
           { exec = "$remote_forward"; }
         ];
       }
-      # 查中國上游,僅在 A/AAAA 查詢有實際位址回應且無 CN IP 時丟棄並觸發 fallback 第二路(遠端 DoH);
-      # 非 IP 查詢與 NXDOMAIN 不受此檢驗。
       {
         tag = "china_verify_seq";
         type = "sequence";
@@ -189,6 +178,7 @@ let
           { exec = "prefer_ipv4"; }
           { exec = "$china_forward"; }
           {
+            # 丟棄非 CN IP 的 A/AAAA 回應以觸發 split_fallback;非 IP 與 NXDOMAIN 保留。
             matches = [
               "qtype 1 28"
               "has_wanted_ans"
@@ -273,9 +263,8 @@ in
       group = "mosdns";
     };
 
-    # 持久化時 /var/lib/mosdns 由 preservation 建立,避免與 preservation.conf 重複;
-    # rules 子目錄由 ensureRules / updateRules 按需建立。
     systemd = {
+      # 啟用持久化時由 preservation 建立,停用時由此補建以避免重複規則。
       tmpfiles.rules = lib.optional (
         !config.hardware'.persistence.enable
       ) "d ${stateDir} 0700 mosdns mosdns -";
@@ -299,7 +288,6 @@ in
           };
         };
 
-        # 以沙箱化的 mosdns 身分更新規則,僅在 ExecStopPost 以 + 提權重啟服務。
         mosdns-rules-update = {
           description = "Update mosdns rule files (geosite/geoip)";
           after = [ "network-online.target" ];
@@ -320,7 +308,6 @@ in
           OnBootSec = "1min";
           OnUnitActiveSec = "24h";
           RandomizedDelaySec = "5min";
-          # Persistent 只對 OnCalendar 生效;這個 timer 靠 OnBootSec 補跑。
         };
       };
     };

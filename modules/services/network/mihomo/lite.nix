@@ -35,11 +35,9 @@ let
         tun
         ;
       inherit foreignDNS;
-      # 首次初始化時由 mihomo-config 替換為隨機密鑰,不進 Nix store。
       secret = "__MIHOMO_SECRET_PLACEHOLDER__";
     }
     // {
-      # 不帶訂閱;節點直接寫入初始化後的設定檔,由 include-all 帶入 Proxy。
       proxy-groups = [
         {
           name = "Proxy";
@@ -53,11 +51,9 @@ let
 
       rule-providers = rejectRuleProviders // directRuleProviders;
 
-      # 其餘全部走 Proxy。
       rules = privateRules ++ rejectRules ++ cnDirectRules ++ [ "MATCH,Proxy" ];
     };
 
-  # 檔首說明供後續手動維護參考;屬性集鍵會依名稱排序。
   initialConfig = toBlockYaml {
     inherit pkgs;
     name = "mihomo-lite-initial.yaml";
@@ -113,10 +109,8 @@ in
       }
     ];
 
-    # 與 full.nix 區隔:僅初始化基礎規則與單一 Proxy 群組,之後以 /etc/mihomo/config.yaml 為準,rebuild 與重開機皆不覆寫。
-    # 上游以 LoadCredential 由 root 讀取後交給 DynamicUser,故 0600/0700 不影響啟動。
-    # 不走 activationScripts(live switch 時 preservation bind mount 晚於 activation 會遮蔽檔案),
-    # 改以 oneshot 排在掛載後、mihomo 前。
+    # 以 oneshot 取代 activationScripts:live switch 時 preservation 掛載晚於 activation,會遮蔽已寫入檔案。
+    # 上游透過 LoadCredential 以 root 讀取設定檔再交給 DynamicUser,故 0700/0600 不影響啟動。
     systemd.services.mihomo-config = {
       description = "Seed the hand-edited mihomo config once";
       requiredBy = [ "mihomo.service" ];
@@ -149,7 +143,7 @@ in
       '';
     };
 
-    # 設定檔 seed 後可手動啟用 TUN,一律保留建立裝置所需的能力。
+    # 手動編輯設定檔後可能啟用 TUN,故固定開啟 tunMode 保留 CAP_NET_ADMIN。
     services.mihomo = mkService {
       inherit pkgs;
       configFile = "/etc/mihomo/config.yaml";
@@ -161,14 +155,14 @@ in
         Restart = "on-failure";
         RestartSec = 5;
       };
-      # mihomo 啟動時若 eth0 尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
-      # 設定檔 seed 後可手動開啟 IPv6,故改依主機是否啟用 IPv6 門控。
+      # 啟動時若介面尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
+      # 手動編輯設定檔後可能啟用 IPv6,故同時依主機 enableIPv6 門控。
       environment = lib.optionalAttrs (cfg.ipv6 || config.networking.enableIPv6) {
         SKIP_SYSTEM_IPV6_CHECK = "true";
       };
     };
 
-    # 持久化整個目錄以支援編輯器 rename() 原子寫入(單檔 bind mount 會報 EBUSY);含訂閱與密鑰,設 0700。
+    # 持久化整個目錄以支援編輯器 rename() 原子寫入(單檔 bind mount 會報 EBUSY)。
     preservation'.os.directories = [
       {
         directory = "/etc/mihomo";
@@ -184,7 +178,5 @@ in
         interfaces.${cfg.firewall.lanInterface}.allowedTCPPorts = cfg.firewall.tcpPorts;
       })
     ];
-
-    # 不另登記持久化:DynamicUser 狀態位於 /var/lib/private/mihomo(已由 hardware'.persistence 涵蓋)。
   };
 }

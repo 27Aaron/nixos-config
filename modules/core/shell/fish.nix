@@ -6,7 +6,7 @@
   programs.fish = {
     enable = true;
     useBabelfish = true;
-    # 系統已停用 man 手冊;關閉 man 補全生成可省建置時間,亦避免覆蓋 Fish 內建補全。
+    # 系統未裝 man 手冊,且生成補全會覆蓋 Fish 內建補全。
     generateCompletions = false;
     interactiveShellInit = ''
       fish_vi_key_bindings

@@ -24,7 +24,7 @@ let
       mountOptions = btrfsOptions;
     };
 
-    # /tmp 放磁碟以免大檔撐滿根 tmpfs,開機清空並由 tmp.conf 依齡清理。
+    # 放磁碟以免大檔撐滿根 tmpfs。
     "@tmp" = {
       mountpoint = "/tmp";
       mountOptions = btrfsOptions ++ [
@@ -84,8 +84,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # ! 規則在 --clean 會被略過,故開機以 R! 清空 /tmp(含隱藏項目),定期清理由 tmp.conf 的 q 規則負責;
-    # R! 僅於 --boot 執行,不影響 switch。
+    # 以 R! 搭配 glob 於開機清空內容,避免與 tmp.conf 的 q /tmp 規則衝突。
     systemd.tmpfiles.rules = [
       "R! /tmp/{*,.[!.]*,..?*} - - - - -"
     ];
@@ -136,7 +135,6 @@ in
               root = {
                 priority = 2;
                 size = "100%";
-                # 8300 = Linux filesystem。
                 type = "8300";
                 content = btrfs;
               };

@@ -20,7 +20,6 @@ let
     || lib.hasPrefix "127." host;
   webOnLan = cfg.web.enable && !(isLoopback cfg.web.bind);
   waitForAddress = import ../../lib/wait-for-address.nix { inherit lib pkgs; };
-  # 萬用字元不綁定特定位址,不需等位址出現。
   needsAddressWait =
     webOnLan
     && !(lib.elem cfg.web.bind [
@@ -36,7 +35,6 @@ let
       cfg.web.bind;
 in
 {
-  # 常駐服務版。
   options.services'.magpie = {
     enable = lib.mkEnableOption "the magpie gateway as a systemd user service";
 
@@ -89,10 +87,8 @@ in
 
     hm'.home.packages = [ cfg.package ];
 
-    # 無人登入時於開機即啟動使用者服務。
     user'.linger = lib.mkDefault true;
 
-    # MAGPIE_WEB_KEY 等機密由 sops 解密 magpie.env 注入,不進 store。
     sops.secrets."magpie/env" = {
       sopsFile = inputs.secrets + "/services/magpie.env";
       format = "dotenv";
@@ -100,13 +96,13 @@ in
       mode = "0400";
     };
 
-    # 不依賴 sops 的 restartUnits:activation 與 systemd activation 模式對 inactive oneshot 的處理不同。
+    # 以 path 單元觸發重啟:sops restartUnits 在不同啟用模式下對 inactive oneshot 行為不一致。
     systemd.paths.magpie-user-restart = {
       wantedBy = [ "paths.target" ];
       pathConfig.PathChanged = config.sops.secrets."magpie/env".path;
     };
 
-    # path unit 僅在環境檔變更時觸發;不隨開機啟動,避免與使用者管理員搶先 restart。
+    # 僅由上方 path 單元觸發(無 wantedBy),避免開機時與使用者管理員競態。
     systemd.services.magpie-user-restart = {
       description = "Restart the magpie user service after its env file changes";
       script = ''
@@ -119,7 +115,7 @@ in
         User = config.users.users.${vars.username}.name;
         PrivateNetwork = true;
         RestrictAddressFamilies = [ "AF_UNIX" ];
-        # 互動式使用者帳號須關閉 RemoveIPC,以免單元結束時清空其工作階段 IPC。
+        # 互動式帳號須關閉 RemoveIPC,避免單元結束清空其 IPC。
         RemoveIPC = false;
       };
     };
@@ -129,7 +125,7 @@ in
 
       Service = {
         Type = "simple";
-        # 使用者管理員與系統的 network-online.target 不同步;等綁定位址實際出現再啟動。
+        # 使用者管理員無法依賴系統 network-online.target,改等綁定位址就緒。
         ExecStartPre = lib.optional needsAddressWait (
           lib.escapeShellArgs [
             waitForAddress

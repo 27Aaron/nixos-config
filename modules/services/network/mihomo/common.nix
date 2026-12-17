@@ -2,7 +2,7 @@
 let
   metaRules = "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo";
 
-  # behavior 為必填(缺則啟動失敗):geosite .mrs 為 domain 集合,geoip .mrs 為 ipcidr 集合,不可混用。
+  # mrs 規則集必填 behavior(geosite 用 domain,geoip 用 ipcidr),否則啟動失敗。
   mrsProvider = name: behavior: url: {
     inherit name behavior url;
     type = "http";
@@ -21,7 +21,6 @@ let
     "https://doh.pub/dns-query#DIRECT"
   ];
 
-  # 區網與鏈路本地位址略過 TUN,避免 SSH 與內部服務繞進代理。
   tunExcludes = [
     "10.0.0.0/8"
     "100.64.0.0/10"
@@ -78,7 +77,6 @@ in
 
   testUrl = "http://cp.cloudflare.com/generate_204";
 
-  # 擋廣告與境外 QUIC。
   rejectRuleProviders = {
     ads = mrsProvider "ads" "domain" "${metaRules}/geosite/category-ads-all.mrs";
   };
@@ -87,24 +85,21 @@ in
     "AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((GEOSITE,cn),(GEOIP,CN,no-resolve)))))),REJECT"
   ];
 
-  # 私有網域與中國大陸直連。
   directRuleProviders = {
     private = mrsProvider "private" "domain" "${metaRules}/geosite/private.mrs";
     private_ip = mrsProvider "private_ip" "ipcidr" "${metaRules}/geoip/private.mrs";
   };
-  # 私有網域與位址優先直連,避免 QUIC 拒絕與服務規則誤判內網流量。
+  # 須排在 rejectRules 與服務規則之前,避免內網流量被誤攔。
   privateRules = [
     "RULE-SET,private,DIRECT"
     "RULE-SET,private_ip,DIRECT,no-resolve"
   ];
 
-  # 中國大陸直連。
   cnDirectRules = [
     "GEOSITE,cn,DIRECT"
     "GEOIP,CN,DIRECT,no-resolve"
   ];
 
-  # 兩種設定檔共用的骨幹。
   base =
     {
       port,
@@ -210,13 +205,12 @@ in
           fake-ip-filter = fakeIPFilter;
         }
         // lib.optionalAttrs ipv6 {
-          # 預設 ULA fake-ip6 落在 tunExcludes 的 fc00::/7;改用不在排除清單的 benchmarking 段。
+          # 預設 ULA 落在 tunExcludes 的 fc00::/7;改用 RFC 5180 區段避開排除清單。
           fake-ip-range6 = "2001:2::/48";
         }
       );
     };
 
-  # full 與 lite 共用的選項;seedOnly 補充「只有初次寫入生效」的說明。
   mkOptions =
     {
       seedOnly ? false,
@@ -267,7 +261,7 @@ in
       };
     };
 
-  # 共用的服務骨幹;configFile 與 tunMode 由變體決定。
+  # 上游以 DynamicUser 將狀態存於 /var/lib/private/mihomo(已持久化),不另登記 preservation。
   mkService =
     {
       pkgs,

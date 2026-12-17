@@ -7,8 +7,7 @@ in
     enableIPv6 = false;
     nameservers = [ "10.10.10.1" ];
 
-    # magpie 以非特權埠提供 UI;80 在 prerouting 以 redirect、output 以 dnat 轉入(output 的 redirect
-    # 會將目的 IP 改寫為 127.0.0.1,而 magpie 僅綁定區網位址),避免調降全系統特權埠門檻。
+    # output 鏈以 dnat 保留目的位址:redirect 會改寫為 127.0.0.1,而 magpie 僅綁定區網位址。
     nftables.tables.magpie-web = lib.mkIf magpieWeb.enable {
       family = "inet";
       content = ''

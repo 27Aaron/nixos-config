@@ -44,12 +44,9 @@ in
       }
     ];
 
-    # 首次設定(http://<位址>:<webPort>/):
-    # - settings 須保持 null,否則先生成 yaml 會跳過精靈並以空 users 無驗證啟動。
-    # - --web-addr 綁 0.0.0.0:webPort 覆蓋預設 3000 埠以符合防火牆。
-    # - 精靈設定:網頁選「所有介面」以配合 --web-addr,DNS 選區網位址;埠 webPort / 53、
-    #   上游 127.0.0.1:5335(mosdns)、bootstrap 223.5.5.5、過濾器 https://anti-AD.net/easylist.txt、快取預設。
-    # - 不另登記持久化:DynamicUser 狀態在 /var/lib/private/AdGuardHome(已涵蓋),再 bind mount 會觸發 EXDEV。
+    # settings 須保持 null,否則生成設定檔會跳過首次精靈並以空帳號無驗證啟動。
+    # DynamicUser 狀態位於 /var/lib/private/AdGuardHome(已持久化),重複 bind mount 會觸發 EXDEV。
+    # 首次精靈:網頁選所有介面、DNS 選區網位址,bootstrap 223.5.5.5、過濾器 https://anti-AD.net/easylist.txt。
     services.adguardhome = {
       enable = true;
       extraArgs = [
@@ -63,7 +60,6 @@ in
       wants = [ "mosdns.service" ];
     };
 
-    # 只對區網介面開放 DNS 與網頁 UI。
     networking.firewall.interfaces.${cfg.lanInterface} = {
       allowedTCPPorts = [
         53

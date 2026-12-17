@@ -46,19 +46,17 @@ in
       ];
 
       initrd = {
-        # 預設壓縮等級加 -T0 即可;-19 只省數 MiB 卻大幅拖慢重建。
         compressor = "zstd";
         compressorArgs = [ "-T0" ];
 
-        # 比照 nixpkgs 的 profiles/qemu-guest.nix;不直接匯入因該設定會無條件套用至所有主機。
+        # 複製自 profiles/qemu-guest.nix:NixOS 的 imports 無法依 cfg.enable 條件載入。
         availableKernelModules = [
           "virtio_net"
           "virtio_pci"
           "virtio_blk"
           "virtio_scsi"
         ];
-        # 保留 virtio_balloon 讓 Proxmox 回報記憶體用量;宿主回收量由 PVE 的 balloon 下限控制。
-        # 無頭 VM 在 stage-1 不需 virtio_gpu(會拉入 DRM/KMS/TTM 增大 initrd)。
+        # virtio_balloon 供 Proxmox 回報記憶體用量。
         kernelModules = [
           "virtio_balloon"
           "virtio_console"
@@ -86,14 +84,12 @@ in
       memoryMax = lib.mkDefault cfg.zramMemoryMax;
     };
 
-    # /run 為 tmpfs,收緊日誌與 core dump 上限避免佔滿 VM 記憶體與小磁碟。
     core'.logging = {
       journalMaxUse = lib.mkDefault "256M";
       journalRuntimeMaxUse = lib.mkDefault "16M";
       coredumpMaxUse = lib.mkDefault "128M";
     };
 
-    # 供 Proxmox 正常關機與回報 IP。
     services.qemuGuest.enable = true;
   };
 }
