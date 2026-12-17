@@ -18,6 +18,7 @@
 | sops 只用使用者的 SSH 金鑰解密，沒有金鑰檔 | [`modules/core/sops.nix`](modules/core/sops.nix) | `sops-key` |
 | 每臺主機僅啟用一個開機載入程式；systemd-boot 與 lanzaboote 編輯器關閉（GRUB 例外見 WA-026），帳號不可變 | [`modules/hardware/boot/`](modules/hardware/boot/)、[`users.nix`](modules/core/users.nix) | `boot-and-accounts`、`bootloader` |
 | lanzaboote Secure Boot 金鑰（`/var/lib/sbctl`）以 `0700` 持久化 | [`modules/hardware/boot/lanzaboote.nix`](modules/hardware/boot/lanzaboote.nix) | `private-state` |
+| TPM2 磁碟解鎖只用於 Secure Boot 主機，綁定 PCR 7，且不得自動登入 | [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 模組 assertion、`tpm2-unlock` |
 | 核心 sysctl 基準（含停用 `kexec_load` 與 ICMP redirects）、KSPP 開機參數、禁止載入的模組、保留 user namespace | [`modules/core/kernel.nix`](modules/core/kernel.nix) | `kernel` |
 | 禁止以 shell 別名略過 AI 代理的權限提示 | [`modules/development/claude-code.nix`](modules/development/claude-code.nix) | `agent-trust` |
 | magpie 的環境金鑰由 sops 以 `0400` 解密；網頁介面只用非特權埠，hydra 對外的 80 由 nftables redirect 轉入 | [`modules/services/magpie.nix`](modules/services/magpie.nix)、[`hosts/hydra/network.nix`](hosts/hydra/network.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
@@ -107,6 +108,14 @@ sudo nix shell nixpkgs#tpm2-tools -c sh -c 'tpm2_eventlog /sys/kernel/security/t
 ```
 
 NixOS 安裝映像未以自產金鑰簽章，救援前先於韌體關閉 Secure Boot。若因安裝中斷導致簽章失敗，見 [lanzaboote 疑難排解指南](https://github.com/nix-community/lanzaboote/blob/v1.2.0/docs/explanation/troubleshooting.md)。
+
+啟用 Secure Boot 後，設有 `hardware'.disko.luks.tpm2` 的主機可登記 TPM2 解鎖。金鑰僅綁定 PCR 7（記錄 Secure Boot 狀態與驗證憑證），系統更新後不需重新登記：
+
+```bash
+sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
+```
+
+未加 `--tpm2-with-pin=yes` 時，磁碟開機即自動解鎖，故 `tpm2-unlock` 測試禁止自動登入，睡眠與休眠前也須鎖定工作階段，並登記於 [WORKAROUNDS.md（Security exceptions）](WORKAROUNDS.md#security-exceptions)。更換 Secure Boot 金鑰會改變 PCR 7，須加 `--wipe-slot=tpm2` 重新登記；保留密碼 slot 作為備援。
 
 ## Updating
 

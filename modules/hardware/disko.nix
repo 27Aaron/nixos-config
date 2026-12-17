@@ -32,6 +32,18 @@ let
         "nodev"
       ];
     };
+  }
+  // lib.optionalAttrs (cfg.swapSize != null) {
+    "@swap" = {
+      mountpoint = "/swap";
+      mountOptions = [
+        "noatime"
+        "nosuid"
+        "nodev"
+        "noexec"
+      ];
+      swap.swapfile.size = cfg.swapSize;
+    };
   };
 
   btrfs = {
@@ -45,6 +57,9 @@ let
     ];
     inherit subvolumes;
   };
+
+  # GPT partlabel 由屬性名生成(disk-main-<name>),改名會破壞 fstab 與 crypttab。
+  dataPartitionName = if cfg.luks.enable then "luks" else "root";
 in
 {
   imports = [ inputs.disko.nixosModules.default ];
@@ -72,6 +87,26 @@ in
       description = "Size of the EFI system partition.";
     };
 
+    swapSize = lib.mkOption {
+      type = lib.types.nullOr lib.types.nonEmptyStr;
+      default = null;
+      example = "32769M";
+      description = "Btrfs swapfile size for hibernation; null disables it.";
+    };
+
+    luks = {
+      enable = lib.mkEnableOption "LUKS encryption for the data partition";
+
+      tpm2.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = ''
+          Whether to enable TPM2 LUKS unlock in initrd. Bound to PCR 7;
+          requires hardware'.lanzaboote.
+        '';
+      };
+    };
+
     bios.enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -83,64 +118,110 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    # 以 R! 搭配 glob 於開機清空內容,避免與 tmp.conf 的 q /tmp 規則衝突。
-    systemd.tmpfiles.rules = [
-      "R! /tmp/{*,.[!.]*,..?*} - - - - -"
-    ];
+  config = lib.mkMerge [
+    {
+      assertions = [
+        {
+          assertion = cfg.luks.enable -> cfg.enable;
+          message = "hardware'.disko.luks.enable requires hardware'.disko.enable.";
+        }
+        {
+          assertion = cfg.luks.tpm2.enable -> cfg.luks.enable;
+          message = "hardware'.disko.luks.tpm2.enable requires hardware'.disko.luks.enable.";
+        }
+        {
+          # 無 Secure Boot 時更換 initrd 不會改變 PCR 7,TPM 仍會釋放金鑰。
+          assertion = cfg.luks.tpm2.enable -> config.hardware'.lanzaboote.enable;
+          message = "hardware'.disko.luks.tpm2.enable requires Secure Boot through hardware'.lanzaboote.";
+        }
+      ];
+    }
 
-    disko.devices = {
-      nodev."/" = {
-        fsType = "tmpfs";
-        mountOptions = [
-          "mode=755"
-          "nodev"
-          "nosuid"
-          "size=${cfg.tmpfsSize}"
-        ];
-      };
+    (lib.mkIf cfg.enable {
+      # 以 R! 搭配 glob 於開機清空 /tmp,避免與 tmp.conf 的 q 規則衝突。
+      systemd.tmpfiles.rules = lib.optional (cfg.swapSize != null) "z /swap 0700 root root -" ++ [
+        "R! /tmp/{*,.[!.]*,..?*} - - - - -"
+      ];
 
-      disk.main = {
-        type = "disk";
-        inherit (cfg) device;
+      # amdgpu 休眠時將 VRAM 搬回主記憶體,預設 image_size(2/5 RAM)易觸發 ENOMEM。
+      boot.kernel.sysfs.power.image_size = lib.mkIf (cfg.swapSize != null) 0;
 
-        content = {
-          type = "gpt";
-          partitions =
-            lib.optionalAttrs cfg.bios.enable {
-              boot = {
-                priority = 0;
-                size = "1M";
-                type = "EF02";
-              };
-            }
-            // {
-              esp = {
-                priority = 1;
-                size = cfg.espSize;
-                type = "EF00";
-                content = {
-                  type = "filesystem";
-                  format = "vfat";
-                  mountpoint = "/boot";
-                  extraArgs = [
-                    "-n"
-                    "BOOT"
-                  ];
-                  mountOptions = [ "umask=0077" ];
+      disko.devices = {
+        nodev."/" = {
+          fsType = "tmpfs";
+          mountOptions = [
+            "mode=755"
+            "nodev"
+            "nosuid"
+            "size=${cfg.tmpfsSize}"
+          ];
+        };
+
+        disk.main = {
+          type = "disk";
+          inherit (cfg) device;
+
+          content = {
+            type = "gpt";
+            partitions =
+              lib.optionalAttrs cfg.bios.enable {
+                boot = {
+                  priority = 0;
+                  size = "1M";
+                  type = "EF02";
+                };
+              }
+              // {
+                esp = {
+                  priority = 1;
+                  size = cfg.espSize;
+                  type = "EF00";
+                  content = {
+                    type = "filesystem";
+                    format = "vfat";
+                    mountpoint = "/boot";
+                    extraArgs = [
+                      "-n"
+                      "BOOT"
+                    ];
+                    mountOptions = [
+                      "fmask=0177"
+                      "dmask=0077"
+                      "noexec"
+                      "nosuid"
+                      "nodev"
+                    ];
+                  };
+                };
+
+                ${dataPartitionName} = {
+                  priority = 2;
+                  size = "100%";
+                  # 8309 = Linux LUKS; 8300 = Linux filesystem。
+                  type = if cfg.luks.enable then "8309" else "8300";
+                  content =
+                    if cfg.luks.enable then
+                      {
+                        type = "luks";
+                        name = "crypted";
+                        settings = {
+                          allowDiscards = true;
+                          bypassWorkqueues = true;
+                          crypttabExtraOpts = [
+                            "same-cpu-crypt"
+                            "submit-from-crypt-cpus"
+                          ]
+                          ++ lib.optionals cfg.luks.tpm2.enable [ "tpm2-device=auto" ];
+                        };
+                        content = btrfs;
+                      }
+                    else
+                      btrfs;
                 };
               };
-
-              # GPT partlabel 由屬性名生成(disk-main-root),改名會破壞 fstab。
-              root = {
-                priority = 2;
-                size = "100%";
-                type = "8300";
-                content = btrfs;
-              };
-            };
+          };
         };
       };
-    };
-  };
+    })
+  ];
 }

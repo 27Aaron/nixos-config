@@ -508,6 +508,30 @@ in
       };
     };
 
+  # TPM2 無 PIN 主機不得自動登入。
+  tpm2-unlock =
+    { config, ... }:
+    let
+      enabled = config.hardware'.disko.luks.tpm2.enable;
+    in
+    {
+      expr = lib.optionalAttrs enabled {
+        autoLogin = {
+          greetd =
+            config.services.greetd.enable && (config.services.greetd.settings.initial_session or null) != null;
+          displayManager = config.services.displayManager.autoLogin.enable or false;
+          getty = (config.services.getty.autologinUser or null) != null;
+        };
+      };
+      expected = lib.optionalAttrs enabled {
+        autoLogin = {
+          greetd = false;
+          displayManager = false;
+          getty = false;
+        };
+      };
+    };
+
   unprivileged-port-start =
     { config, ... }:
     {
