@@ -39,7 +39,7 @@
       # 取代 nix.gc(同時啟用會觸發警告)。
       clean = {
         enable = lib.mkDefault true;
-        extraArgs = lib.mkDefault "--keep 8 --keep-since 14d";
+        extraArgs = lib.mkDefault "--keep 5 --keep-since 14d --keep-one";
       };
     };
 
