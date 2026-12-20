@@ -1,52 +1,64 @@
 host := env("HOST", `hostname -s`)
 
-# List all recipes
+# 列出可用配方
+[private]
 default:
-    @just --list
+    @just --list --unsorted --list-heading '{{ "可用配方：\n" }}'
 
-# Format all Nix files
+# 格式化 Nix 檔案
+[group('檢查與格式化')]
 fmt:
     @nix fmt .
 
-# Check formatting, deadnix, statix, and flake eval tests
+# 格式、lint 與 eval 測試
+[group('檢查與格式化')]
 check:
     @nix fmt . -- --check
     @deadnix --fail .
     @statix check .
     @nix flake check --no-build --all-systems
 
-# Build host configuration to ./result and show package diff
+# 建置至 ./result 並顯示套件差異
+[group('建置與部署')]
 build target=host:
     @nh os build path:. -H {{target}} --out-link result
 
-# Build host configuration with nixos-rebuild (fallback)
-build-native target=host:
-    @nixos-rebuild build --flake path:.#{{target}}
-
-# Build and activate host configuration
+# 建置並套用本機設定
+[group('建置與部署')]
 switch target=host:
     @nh os switch path:. -H {{target}}
 
-# Build and activate host configuration with nixos-rebuild (fallback)
-switch-native target=host:
-    @sudo nixos-rebuild switch --flake path:.#{{target}}
-
-# Build locally and deploy to a remote host as root (requires services'.openssh.rootLogin)
+# 遠端部署（須開啟 rootLogin）
+[group('建置與部署')]
 deploy target remote:
     @nh os switch path:. -H {{target}} --target-host {{remote}}
 
-# Deploy to a remote host with nixos-rebuild (fallback; requires services'.openssh.rootLogin)
+# 以 nixos-rebuild 建置
+[group('原生指令備援')]
+build-native target=host:
+    @nixos-rebuild build --flake path:.#{{target}}
+
+# 以 nixos-rebuild 套用本機設定
+[group('原生指令備援')]
+switch-native target=host:
+    @sudo nixos-rebuild switch --flake path:.#{{target}}
+
+# 以 nixos-rebuild 遠端部署（須開啟 rootLogin）
+[group('原生指令備援')]
 deploy-native target remote:
     @nixos-rebuild switch --flake path:.#{{target}} --target-host {{remote}}
 
-# Update all flake inputs
+# 更新全部 flake 輸入
+[group('維護與更新')]
 update:
     @nix flake update
 
-# Update a single flake input
+# 更新單一 flake 輸入
+[group('維護與更新')]
 update-input input:
     @nix flake update {{input}}
 
-# Garbage-collect old generations and unreferenced store paths
-gc:
-    @nh clean all --keep 8 --keep-since 14d --ask
+# 清理舊世代與 store
+[group('維護與更新')]
+gc keep="5" since="14d":
+    @nh clean all --keep {{keep}} --keep-since {{since}} --keep-one --ask

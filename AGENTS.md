@@ -62,7 +62,7 @@
 
 - 縮排 2 空格、不用 tab、LF 換行、檔尾保留換行、行尾不留空白。
 - 編輯 Nix 檔案後僅對本次修改的檔案執行 `nix fmt`，勿順手格式化無關檔案。
-- `README.md`、所有 `description`（含 Nix 選項與 `Justfile` 配方說明）、`.gitignore` 註解與提交訊息用英文；`AGENTS.md`、[`SECURITY.md`](SECURITY.md)、[`WORKAROUNDS.md`](WORKAROUNDS.md)、各目錄 README 與 Nix 註解用臺灣繁體中文（設定、檔案、預設、支援）。前三份文件維持英文標題以保留錨點連結。Markdown 內文用全形標點；Nix 註解用半形 `,;:()` 搭配全形 `。、`。
+- `README.md`、Nix 選項 `description`、`.gitignore` 註解與提交訊息用英文；`AGENTS.md`、[`SECURITY.md`](SECURITY.md)、[`WORKAROUNDS.md`](WORKAROUNDS.md)、各目錄 README、`Justfile` 配方說明與 Nix 註解用臺灣繁體中文（設定、檔案、預設、支援）。前三份文件維持英文標題以保留錨點連結。Markdown 內文用全形標點；Nix 註解用半形 `,;:()` 搭配全形 `。、`。
 - 註解只說明「為什麼」（限制、上游怪癖、被否決的方案），不重述程式碼，也不在 Nix 檔案開頭前兩行放註解。
 
 ## Validation
