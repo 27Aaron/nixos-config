@@ -38,6 +38,7 @@
     cli.enable = true;
     direnv.enable = true;
     lazygit.enable = true;
+    rust.enable = true;
   };
 
   hardware' = {
