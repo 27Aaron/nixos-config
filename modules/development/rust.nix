@@ -12,7 +12,8 @@ let
 
   buildConfig =
     lib.optionalAttrs cfg.targetRamdisk.enable {
-      target-dir = targetMount.where;
+      # 指向掛載點內的子目錄:cargo clean 會連同 target-dir 本身一起 rmdir,直指掛載點會失敗。
+      target-dir = "${targetMount.where}/target";
     }
     // lib.optionalAttrs cfg.sccache.enable {
       rustc-wrapper = lib.getExe pkgs.sccache;
