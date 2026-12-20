@@ -146,6 +146,10 @@ in
         NoNewPrivileges = true;
         UMask = "0077";
         PrivateTmp = true;
+        LockPersonality = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        SystemCallArchitectures = "native";
         EnvironmentFile = [ config.sops.secrets."magpie/env".path ];
         Environment = lib.optional (cfg.publicUrl != null) "MAGPIE_PUBLIC_URL=${cfg.publicUrl}";
       };
