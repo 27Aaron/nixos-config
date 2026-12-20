@@ -21,7 +21,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    services'.fail2ban.enable = lib.mkIf cfg.rootLogin (lib.mkDefault true);
+    services'.fail2ban.enable = lib.mkDefault true;
 
     services.openssh = {
       enable = true;

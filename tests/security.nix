@@ -428,7 +428,7 @@ in
   ssh-bruteforce =
     { config, ... }:
     let
-      needsFail2ban = config.profiles'.server.enable || config.services'.openssh.rootLogin;
+      needsFail2ban = config.services.openssh.enable;
       enabled = config.services.fail2ban.enable;
     in
     {
