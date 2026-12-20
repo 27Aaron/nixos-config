@@ -70,8 +70,20 @@ in
         default = null;
         example = "eth0";
         description = ''
-          Interface to scope the web firewall port to when bound to a
-          non-loopback address. Null opens the port on all interfaces.
+          Interface to scope the web firewall port and `redirectPort` NAT
+          rules to when bound to a non-loopback address. Null opens the
+          port on all interfaces.
+        '';
+      };
+
+      redirectPort = lib.mkOption {
+        type = lib.types.nullOr lib.types.port;
+        default = null;
+        example = 80;
+        description = ''
+          Optional external TCP port redirected to `port` via nftables NAT
+          (e.g. 80 -> 3430), keeping the process unprivileged. Requires a
+          concrete non-loopback IPv4 `bind` address.
         '';
       };
     };
@@ -82,6 +94,18 @@ in
       {
         assertion = cfg.web.enable -> cfg.web.port >= 1024;
         message = "services'.magpie.web.port must be 1024 or above; privileged ports would require lowering net.ipv4.ip_unprivileged_port_start for the whole system.";
+      }
+      {
+        assertion = cfg.web.redirectPort != null -> cfg.web.enable;
+        message = "services'.magpie.web.redirectPort requires services'.magpie.web.enable.";
+      }
+      {
+        assertion = cfg.web.redirectPort != null -> cfg.web.redirectPort != cfg.web.port;
+        message = "services'.magpie.web.redirectPort must differ from services'.magpie.web.port.";
+      }
+      {
+        assertion = cfg.web.redirectPort != null -> needsAddressWait && !(lib.hasInfix ":" cfg.web.bind);
+        message = "services'.magpie.web.redirectPort requires a concrete non-loopback IPv4 services'.magpie.web.bind.";
       }
     ];
 
@@ -167,6 +191,24 @@ in
           allowedTCPPorts = [ cfg.web.port ];
         }
     );
+
+    # output 鏈以 dnat 保留目的位址:redirect 會改寫為 127.0.0.1,而 magpie 僅綁定區網位址。
+    networking.nftables.tables.magpie-web = lib.mkIf (cfg.web.redirectPort != null) {
+      family = "inet";
+      content = ''
+        chain prerouting {
+          type nat hook prerouting priority dstnat; policy accept;
+          ${
+            lib.optionalString (cfg.web.lanInterface != null) ''iifname "${cfg.web.lanInterface}" ''
+          }ip daddr ${cfg.web.bind} tcp dport ${toString cfg.web.redirectPort} redirect to :${toString cfg.web.port}
+        }
+
+        chain output {
+          type nat hook output priority dstnat; policy accept;
+          ip daddr ${cfg.web.bind} tcp dport ${toString cfg.web.redirectPort} dnat to ${cfg.web.bind}:${toString cfg.web.port}
+        }
+      '';
+    };
 
     preservation'.user.directories = [
       {

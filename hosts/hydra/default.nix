@@ -16,6 +16,7 @@
         enable = true;
         bind = "10.10.10.254";
         lanInterface = "eth0";
+        redirectPort = 80;
       };
     };
 

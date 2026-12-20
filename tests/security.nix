@@ -43,7 +43,7 @@ let
         lines = [
           "chain prerouting {"
           "type nat hook prerouting priority dstnat; policy accept;"
-          "ip daddr 10.10.10.254 tcp dport 80 redirect to :3430"
+          ''iifname "eth0" ip daddr 10.10.10.254 tcp dport 80 redirect to :3430''
           "}"
           "chain output {"
           "type nat hook output priority dstnat; policy accept;"
