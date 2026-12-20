@@ -34,6 +34,8 @@ in
         pkgs.git-trim
         pkgs.iperf3
         pkgs.lm_sensors
+        pkgs.nixd
+        pkgs.nixfmt-rs
         pkgs.nmap
         pkgs.sops
         pkgs.ssh-to-age
