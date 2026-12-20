@@ -28,6 +28,7 @@ A Nix flake for NixOS Proxmox VE virtual machines and bare-metal hosts.
 | Charon | Proxmox VM | LAN gateway and proxy (mihomo) |
 | Hydra | Proxmox VM | AI gateway (magpie, mihomo-lite) |
 | Hermes | MECHREVO WUJIE14XA | Laptop (Ryzen 7 8845HS, LUKS + TPM2, lanzaboote) |
+| Selene | Beelink SER6 Pro VEST | Headless dev server (Ryzen 7 7735HS, 64 GB, LUKS + TPM2, lanzaboote) |
 
 ## Layout
 

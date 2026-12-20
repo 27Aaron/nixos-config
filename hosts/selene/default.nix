@@ -1,0 +1,39 @@
+{
+  imports = [
+    ./hardware.nix
+    ./storage.nix
+  ];
+
+  development' = {
+    antigravity-cli.enable = true;
+    claude-code.enable = true;
+    cli.enable = true;
+    direnv.enable = true;
+    lazygit.enable = true;
+    rust = {
+      enable = true;
+      targetRamdisk = {
+        enable = true;
+        size = "32G";
+      };
+    };
+  };
+
+  hardware' = {
+    disko.enable = true;
+    lanzaboote.enable = true;
+    persistence.enable = true;
+    zram.enable = true;
+  };
+
+  profiles'.server.enable = true;
+
+  services' = {
+    fwupd.enable = true;
+    magpie.enable = true;
+    networkmanager.enable = true;
+  };
+
+  time.timeZone = "Asia/Tokyo";
+  system.stateVersion = "23.05";
+}

@@ -28,4 +28,4 @@
 | 編號 | 內容與位置 | 原因 | 移除條件 | 新增日期 |
 |---|---|---|---|---|
 | WA-016 | sops 以使用者 SSH 金鑰解密而非 root 專用金鑰，所有機密共用同一組收件人：[`modules/core/sops.nix`](modules/core/sops.nix)、`nix-secrets` 的 `.sops.yaml` | 簡化金鑰管理。 | 整理 `nix-secrets` 時重新檢討。 | 2026-10-22 |
-| WA-032 | hermes 的 TPM2 金鑰未設 PIN，開機自動解鎖磁碟：[`hosts/hermes/storage.nix`](hosts/hermes/storage.nix)，登記指令見 [SECURITY.md](SECURITY.md#secure-boot) | 開機免輸入 PIN。開機不自動登入（由 `tpm2-unlock` 測試把關），睡眠與休眠前由 Noctalia 預設開啟的 `[lockscreen].lock_before_suspend` 鎖定工作階段。 | hermes 啟用自動登入、停用鎖屏或改用 TPM2 PIN 時重新檢討。 | 2026-12-17 |
+| WA-032 | hermes 與 selene 的 TPM2 金鑰未設 PIN，開機自動解鎖磁碟：[`hosts/hermes/storage.nix`](hosts/hermes/storage.nix)、[`hosts/selene/storage.nix`](hosts/selene/storage.nix)，登記指令見 [SECURITY.md](SECURITY.md#secure-boot) | 開機免輸入 PIN。兩機均不自動登入（由 `tpm2-unlock` 測試把關）；hermes 睡眠與休眠前由 Noctalia 預設開啟的 `[lockscreen].lock_before_suspend` 鎖定工作階段，selene 為無頭伺服器不啟用桌面與自動登入。 | 任一主機啟用自動登入、hermes 停用鎖屏或改用 TPM2 PIN 時重新檢討。 | 2026-12-17 |
