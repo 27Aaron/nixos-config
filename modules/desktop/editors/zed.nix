@@ -67,13 +67,19 @@ in
               "basedpyright"
               "ruff"
               "gopls"
-              "rust-analyzer"
               "vtsls"
               "package-version-server"
             ]
             (_: {
               binary.path_lookup = true;
-            });
+            })
+          // {
+            rust-analyzer = {
+              binary.path_lookup = true;
+              # 獨立 target 子目錄,避免與終端 cargo 搶佔建置目錄檔案鎖。
+              initialization_options.cargo.targetDir = true;
+            };
+          };
 
         languages.Nix = {
           language_servers = [
