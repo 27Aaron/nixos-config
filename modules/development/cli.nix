@@ -52,6 +52,10 @@ in
         directory = ".cache/nix";
         mode = "0700";
       }
+      {
+        directory = "WorkSpace";
+        mode = "0700";
+      }
     ];
   };
 }
