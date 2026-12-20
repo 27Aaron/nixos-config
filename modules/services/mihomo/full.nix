@@ -198,9 +198,10 @@ in
       default = false;
       description = ''
         Act as a LAN gateway: enables IP forwarding (`ipv6` also enables IPv6
-        forwarding) and accepts redirected TCP in the firewall. Requires
-        `tun.enable`. Note: IPv6 forwarding makes systemd-networkd ignore RAs
-        unless `IPv6AcceptRA` is set on the interface.
+        forwarding), accepts redirected TCP in the firewall, and enables
+        `filterForward` scoped to `lanInterface`. Requires `tun.enable`. Note:
+        IPv6 forwarding makes systemd-networkd ignore RAs unless `IPv6AcceptRA`
+        is set on the interface.
       '';
     };
   }
@@ -235,12 +236,17 @@ in
 
     networking.firewall = lib.mkMerge [
       (mkLanFirewall cfg)
-      # auto-redirect 於 PREROUTING 將區網 TCP 轉至本機臨時埠,須在 INPUT 放行 DNAT 流量。
+      # auto-redirect 於 PREROUTING 將區網 TCP 轉至本機臨時埠,須在 INPUT 放行 DNAT 流量;
+      # 同時開啟 filterForward,只放行來自區網介面的轉送流量。
       (lib.mkIf cfg.gateway {
+        filterForward = true;
         extraInputRules = ''
           ${
             lib.optionalString (cfg.lanInterface != null) ''iifname "${cfg.lanInterface}" ''
           }meta l4proto tcp ct status dnat accept
+        '';
+        extraForwardRules = ''
+          ${lib.optionalString (cfg.lanInterface != null) ''iifname "${cfg.lanInterface}" ''}accept
         '';
       })
     ];

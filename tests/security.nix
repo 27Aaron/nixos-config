@@ -21,7 +21,9 @@ let
         7890
         9090
       ];
+      filterForward = true;
       rules = [ ''iifname "eth0" meta l4proto tcp ct status dnat accept'' ];
+      forwardRules = [ ''iifname "eth0" accept'' ];
     };
     hermes = {
       tcp = [ 233 ];
@@ -209,6 +211,7 @@ in
       expr = {
         inherit (fw)
           enable
+          filterForward
           allowedTCPPortRanges
           allowedUDPPortRanges
           trustedInterfaces
@@ -227,6 +230,7 @@ in
       };
       expected = {
         enable = true;
+        filterForward = ports.filterForward or false;
         allowedTCPPortRanges = [ ];
         allowedUDPPortRanges = [ ];
         nftablesEnabled = true;

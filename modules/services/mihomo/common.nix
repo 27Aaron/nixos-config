@@ -248,7 +248,7 @@ in
         example = "eth0";
         description =
           "Interface to scope `allowLan` firewall ports"
-          + lib.optionalString (!seedOnly) " and `gateway` DNAT rules"
+          + lib.optionalString (!seedOnly) " and `gateway` DNAT/forward rules"
           + " to. Null opens ports on all interfaces.";
       };
 
