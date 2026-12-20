@@ -1,6 +1,6 @@
 # Agent Instructions
 
-本儲存庫以 Nix flake 管理 Proxmox VE 上的 NixOS 虛擬機。根目錄為 tmpfs，每次開機清空；僅登記至 [preservation](https://github.com/nix-community/preservation) 的狀態保留在 Btrfs 磁碟區上。設定維持宣告式、可組合，部署前通過求值驗證。
+本儲存庫以 Nix flake 管理 Proxmox VE 上的 NixOS 虛擬機與實體主機。根目錄為 tmpfs，每次開機清空；僅登記至 [preservation](https://github.com/nix-community/preservation) 的狀態保留在 Btrfs 磁碟區上。設定維持宣告式、可組合，部署前通過求值驗證。
 
 ## Repository layout
 

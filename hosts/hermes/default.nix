@@ -40,6 +40,14 @@
     lazygit.enable = true;
   };
 
+  hardware' = {
+    bluetooth.enable = true;
+    disko.enable = true;
+    lanzaboote.enable = true;
+    persistence.enable = true;
+    zram.enable = true;
+  };
+
   services' = {
     avahi.enable = true;
     networkmanager.enable = true;

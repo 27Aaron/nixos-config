@@ -12,11 +12,6 @@
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
-  hardware' = {
-    bluetooth.enable = true;
-    lanzaboote.enable = true;
-  };
-
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     kernelModules = [ "kvm-amd" ];
