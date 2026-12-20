@@ -52,80 +52,27 @@ let
     };
   };
 
-  privateDirs = [
-    # 憑證與金鑰
-    ".config/1Password"
-    ".config/gh"
-    ".local/share/keyrings"
-    ".local/share/pki"
-    ".pki"
-    ".ssh"
-
-    # Shell 與工具
-    ".cache/nix"
-    ".config/Code"
-    ".config/fish"
-    ".config/zed"
-    ".dotfiles"
-    ".local/share/atuin"
-    ".local/share/direnv"
-    ".local/share/fish"
-    ".local/share/nix"
-    ".local/share/zed"
-    ".local/share/zoxide"
-    ".local/state/lazygit"
-    ".vscode"
-    ".vscode-shared"
-
-    # AI 工具
-    ".cache/magpie"
-    ".claude"
-    ".config/magpie"
-    ".gemini"
-    ".local/share/magpie"
-    ".local/state/magpie"
-
-    # 瀏覽器與通訊
-    ".cache/google-chrome"
-    ".cache/mozilla"
-    ".config/google-chrome"
-    ".config/mozilla"
-    ".local/share/TelegramDesktop"
-
-    # 桌面環境
-    ".cache/noctalia"
-    ".cache/thumbnails"
-    ".config/dconf"
-    ".config/gtk-3.0"
-    ".config/luciole"
-    ".config/noctalia"
-    ".config/pulse"
-    ".local/share/fcitx5"
-    ".local/share/gvfs-metadata"
-    ".local/share/noctalia"
-    ".local/state/luciole"
-    ".local/state/noctalia"
-    ".local/state/wireplumber"
-    "Desktop"
-    "Documents"
-    "Downloads"
-    "Music"
-    "Pictures"
-    "Videos"
-  ];
-  privateFiles = [ ];
-  privateSystemDirs = [
-    "/etc/NetworkManager/system-connections"
-    "/etc/mihomo"
-    "/var/lib/NetworkManager"
-    "/var/lib/bluetooth"
-    "/var/lib/fail2ban"
-    "/var/lib/mosdns"
-    "/var/lib/private"
-    "/var/lib/sbctl"
-    "/var/lib/vnstat"
-  ];
-  privateSystemFiles = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  # 未列於此清單的持久化路徑預設皆須為 0700(目錄)或 0600(檔案)。
+  sharedUserDirs = {
+    ".cache/fontconfig" = "0755";
+    ".config/btop" = "0755";
+    ".local/state/home-manager" = "0755";
+  };
+  sharedUserFiles = { };
+  sharedSystemDirs = {
+    "/var/lib/lastlog" = "0755";
+    "/var/lib/logrotate" = "0755";
+    "/var/lib/nixos" = "0755";
+    "/var/lib/noctalia-greeter" = "0750";
+    "/var/lib/power-profiles-daemon" = "0755";
+    "/var/lib/systemd" = "0755";
+    "/var/lib/upower" = "0755";
+    "/var/log" = "0755";
+    "/var/tmp" = "1777";
+  };
+  sharedSystemFiles = {
+    "/etc/machine-id" = "0644";
+  };
 
   # StateDirectory 定義在上游套件 unit(不在 NixOS serviceConfig)且對應私密目錄的服務。
   packagedStateServices = {
@@ -419,22 +366,24 @@ in
         };
       home = config.users.users.${vars.username}.home;
 
+      nonIntermediate = builtins.filter (e: e.how != "_intermediate");
       modes = key: entries: lib.listToAttrs (map (e: lib.nameValuePair e.${key} e.mode) entries);
-      actual =
-        modes "directory" user.directories
-        // modes "file" user.files
-        // modes "directory" preserved.directories
-        // modes "file" preserved.files;
 
-      wanted =
-        lib.genAttrs (map (d: "${home}/${d}") privateDirs ++ privateSystemDirs) (_: "0700")
-        // lib.genAttrs (map (f: "${home}/${f}") privateFiles) (_: "0600")
-        // lib.genAttrs privateSystemFiles (_: "0600");
-      present = lib.filterAttrs (path: _: actual ? ${path}) wanted;
+      userDirs = modes "directory" (nonIntermediate user.directories);
+      userFiles = modes "file" user.files;
+      systemDirs = modes "directory" (nonIntermediate preserved.directories);
+      systemFiles = modes "file" preserved.files;
+
+      sharedUserDirMap = lib.mapAttrs' (d: mode: lib.nameValuePair "${home}/${d}" mode) sharedUserDirs;
+      sharedUserFileMap = lib.mapAttrs' (f: mode: lib.nameValuePair "${home}/${f}" mode) sharedUserFiles;
     in
     {
-      expr = lib.mapAttrs (path: _: actual.${path}) present;
-      expected = present;
+      expr = userDirs // userFiles // systemDirs // systemFiles;
+      expected =
+        lib.mapAttrs (path: _: sharedUserDirMap.${path} or "0700") userDirs
+        // lib.mapAttrs (path: _: sharedUserFileMap.${path} or "0600") userFiles
+        // lib.mapAttrs (path: _: sharedSystemDirs.${path} or "0700") systemDirs
+        // lib.mapAttrs (path: _: sharedSystemFiles.${path} or "0600") systemFiles;
     };
 
   sops-key =
@@ -514,6 +463,11 @@ in
           base = builtins.head (lib.splitString ":" dir);
         in
         if lib.hasPrefix "/" base then base else "${prefix}/${base}";
+
+      preservedDirs = config.preservation.preserveAt."/persistent".directories or [ ];
+      privateSystemDirs = map (e: e.directory) (
+        builtins.filter (e: e.how != "_intermediate" && !(sharedSystemDirs ? ${e.directory})) preservedDirs
+      );
 
       isPrivatePath = path: lib.any (p: path == p || lib.hasPrefix "${p}/" path) privateSystemDirs;
 

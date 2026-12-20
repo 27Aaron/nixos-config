@@ -30,7 +30,10 @@ in
     # 依最終狀態判斷;設定由使用者直接編輯,不由 Nix 生成。
     (lib.mkIf config.programs.niri.enable {
       preservation'.user.directories = [
-        ".config/niri"
+        {
+          directory = ".config/niri";
+          mode = "0700";
+        }
       ];
     })
   ];

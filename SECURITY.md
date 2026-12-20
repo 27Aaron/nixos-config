@@ -22,7 +22,7 @@
 | 核心 sysctl 基準（含停用 `kexec_load` 與 ICMP redirects）、KSPP 開機參數、禁止載入的模組、保留 user namespace | [`modules/core/kernel.nix`](modules/core/kernel.nix) | `kernel` |
 | 禁止以 shell 別名略過 AI 代理的權限提示 | [`modules/development/claude-code.nix`](modules/development/claude-code.nix) | `agent-trust` |
 | magpie 的環境金鑰由 sops 以 `0400` 解密；網頁介面只用非特權埠，hydra 對外的 80 由 nftables redirect 轉入 | [`modules/services/magpie.nix`](modules/services/magpie.nix)、[`hosts/hydra/network.nix`](hosts/hydra/network.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
-| 憑證與私鑰檔案、歷史紀錄目錄以 `0700` / `0600` 持久化，服務的 systemd `StateDirectoryMode`／`ConfigurationDirectoryMode` 不會在啟動時放寬 | 各模組的 `preservation'` 項目與 `systemd.services.*.serviceConfig.{State,Configuration}DirectoryMode` | `private-state`、`state-directory-modes` |
+| 所有持久化路徑預設皆須以 `0700`／`0600` 建立（僅測試清單中明確登記的共用目錄與檔案除外），且服務的 systemd `StateDirectoryMode`／`ConfigurationDirectoryMode` 不會在啟動時放寬 | 各模組的 `preservation'` 項目與 `systemd.services.*.serviceConfig.{State,Configuration}DirectoryMode` | `private-state`、`state-directory-modes` |
 
 ### Runtime checks
 
