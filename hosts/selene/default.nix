@@ -30,7 +30,14 @@
 
   services' = {
     fwupd.enable = true;
-    magpie.enable = true;
+    magpie = {
+      enable = true;
+      publicUrl = "http://selene.local:3430";
+      web = {
+        enable = true;
+        bind = "::";
+      };
+    };
     networkmanager.enable = true;
   };
 

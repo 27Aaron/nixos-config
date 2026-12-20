@@ -1,6 +1,6 @@
 # Selene
 
-Beelink SER6 Pro VEST 迷你主機，無頭開發伺服器，提供 SSH 遠端開發、Rust 32 GB 記憶體盤建置快取與本機 magpie 閘道。
+Beelink SER6 Pro VEST 迷你主機，無頭開發伺服器，提供 SSH 遠端開發、Rust 32 GB 記憶體盤建置快取與 magpie 閘道及網頁介面（`http://selene.local:3430`）。
 
 ## 硬體
 
