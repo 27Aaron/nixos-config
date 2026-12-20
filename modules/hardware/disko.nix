@@ -138,6 +138,8 @@ in
     }
 
     (lib.mkIf cfg.enable {
+      services.btrfs.autoScrub.enable = lib.mkDefault true;
+
       # 以 R! 搭配 glob 於開機清空 /tmp,避免與 tmp.conf 的 q 規則衝突。
       systemd.tmpfiles.rules = lib.optional (cfg.swapSize != null) "z /swap 0700 root root -" ++ [
         "R! /tmp/{*,.[!.]*,..?*} - - - - -"
@@ -222,6 +224,19 @@ in
           };
         };
       };
+    })
+
+    # 依最終服務狀態判斷,上游或主機亦可能獨立啟用。
+    (lib.mkIf config.services.btrfs.autoScrub.enable {
+      # 上游 StateDirectory 預設 0755 會在啟動時覆寫持久化權限。
+      systemd.services."btrfs-scrub@".serviceConfig.StateDirectoryMode = "0700";
+
+      preservation'.os.directories = [
+        {
+          directory = "/var/lib/btrfs";
+          mode = "0700";
+        }
+      ];
     })
   ];
 }
