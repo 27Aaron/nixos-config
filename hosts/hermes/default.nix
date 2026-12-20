@@ -50,6 +50,7 @@
 
   services' = {
     avahi.enable = true;
+    fwupd.enable = true;
     networkmanager.enable = true;
     openssh.enable = true;
     power-profiles-daemon.enable = true;

@@ -62,6 +62,7 @@ let
   };
   sharedUserFiles = { };
   sharedSystemDirs = {
+    "/var/lib/fwupd" = "0755";
     "/var/lib/lastlog" = "0755";
     "/var/lib/logrotate" = "0755";
     "/var/lib/nixos" = "0755";

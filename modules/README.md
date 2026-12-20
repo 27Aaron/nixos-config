@@ -8,7 +8,7 @@ modules/
 │   ├── cli/         # 日常命令列工具：git、ssh、監控與基礎套件
 │   └── shell/       # fish、提示列、歷史與導覽工具（eza、zoxide）
 ├── hardware/        # 開機（boot/）、磁碟（disko）、藍牙、記憶體（zram）、KVM 客體機與持久化
-├── services/        # 背景與網路服務（SSH、NetworkManager、fail2ban、DNS、mDNS、mihomo、magpie、vnstat、power/）
+├── services/        # 背景與網路服務（SSH、NetworkManager、fail2ban、fwupd、DNS、mDNS、mihomo、magpie、vnstat、power/）
 ├── development/     # 開發工具與 AI agent（antigravity-cli、claude-code、cli、direnv、lazygit）
 ├── desktop/         # 桌面專用模組（頂層放 dconf、fcitx5、gnome-keyring、pipewire 等子系統）
 │   ├── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、niri、noctalia）
