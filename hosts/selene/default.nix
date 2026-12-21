@@ -31,10 +31,6 @@
   profiles'.server.enable = true;
 
   services' = {
-    code-server = {
-      enable = true;
-      bind = "::";
-    };
     fwupd.enable = true;
     magpie = {
       enable = true;
