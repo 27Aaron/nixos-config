@@ -39,6 +39,8 @@
     direnv.enable = true;
     lazygit.enable = true;
     rust.enable = true;
+    tmux.enable = true;
+    wakatime-cli.enable = true;
   };
 
   hardware' = {

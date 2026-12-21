@@ -17,6 +17,8 @@
         size = "32G";
       };
     };
+    tmux.enable = true;
+    wakatime-cli.enable = true;
   };
 
   hardware' = {
