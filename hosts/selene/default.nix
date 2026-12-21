@@ -17,6 +17,7 @@
         size = "32G";
       };
     };
+    vscode-server.enable = true;
   };
 
   hardware' = {
