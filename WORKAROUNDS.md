@@ -20,6 +20,7 @@
 | WA-026 | Proxmox VM 的 GRUB 未鎖定編輯器：[`modules/hardware/boot/grub.nix`](modules/hardware/boot/grub.nix) | PVE 僅自家可存取，VM 磁碟未加密，控制台權限等同虛擬化管理員；GRUB 密碼無法形成有效邊界。 | 限制 VM 控制台存取，或改用 Secure Boot 與磁碟加密時重新檢討。 | 2026-12-15 |
 | WA-027 | 覆寫 `tmpfiles.d/tmp.conf` 只保留 `/tmp` 規則：[`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) | 上游 `tmp.conf` 的 `q /var/tmp` 與 preservation 的 `/var/tmp` `d` 規則重複，systemd-tmpfiles 會記錄 duplicate notice。`/tmp` 的 `q` 規則保留，開機清空改以 `R!` glob 執行。 | 上游規則不再重複，或可直接以覆寫單條規則的方式移除時。 | 2026-12-15 |
 | WA-033 | 重新命名 Luciole 的 D-Bus 服務檔為 `org.freedesktop.FileManager1.service`：[`modules/desktop/files/luciole.nix`](modules/desktop/files/luciole.nix) | 上游將提供 `org.freedesktop.FileManager1` 的檔案命名為 `dev.noctalia.luciole.FileManager1.service`；dbus-broker 要求檔名與 D-Bus 名稱一致並記錄錯誤。 | 上游 luciole 將該服務檔改名為 `org.freedesktop.FileManager1.service`（建置時 `mv` 會失敗以提醒移除）。 | 2026-12-17 |
+| WA-034 | `systemd.services."user@".after` 排在 `home-manager-<user>.service` 後：[`modules/core/home-manager.nix`](modules/core/home-manager.nix) | 上游 `home-manager-<user>.service` 僅設 `Before=systemd-user-sessions.service`，未約束 `linger` 使用者在開機時由 `systemd-logind` 立即拉起的 `user@.service`。tmpfs 根目錄下 `~/.config/systemd/user` 尚未連結完成時，使用者管理員可能已掃描完 `default.target`，同時 `reloadSystemd` 又因 daemon 仍在啟動而跳過 `sd-switch`，導致使用者服務漏啟。 | 上游 Home Manager 為系統服務補上對 `user@.service` 的排序，或改採 `home-manager.startAsUserService` 時移除。 | 2026-12-21 |
 
 ## Security exceptions
 
