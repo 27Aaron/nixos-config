@@ -17,7 +17,6 @@
         size = "32G";
       };
     };
-    vscode-server.enable = true;
   };
 
   hardware' = {
@@ -30,6 +29,10 @@
   profiles'.server.enable = true;
 
   services' = {
+    code-server = {
+      enable = true;
+      bind = "::";
+    };
     fwupd.enable = true;
     magpie = {
       enable = true;
