@@ -1,14 +1,23 @@
 <h2 align="center">❄️ Aaron's Nix Config ❄️</h2>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/palette/macchiato.png" width="400" alt="Catppuccin Macchiato color palette" />
+  <img src="https://raw.githubusercontent.com/27Aaron/27Aaron/main/assets/dividers/laser.svg" width="520" alt="" />
 </p>
 
 <p align="center">
   <a href="https://nixos.org/">
-      <img src="https://img.shields.io/badge/NixOS-27.05-informational.svg?style=for-the-badge&logo=nixos&color=F2CDCD&logoColor=D9E0EE&labelColor=302D41"></a>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/NixOS-27.05-EE827C?style=for-the-badge&logo=nixos&logoColor=C2A2E8&labelColor=1B1B1D" />
+      <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/NixOS-27.05-CE514F?style=for-the-badge&logo=nixos&logoColor=7D5EA0&labelColor=F7F2EE" />
+      <img alt="NixOS 27.05" src="https://img.shields.io/badge/NixOS-27.05-EE827C?style=for-the-badge&logo=nixos&logoColor=C2A2E8&labelColor=1B1B1D" />
+    </picture>
+  </a>
   <a href="https://github.com/nix-community/home-manager">
-    <img alt="Home Manager" src="https://img.shields.io/badge/Home%20Manager-declarative-7EBAE4?style=for-the-badge&logo=nixos&color=F2CDCD&logoColor=D9E0EE&labelColor=302D41" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Home%20Manager-declarative-EE827C?style=for-the-badge&logo=nixos&logoColor=C2A2E8&labelColor=1B1B1D" />
+      <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/Home%20Manager-declarative-CE514F?style=for-the-badge&logo=nixos&logoColor=7D5EA0&labelColor=F7F2EE" />
+      <img alt="Home Manager" src="https://img.shields.io/badge/Home%20Manager-declarative-EE827C?style=for-the-badge&logo=nixos&logoColor=C2A2E8&labelColor=1B1B1D" />
+    </picture>
   </a>
 </p>
 
