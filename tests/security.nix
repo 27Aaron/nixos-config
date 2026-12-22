@@ -25,6 +25,10 @@ let
       rules = [ ''iifname "eth0" meta l4proto tcp ct status dnat accept'' ];
       forwardRules = [ ''iifname "eth0" accept'' ];
     };
+    echo = {
+      tcp = [ 233 ];
+      udp = [ 5353 ];
+    };
     hermes = {
       tcp = [ 233 ];
       udp = [ 5353 ];
@@ -193,6 +197,7 @@ in
     { config, ... }:
     {
       expr = lib.count (enabled: enabled) [
+        config.boot.loader.generic-extlinux-compatible.enable
         config.boot.loader.grub.enable
         config.boot.loader.systemd-boot.enable
         config.boot.lanzaboote.enable

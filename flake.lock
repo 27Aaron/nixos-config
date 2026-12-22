@@ -188,6 +188,27 @@
         "type": "github"
       }
     },
+    "nixos-phicomm-n1": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797954529,
+        "narHash": "sha256-9kphKlhIKEfTJoC5JcrJVg9Hy9+ut5WnNVtr9YuSt1E=",
+        "owner": "27Aaron",
+        "repo": "nixos-phicomm-n1",
+        "rev": "fef1527c8443e158d5290e0e5432d5b1946261ae",
+        "type": "github"
+      },
+      "original": {
+        "owner": "27Aaron",
+        "ref": "v0.1.1",
+        "repo": "nixos-phicomm-n1",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797460341,
@@ -248,6 +269,7 @@
         "lanzaboote": "lanzaboote",
         "llm-agents": "llm-agents",
         "magpie": "magpie",
+        "nixos-phicomm-n1": "nixos-phicomm-n1",
         "nixpkgs": "nixpkgs",
         "preservation": "preservation",
         "secrets": "secrets",

@@ -16,7 +16,7 @@
 | mDNS 只發布主機名稱，不允許使用者程序自行發布服務 | [`modules/services/avahi.nix`](modules/services/avahi.nix) | `mdns` |
 | 設定裡沒有密碼或雜湊；密碼在建立使用者之前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |
 | sops 只用使用者的 SSH 金鑰解密，沒有金鑰檔 | [`modules/core/sops.nix`](modules/core/sops.nix) | `sops-key` |
-| 每臺主機僅啟用一個開機載入程式；systemd-boot 與 lanzaboote 編輯器關閉（GRUB 例外見 WA-026），帳號不可變 | [`modules/hardware/boot/`](modules/hardware/boot/)、[`users.nix`](modules/core/users.nix) | `boot-and-accounts`、`bootloader` |
+| 每臺主機僅啟用一個開機載入程式（`systemd-boot`、`lanzaboote`、`grub` 或 `generic-extlinux-compatible`）；systemd-boot 與 lanzaboote 編輯器關閉（GRUB 例外見 WA-026），帳號不可變 | [`modules/hardware/boot/`](modules/hardware/boot/)、[`users.nix`](modules/core/users.nix) | `boot-and-accounts`、`bootloader` |
 | lanzaboote Secure Boot 金鑰（`/var/lib/sbctl`）以 `0700` 持久化 | [`modules/hardware/boot/lanzaboote.nix`](modules/hardware/boot/lanzaboote.nix) | `private-state` |
 | TPM2 磁碟解鎖只用於 Secure Boot 主機，綁定 PCR 7，且不得自動登入 | [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 模組 assertion、`tpm2-unlock` |
 | 核心 sysctl 基準（含停用 `kexec_load` 與 ICMP redirects）、KSPP 開機參數、禁止載入的模組、保留 user namespace | [`modules/core/kernel.nix`](modules/core/kernel.nix) | `kernel` |
@@ -56,6 +56,7 @@ sudo sbctl verify                                  # Secure Boot 主機：每個
 | `sops-nix` | 機密解密 | 預設分支 |
 | `llm-agents` | 程式碼代理套件 | 預設分支 |
 | `magpie` | 官方發行的 magpie 二進位 | 預設分支 |
+| `nixos-phicomm-n1` | Phicomm N1 硬體模組與無線韌體 | 發行標籤 |
 | `secrets` | 自維儲存庫 | 預設分支 |
 
 ## Secrets

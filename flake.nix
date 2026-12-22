@@ -38,6 +38,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nixos-phicomm-n1 = {
+      url = "github:27Aaron/nixos-phicomm-n1/v0.1.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     secrets = {
       url = "git+ssh://git@github.com/27Aaron/nix-secrets.git?shallow=1";
       flake = false;
@@ -51,7 +56,10 @@
       ...
     }:
     let
-      systems = [ "x86_64-linux" ];
+      systems = [
+        "aarch64-linux"
+        "x86_64-linux"
+      ];
       devSystems = systems ++ [ "aarch64-darwin" ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
       forDevSystems = nixpkgs.lib.genAttrs devSystems;

@@ -1,12 +1,13 @@
 # 測試
 
-`just check` 執行這裡的 eval 測試：求值每臺主機設定並與預期值比對，不建置、不啟用系統。測試位於 `checks.x86_64-linux`。
+`just check` 執行這裡的 eval 測試：求值每臺主機設定並與預期值比對，不建置、不啟用系統。測試位於 `checks.<system>`（`x86_64-linux` 與 `aarch64-linux`）。
 
 單獨執行：
 
 ```bash
 nix build --no-link .#checks.x86_64-linux.eval-tests
 nix eval --raw .#checks.x86_64-linux.eval-tests.text
+nix eval --raw .#checks.aarch64-linux.eval-tests.text
 ```
 
 ## 案例結構
