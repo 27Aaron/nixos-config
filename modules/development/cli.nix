@@ -29,7 +29,6 @@ in
         pkgs.dmidecode
         pkgs.dust
         pkgs.duf
-        pkgs.fastfetch
         pkgs.gh
         pkgs.git-trim
         pkgs.iperf3

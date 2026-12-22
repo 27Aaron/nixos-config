@@ -5,6 +5,7 @@
 {
   hm'.home.packages = [
     pkgs.btop
+    pkgs.fastfetch-unwrapped
     pkgs.ncdu
     pkgs.nload
   ];
