@@ -6,8 +6,11 @@ let
   ];
 in
 {
-  # 2 GB 記憶體執行 Home Assistant 時保留 100% zram 上限(未使用時不佔實體記憶體)。
-  hardware'.zram.memoryPercent = 100;
+  # 2 GB 記憶體固定 1024 MiB 可用 zram(多預留 1 MiB 抵消 swap 標頭 4 KiB,並設 memoryPercent = 100 避免預設 50% 落在 ~942 MiB)。
+  hardware'.zram = {
+    memoryPercent = 100;
+    memoryMax = 1025 * 1024 * 1024;
+  };
 
   # /tmp 已由下方 R! glob 與 WA-027 管理,停用上游 cleanOnBoot 避免重複規則。
   boot.tmp.cleanOnBoot = false;
