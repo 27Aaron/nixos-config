@@ -13,7 +13,11 @@
   profiles'.server.enable = true;
 
   services' = {
-    home-assistant.enable = true;
+    home-assistant = {
+      enable = true;
+      # 8 GB eMMC 拉長至 5 分鐘批次落盤,兼顧閃存壽命與歷史曲線即時性。
+      recorder.commitInterval = 300;
+    };
     networkmanager.enable = true;
   };
 
