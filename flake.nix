@@ -39,7 +39,7 @@
     };
 
     nixos-phicomm-n1 = {
-      url = "github:27Aaron/nixos-phicomm-n1/v0.3.0";
+      url = "github:27Aaron/nixos-phicomm-n1/v0.3.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
