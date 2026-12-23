@@ -13,6 +13,7 @@
   profiles'.server.enable = true;
 
   services' = {
+    home-assistant.enable = true;
     networkmanager.enable = true;
   };
 

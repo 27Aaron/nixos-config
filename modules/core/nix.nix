@@ -20,7 +20,7 @@
 
       registry.nixpkgs.flake = inputs.nixpkgs;
 
-      optimise.automatic = true;
+      optimise.automatic = lib.mkDefault true;
       settings = {
         flake-registry = "";
         experimental-features = [

@@ -29,7 +29,7 @@ A NixOS flake for virtual machines and bare-metal hosts.
 | [Hydra](hosts/hydra/) | Proxmox VM | AI gateway (`magpie`, `mihomo-lite`) |
 | [Hermes](hosts/hermes/) | MECHREVO WUJIE14XA (Ryzen 7 8845HS) | Laptop (`Niri`, `Noctalia`, LUKS + TPM2, `lanzaboote`) |
 | [Selene](hosts/selene/) | Beelink SER6 Pro VEST (Ryzen 7 7735HS) | Headless dev server (Rust ramdisk, `magpie`, LUKS + TPM2, `lanzaboote`) |
-| [Echo](hosts/echo/) | Phicomm N1 (Amlogic S905D) | ARM64 headless server (Wi-Fi/BT, 8 GB eMMC) |
+| [Echo](hosts/echo/) | Phicomm N1 (Amlogic S905D) | ARM64 headless server (`Home Assistant`, Wi-Fi/BT, 8 GB eMMC) |
 
 ## Layout
 

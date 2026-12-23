@@ -195,16 +195,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797954529,
-        "narHash": "sha256-9kphKlhIKEfTJoC5JcrJVg9Hy9+ut5WnNVtr9YuSt1E=",
+        "lastModified": 1798006118,
+        "narHash": "sha256-zGc+0PnldCMeNZiDnBPt5s4iOjBIenL9N9knH0zxYhg=",
         "owner": "27Aaron",
         "repo": "nixos-phicomm-n1",
-        "rev": "fef1527c8443e158d5290e0e5432d5b1946261ae",
+        "rev": "54c1fc5348310b2e56602b78b101308fccc31b42",
         "type": "github"
       },
       "original": {
         "owner": "27Aaron",
-        "ref": "v0.1.1",
+        "ref": "v0.3.0",
         "repo": "nixos-phicomm-n1",
         "type": "github"
       }

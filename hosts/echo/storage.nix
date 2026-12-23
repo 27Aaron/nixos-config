@@ -6,9 +6,11 @@ let
   ];
 in
 {
-  hardware'.zram.memoryMax = 512 * 1024 * 1024;
+  # 2 GB 記憶體執行 Home Assistant 時保留 100% zram 上限(未使用時不佔實體記憶體)。
+  hardware'.zram.memoryPercent = 100;
 
-  services.btrfs.autoScrub.enable = true;
+  # /tmp 已由下方 R! glob 與 WA-027 管理,停用上游 cleanOnBoot 避免重複規則。
+  boot.tmp.cleanOnBoot = false;
 
   # 以 R! 搭配 glob 於開機清空 /tmp,避免與 tmp.conf 的 q 規則衝突。
   systemd.tmpfiles.rules = [

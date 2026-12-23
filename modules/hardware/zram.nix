@@ -32,7 +32,8 @@ in
       # 調優配方(Pop!_OS 同款):
       #   https://wiki.archlinux.org/title/Zram#Optimizing_swap_on_zram
       #   https://github.com/pop-os/default-settings/pull/163
-      kernel.sysctl = lib.mapAttrs (_: lib.mkDefault) {
+      # 上游硬體模組可能以 mkDefault(1000)設值;999 蓋過它且主機仍可直接覆寫。
+      kernel.sysctl = lib.mapAttrs (_: lib.mkOverride 999) {
         "vm.swappiness" = 180;
         "vm.page-cluster" = 0;
         "vm.watermark_boost_factor" = 0;
