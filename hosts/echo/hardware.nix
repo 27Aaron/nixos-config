@@ -9,6 +9,8 @@
   hardware.phicommN1 = {
     bluetooth.enable = true;
     headless.enable = true;
+    ethernet.macAddress = "fc:7c:02:11:45:14";
+    wifi.macAddress = "fc:7c:02:11:45:15";
   };
 
   nix.optimise.automatic = false;

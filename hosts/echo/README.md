@@ -10,7 +10,7 @@
 | CPU | ARM Cortex-A53 四核心 | `aarch64-linux`，啟用 `headless` 模式停用顯示／媒體模組 |
 | 記憶體 | 2 GB DDR3 | `cma=16M` 釋放實體記憶體，啟用 1024 MiB zram 與 `systemd-oomd`；根目錄 tmpfs 上限 `512M` |
 | 儲存 | 8 GB 內建 eMMC（`/dev/mmcblk1`） | 512 MiB FAT32 `BOOT_EMMC` + ~6.5 GiB Btrfs `NIXOS_ROOT`（`@nix`、`@persistent`、`@tmp`） |
-| 網路 | 千兆有線（`end0`，序列號持久化 MAC）與 BCM43455 Wi-Fi／藍牙 | 由 NetworkManager 管理 |
+| 網路 | 千兆有線（`end0`）與 BCM43455 Wi-Fi／藍牙（固定斐訊 OUI MAC） | 由 NetworkManager 管理 |
 
 ## 首次切入本設定
 
