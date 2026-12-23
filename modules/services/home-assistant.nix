@@ -13,7 +13,7 @@ in
     port = lib.mkOption {
       type = lib.types.port;
       default = 8123;
-      description = "Web UI and API listening port opened in the firewall.";
+      description = "Firewall TCP port for Home Assistant (configured in HA under Settings > System > Network).";
     };
 
     lanInterface = lib.mkOption {
@@ -21,16 +21,6 @@ in
       default = null;
       example = "eth0";
       description = "Interface to scope the Home Assistant firewall port to; null opens it on all interfaces.";
-    };
-
-    trustedProxies = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      example = [
-        "127.0.0.1"
-        "::1"
-      ];
-      description = "Reverse proxy IP addresses or CIDRs trusted for X-Forwarded-For headers.";
     };
 
     extraComponents = lib.mkOption {
@@ -119,19 +109,10 @@ in
         };
 
         # 保留網頁介面可寫入的自動化、腳本與場景設定檔。
+        # HTTP 設定自 2026.12 起改由網頁介面(Settings > System > Network)管理,不再寫入 YAML。
         "automation ui" = "!include automations.yaml";
         "script ui" = "!include scripts.yaml";
         "scene ui" = "!include scenes.yaml";
-
-        http = {
-          server_port = cfg.port;
-          ip_ban_enabled = true;
-          login_attempts_threshold = 5;
-        }
-        // lib.optionalAttrs (cfg.trustedProxies != [ ]) {
-          use_x_forwarded_for = true;
-          trusted_proxies = cfg.trustedProxies;
-        };
 
         # 預設每秒提交對小型 eMMC 寫入負擔大,放寬週期並啟用自動清理與重整。
         recorder = {
