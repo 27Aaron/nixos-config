@@ -26,11 +26,7 @@ let
       forwardRules = [ ''iifname "eth0" accept'' ];
     };
     echo = {
-      tcp = [
-        233
-        8123
-        21063
-      ];
+      tcp = [ 233 ];
       udp = [ 5353 ];
     };
     hermes = {
