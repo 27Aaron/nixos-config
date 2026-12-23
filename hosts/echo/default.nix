@@ -18,6 +18,7 @@
   services' = {
     home-assistant = {
       enable = true;
+      homekit.enable = true;
       customComponents = [
         pkgs.home-assistant-custom-components.xiaomi_home
       ];

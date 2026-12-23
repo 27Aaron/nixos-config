@@ -10,7 +10,7 @@
 | CPU | ARM Cortex-A53 四核心 | `aarch64-linux`，啟用 `headless` 模式停用顯示／媒體模組 |
 | 記憶體 | 2 GB DDR3 | `cma=16M` 釋放實體記憶體，啟用 1024 MiB zram 與 `systemd-oomd`；根目錄 tmpfs 上限 `512M` |
 | 儲存 | 8 GB 內建 eMMC（`/dev/mmcblk1`） | 512 MiB FAT32 `BOOT_EMMC` + ~6.5 GiB Btrfs `NIXOS_ROOT`（`@nix`、`@persistent`、`@tmp`；`/var/lib/hass` 設 `NOCOW` 防 SQLite 碎片） |
-| 網路 | 千兆有線（`end0`，序列號持久化 MAC）與 BCM43455 Wi-Fi／藍牙（供 HA BLE 感測器） | 由 NetworkManager 管理；開放 TCP `8123`（Home Assistant） |
+| 網路 | 千兆有線（`end0`，序列號持久化 MAC）與 BCM43455 Wi-Fi／藍牙（供 HA BLE 感測器） | 由 NetworkManager 管理；開放 TCP `8123`（Home Assistant）與 `21063`（HomeKit Bridge） |
 
 ## 首次切入本設定
 

@@ -23,6 +23,16 @@ in
       description = "Interface to scope the Home Assistant firewall port to; null opens it on all interfaces.";
     };
 
+    homekit = {
+      enable = lib.mkEnableOption "HomeKit Bridge integration for Apple Home";
+
+      port = lib.mkOption {
+        type = lib.types.port;
+        default = 21063;
+        description = "HomeKit Bridge HAP TCP port opened in the firewall.";
+      };
+    };
+
     extraComponents = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -78,6 +88,10 @@ in
         assertion = cfg.port >= 1024;
         message = "services'.home-assistant.port must be 1024 or above so home-assistant stays unprivileged.";
       }
+      {
+        assertion = !cfg.homekit.enable || cfg.homekit.port >= 1024;
+        message = "services'.home-assistant.homekit.port must be 1024 or above so home-assistant stays unprivileged.";
+      }
     ];
 
     services.home-assistant = {
@@ -97,6 +111,7 @@ in
           "bthome"
           "xiaomi_ble"
         ]
+        ++ lib.optional cfg.homekit.enable "homekit"
         ++ cfg.extraComponents
       );
 
@@ -130,13 +145,16 @@ in
     };
 
     networking.firewall =
+      let
+        tcpPorts = [ cfg.port ] ++ lib.optional cfg.homekit.enable cfg.homekit.port;
+      in
       if cfg.lanInterface != null then
         {
-          interfaces.${cfg.lanInterface}.allowedTCPPorts = [ cfg.port ];
+          interfaces.${cfg.lanInterface}.allowedTCPPorts = tcpPorts;
         }
       else
         {
-          allowedTCPPorts = [ cfg.port ];
+          allowedTCPPorts = tcpPorts;
         };
 
     preservation'.os.directories = [
