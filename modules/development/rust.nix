@@ -101,8 +101,8 @@ in
     hm' = {
       home = {
         packages = [
+          pkgs.cargo-clean-all
           pkgs.cargo-nextest
-          pkgs.cargo-sweep
         ]
         ++ lib.optional cfg.useMold pkgs.mold
         ++ lib.optional cfg.sccache.enable pkgs.sccache;
