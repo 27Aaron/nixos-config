@@ -23,7 +23,7 @@ in
       inherit (cfg) defaultEditor;
 
       settings = {
-        theme = "catppuccin_mocha";
+        theme = "vesper";
 
         editor = {
           auto-format = true;
