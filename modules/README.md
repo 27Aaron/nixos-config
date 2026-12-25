@@ -9,7 +9,7 @@ modules/
 │   └── shell/       # fish、提示列、歷史與導覽工具（eza、zoxide）
 ├── hardware/        # 開機（boot/）、磁碟（disko）、藍牙、記憶體（zram、ramdisk）、KVM 客體機與持久化
 ├── services/        # 背景與網路服務（SSH、NetworkManager、fail2ban、fwupd、DNS、mDNS、mihomo、magpie、vnstat、power/）
-├── development/     # 開發工具與 AI agent（antigravity-cli、claude-code、cli、direnv、lazygit、rust、tmux、wakatime-cli）
+├── development/     # 開發工具與 AI agent（antigravity-cli、claude-code、cli、direnv、helix、lazygit、rust、tmux、wakatime-cli）
 ├── desktop/         # 桌面專用模組（頂層放 dconf、fcitx5、gnome-keyring、pipewire 等子系統）
 │   ├── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、niri、noctalia）
 │   ├── appearance/  # 字型、主題、游標（fonts、theme、cursor）

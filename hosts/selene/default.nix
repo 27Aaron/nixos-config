@@ -9,6 +9,7 @@
     claude-code.enable = true;
     cli.enable = true;
     direnv.enable = true;
+    helix.enable = true;
     lazygit.enable = true;
     rust = {
       enable = true;
