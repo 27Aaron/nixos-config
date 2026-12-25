@@ -31,6 +31,7 @@ in
         pkgs.duf
         pkgs.gh
         pkgs.git-trim
+        pkgs.glow
         pkgs.iperf3
         pkgs.lm_sensors
         pkgs.nixd
