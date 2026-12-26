@@ -1,3 +1,4 @@
+{ config, ... }:
 {
   imports = [
     ./hardware.nix
@@ -42,6 +43,12 @@
       };
     };
     networkmanager.enable = true;
+    samba = {
+      enable = true;
+      shares.WorkSpace = {
+        path = "${config.user'.home}/WorkSpace";
+      };
+    };
   };
 
   time.timeZone = "Asia/Tokyo";

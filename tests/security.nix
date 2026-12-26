@@ -59,6 +59,7 @@ let
     selene = {
       tcp = [
         233
+        445
         3430
       ];
       udp = [ 5353 ];
@@ -401,6 +402,42 @@ in
         // lib.mapAttrs (path: _: sharedUserFileMap.${path} or "0600") userFiles
         // lib.mapAttrs (path: _: sharedSystemDirs.${path} or "0700") systemDirs
         // lib.mapAttrs (path: _: sharedSystemFiles.${path} or "0600") systemFiles;
+    };
+
+  samba =
+    { config, ... }:
+    let
+      cfg = config.services.samba;
+      global = cfg.settings.global;
+      shares = removeAttrs cfg.settings [ "global" ];
+    in
+    {
+      expr = lib.optionalAttrs cfg.enable {
+        nmbd = cfg.nmbd.enable;
+        winbindd = cfg.winbindd.enable;
+        inherit (global)
+          security
+          "invalid users"
+          "map to guest"
+          "disable netbios"
+          "server smb transports"
+          "server min protocol"
+          "server smb encrypt"
+          ;
+        guestShares = lib.filterAttrs (_: share: (share."guest ok" or "no") != "no") shares;
+      };
+      expected = lib.optionalAttrs cfg.enable {
+        nmbd = false;
+        winbindd = false;
+        security = "user";
+        "invalid users" = [ "root" ];
+        "map to guest" = "never";
+        "disable netbios" = "yes";
+        "server smb transports" = "445";
+        "server min protocol" = "SMB3";
+        "server smb encrypt" = "required";
+        guestShares = { };
+      };
     };
 
   sops-key =

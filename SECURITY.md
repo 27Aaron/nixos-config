@@ -22,6 +22,7 @@
 | 核心 sysctl 基準（含停用 `kexec_load` 與 ICMP redirects）、KSPP 開機參數、禁止載入的模組、保留 user namespace | [`modules/core/kernel.nix`](modules/core/kernel.nix) | `kernel` |
 | 禁止以 shell 別名略過 AI 代理的權限提示 | [`modules/development/claude-code.nix`](modules/development/claude-code.nix) | `agent-trust` |
 | magpie 的環境金鑰由 sops 以 `0400` 解密；網頁介面只用非特權埠，對外 80 埠由 nftables redirect 轉入 | [`modules/services/magpie.nix`](modules/services/magpie.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
+| Samba 僅啟用 smbd（關閉 nmbd 與 winbindd），強制 SMB3 與傳輸加密、禁止訪客與 root 登入，僅開 TCP 445；狀態目錄以 `0700` 持久化 | [`modules/services/samba.nix`](modules/services/samba.nix) | `firewall`、`private-state`、`samba` |
 | 所有持久化路徑預設皆須以 `0700`／`0600` 建立（僅測試清單中明確登記的共用目錄與檔案除外），且服務的 systemd `StateDirectoryMode`／`ConfigurationDirectoryMode` 不會在啟動時放寬 | 各模組的 `preservation'` 項目與 `systemd.services.*.serviceConfig.{State,Configuration}DirectoryMode` | `private-state`、`state-directory-modes` |
 
 ### Runtime checks
