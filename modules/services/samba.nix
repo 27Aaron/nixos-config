@@ -120,6 +120,13 @@ in
           allowedTCPPorts = [ 445 ];
         };
 
+    # 上游 smbd 僅靠 tmpfiles 建立 /var/lib/samba/private;首次 live switch 時
+    # preservation 掛載晚於 systemd-tmpfiles-resetup,導致掛載點內缺少該目錄。
+    systemd.services.samba-smbd.serviceConfig = {
+      StateDirectory = "samba/private";
+      StateDirectoryMode = "0700";
+    };
+
     # 持久化整個 /var/lib/samba 以保留 passdb.tdb 與本機 SID,並配合上游 unit 的 RequiresMountsFor。
     preservation'.os.directories = [
       {
