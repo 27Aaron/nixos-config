@@ -102,7 +102,8 @@ in
           "fruit:metadata" = "stream";
           "fruit:posix_rename" = "yes";
           "fruit:veto_appledouble" = "no";
-          "fruit:nfs_aces" = "no";
+          # 保留 POSIX 權限位回傳,避免 macOS 掛載後將一般檔案映射為 0755 造成 git 顯示全面 mode change。
+          "fruit:nfs_aces" = "yes";
           "fruit:wipe_intentionally_left_blank_rfork" = "yes";
           "fruit:delete_empty_adfiles" = "yes";
         };
