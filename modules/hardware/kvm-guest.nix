@@ -80,7 +80,7 @@ in
     core'.logging = {
       journalMaxUse = lib.mkDefault "256M";
       journalRuntimeMaxUse = lib.mkDefault "16M";
-      coredumpMaxUse = lib.mkDefault "128M";
+      coredumpMaxUse = lib.mkDefault "64M";
     };
 
     services.qemuGuest.enable = lib.mkDefault true;
