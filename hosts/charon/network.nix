@@ -13,6 +13,8 @@
       DHCP = "ipv6";
       IPv6AcceptRA = true;
     };
+    # 开启 IPv6 转发后 DHCPv6 默认请求 IA_PD，会白占上游前缀池并在 lo 生成黑洞路由。
+    dhcpV6Config.UseDelegatedPrefix = false;
     routes = [
       {
         Destination = "0.0.0.0/0";
