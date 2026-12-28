@@ -103,6 +103,35 @@ let
     log.level = "info";
     plugins = [
       {
+        tag = "private_domain";
+        type = "domain_set";
+        args.exps = [
+          "internal"
+          "local"
+          "lan"
+          "home.arpa"
+          "invalid"
+          "test"
+          "example"
+          "0.in-addr.arpa"
+          "10.in-addr.arpa"
+          "127.in-addr.arpa"
+          "254.169.in-addr.arpa"
+          "168.192.in-addr.arpa"
+          "255.255.255.255.in-addr.arpa"
+          "c.f.ip6.arpa"
+          "d.f.ip6.arpa"
+          "8.e.f.ip6.arpa"
+          "9.e.f.ip6.arpa"
+          "a.e.f.ip6.arpa"
+          "b.e.f.ip6.arpa"
+          "0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa"
+          "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa"
+        ]
+        ++ map (n: "${toString n}.172.in-addr.arpa") (lib.range 16 31)
+        ++ map (n: "${toString n}.100.in-addr.arpa") (lib.range 64 127);
+      }
+      {
         tag = "cn_domain";
         type = "domain_set";
         args.files = [ "${rulesDir}/direct-list.txt" ];
@@ -216,6 +245,11 @@ let
         tag = "main";
         type = "sequence";
         args = [
+          {
+            # 置顶越过 cache.dump 旧缓存，避免私网查询外泄并缓存上游畸形响应。
+            matches = [ "qname $private_domain" ];
+            exec = "reject 3";
+          }
           { exec = "$cache"; }
           {
             matches = [ "has_resp" ];
