@@ -21,7 +21,7 @@
 | TPM2 磁盘解锁仅用于 Secure Boot 主机，绑定 PCR 7，禁止自动登录 | [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 模块 assertion、`tpm2-unlock` |
 | 内核 sysctl 基线（含禁用 `kexec_load` 与 ICMP redirects）、KSPP 启动参数、禁用内核模块、保留 user namespace | [`modules/core/kernel.nix`](modules/core/kernel.nix) | `kernel` |
 | 禁止通过 shell 别名绕过 AI 代理权限提示 | [`modules/development/claude-code.nix`](modules/development/claude-code.nix) | `agent-trust` |
-| magpie 环境密钥由 sops 以 `0400` 解密；网页端仅用非特权端口，对外 80 端口通过 nftables 转发 | [`modules/services/magpie.nix`](modules/services/magpie.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
+| magpie 环境密钥由 sops 以 `0400` 解密；网页端仅用非特权端口，对外低端口通过 nftables 转发（如启用 `redirectPort`） | [`modules/services/magpie.nix`](modules/services/magpie.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
 | Samba 仅启用 smbd（关闭 nmbd 与 winbindd），强制 SMB3 与传输加密，禁止访客与 root 登录，仅开放 TCP 445，状态目录以 `0700` 持久化 | [`modules/services/samba.nix`](modules/services/samba.nix) | `firewall`、`private-state`、`samba` |
 | 所有持久化路径默认以 `0700`/`0600` 创建（白名单中的共享目录与文件除外），且服务的 systemd `StateDirectoryMode`/`ConfigurationDirectoryMode` 不会在启动时放宽权限 | 各模块的 `preservation'` 条目与 `systemd.services.*.serviceConfig.{State,Configuration}DirectoryMode` | `private-state`、`state-directory-modes` |
 
@@ -35,7 +35,6 @@ nix config show allowed-users                      # @wheel
 sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication) '   # no / no（开启 rootLogin 的主机为 prohibit-password / no）
 sudo fail2ban-client status sshd                     # 启用 SSH 的主机：jail 已启用且监听 233 端口
 sudo nft list chain inet nixos-fw input-allow      # 仅有预期端口
-sudo nft list table inet magpie-web                # hydra：tcp/80 转发至 3430（prerouting redirect 与 output dnat）
 systemctl --failed                                 # 无失败单元
 systemctl show trash-empty -p NoNewPrivileges -p PrivateDevices -p ProtectSystem  # 启用 desktop'.trash 的主机：true true strict
 # TPM2 无 PIN 桌面主机：确认 Noctalia 的 [lockscreen].lock_before_suspend 为开启状态

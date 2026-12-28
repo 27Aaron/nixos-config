@@ -26,7 +26,6 @@
 |---|---|---|
 | [Argus](hosts/argus/) | Proxmox 虚拟机 | 局域网 DNS 过滤与分流（`AdGuard Home`、`mosdns`） |
 | [Charon](hosts/charon/) | Proxmox 虚拟机 | 局域网网关与代理（`mihomo` TUN、IPv6） |
-| [Hydra](hosts/hydra/) | Proxmox 虚拟机 | AI 网关与代理（`magpie`、`mihomo-lite`） |
 | [Hermes](hosts/hermes/) | 机械革命无界 14XA（Ryzen 7 8845HS） | 笔记本电脑（`Niri`、`Noctalia`、LUKS + TPM2、`lanzaboote`） |
 | [Selene](hosts/selene/) | 零刻 SER6 Pro VEST（Ryzen 7 7735HS） | 无头开发服务器（Rust 内存盘、`magpie`、SMB3、LUKS + TPM2、`lanzaboote`） |
 | [Echo](hosts/echo/) | 斐讯 N1（Amlogic S905D） | ARM64 无头服务器（Wi-Fi/蓝牙、8 GB eMMC） |
