@@ -4,9 +4,12 @@ Proxmox 虚拟机，担任局域网 DNS 服务器：AdGuard Home 在局域网监
 
 ## 硬件
 
+PVE 虚拟机硬件与选项设置见 [hosts/README.md](../README.md#proxmox-ve-虚拟机)。
+
 | 组件 | 规格 |
 |---|---|
-| 平台 | Proxmox VE 虚拟机（QEMU/KVM） |
+| 平台 | Proxmox VE 虚拟机（QEMU/KVM，Q35 + SeaBIOS） |
+| CPU | 4 核（Intel Celeron J4125） |
 | 内存 | 1 GB |
-| 磁盘 | `/dev/sda`（BIOS + EFI，ESP 256M，不加密） |
-| 网络 | `eth0` 静态 `10.10.10.9/24`（网关 `10.10.10.1`），IPv6 由上游 DHCPv6 分配 |
+| 磁盘 | 20 GB `/dev/sda`（VirtIO SCSI，BIOS + EFI，ESP 256M，不加密） |
+| 网络 | VirtIO `eth0`（`Multiqueue = 4`），静态 `10.10.10.9/24`（网关 `10.10.10.1`），IPv6 由上游分配 |
