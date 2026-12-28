@@ -113,6 +113,21 @@ sudo nix shell nixpkgs#tpm2-tools -c sh -c 'tpm2_eventlog /sys/kernel/security/t
 
 NixOS 安裝映像未以自產金鑰簽章，救援前先於韌體關閉 Secure Boot。若因安裝中斷導致簽章失敗，見 [lanzaboote 疑難排解指南](https://github.com/nix-community/lanzaboote/blob/v1.2.0/docs/explanation/troubleshooting.md)。
 
+若保留韌體既有金鑰（僅暫時關閉 Secure Boot，勿清除金鑰）並以備份的 `sbctl` 直接重裝已啟用 `hardware'.lanzaboote` 的主機，無須重新進入 Setup Mode 或執行 `sbctl enroll-keys`。`nixos-install` 期間 preservation 尚未掛載，須先將備份還原至持久化磁碟區再 bind mount 進 chroot 供 `lzbt` 簽章；上游 `lzbt` 亦不會建立 EFI NVRAM 開機項，重建 ESP 後須以 `efibootmgr` 補建項目：
+
+```bash
+mkdir -p /mnt/persistent/var/lib/sbctl /mnt/var/lib/sbctl
+cp -a <backup-sbctl>/. /mnt/persistent/var/lib/sbctl/
+chown -R root:root /mnt/persistent/var/lib/sbctl
+chmod -R go-rwx /mnt/persistent/var/lib/sbctl
+mount --bind /mnt/persistent/var/lib/sbctl /mnt/var/lib/sbctl
+# 執行 nixos-install 後：
+efibootmgr --create --disk <disk> --part 1 --label "Linux Boot Manager" --loader '\EFI\systemd\systemd-bootx64.efi'
+umount /mnt/var/lib/sbctl
+```
+
+進系統確認 `sudo sbctl verify` 正常後於韌體重新開啟 Secure Boot，待 `sudo bootctl status` 顯示 `Secure Boot: enabled (user)` 再登記 TPM2（關閉狀態下登記的 PCR 7 無法於開啟後解封）。
+
 啟用 Secure Boot 後，設有 `hardware'.disko.luks.tpm2` 的主機可登記 TPM2 解鎖。金鑰僅綁定 PCR 7（記錄 Secure Boot 狀態與驗證憑證），系統更新後不需重新登記：
 
 ```bash
