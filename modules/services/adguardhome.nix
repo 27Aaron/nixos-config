@@ -58,6 +58,8 @@ in
     systemd.services.adguardhome = {
       after = lib.optional config.services'.mosdns.enable "mosdns.service";
       wants = lib.optional config.services'.mosdns.enable "mosdns.service";
+      # 重载过滤规则时新旧规则树并存，默认 GOGC=100 会放任堆翻倍至 700+ MiB 挤占小内存主机。
+      environment.GOMEMLIMIT = lib.mkDefault "384MiB";
       # 上游未设 StateDirectoryMode（默认 0755），会触发 AdGuard Home 启动 permcheck 告警。
       serviceConfig.StateDirectoryMode = "0700";
     };
