@@ -14,19 +14,14 @@ in
       services.gnome.gnome-keyring.enable = true;
     })
 
-    # 上游模組只為 login 開啟 PAM 解鎖;桌面以 greetd 登入,故同步啟用。
+    # 上游模块只为 login 开启 PAM 解锁，桌面通过 greetd 登录需同步启用。
     (lib.mkIf (config.services.gnome.gnome-keyring.enable && config.services.greetd.enable) {
       security.pam.services.greetd.enableGnomeKeyring = true;
     })
 
-    # 依最終服務狀態判斷(上游桌面模組亦可能啟用)。
+    # 上游桌面模块也可能启用，按最终状态判断。
     (lib.mkIf config.services.gnome.gnome-keyring.enable {
-      preservation'.user.directories = [
-        {
-          directory = ".local/share/keyrings";
-          mode = "0700";
-        }
-      ];
+      preservation'.user.directories = [ ".local/share/keyrings" ];
     })
   ];
 }

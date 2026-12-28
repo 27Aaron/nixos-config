@@ -29,7 +29,7 @@ in
 
   config = {
     services.journald.settings.Journal = {
-      # nixpkgs 停用 create-log-dirs,預設 auto 會退回 /run 暫存日誌;設 persistent 由 journald 自建目錄。
+      # nixpkgs 禁用了 create-log-dirs，默认 auto 会退回 /run 临时日志；设 persistent 由 journald 自建目录。
       Storage = "persistent";
       SystemMaxUse = cfg.journalMaxUse;
       RuntimeMaxUse = cfg.journalRuntimeMaxUse;
@@ -37,7 +37,7 @@ in
 
     systemd.coredump.settings.Coredump.MaxUse = cfg.coredumpMaxUse;
 
-    # /var/lib/systemd 位於持久卷;獨立掛載 tmpfs 避免可能含金鑰的 core dump 寫入磁碟。
+    # /var/lib/systemd 在持久卷上；独立挂载 tmpfs 避免可能含密钥的 core dump 落盘。
     systemd.mounts = lib.mkIf config.systemd.coredump.enable [
       {
         description = "Volatile core dump storage";
@@ -45,7 +45,7 @@ in
         where = "/var/lib/systemd/coredump";
         type = "tmpfs";
         options = "mode=0755,nosuid,nodev,noexec,size=${cfg.coredumpMaxUse}";
-        # 預設依賴隱含 Before=local-fs.target,會與 tmpfiles、preservation 形成排序環。
+        # 默认依赖隐含 Before=local-fs.target，会与 tmpfiles、preservation 形成排序环。
         unitConfig.DefaultDependencies = false;
         after = [
           "systemd-tmpfiles-setup.service"

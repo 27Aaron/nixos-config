@@ -16,11 +16,6 @@ in
   config = lib.mkIf cfg.enable {
     hm'.home.packages = [ antigravity-cli ];
 
-    preservation'.user.directories = [
-      {
-        directory = ".gemini";
-        mode = "0700";
-      }
-    ];
+    preservation'.user.directories = [ ".gemini" ];
   };
 }

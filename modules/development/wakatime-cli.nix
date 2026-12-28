@@ -16,19 +16,14 @@ in
       home = {
         packages = [ pkgs.wakatime-cli ];
 
-        # 預設設定檔為 ~/.wakatime.cfg、資料置於 ~/.wakatime/,集中於單一目錄以便持久化。
+        # 默认配置在 ~/.wakatime.cfg、数据在 ~/.wakatime/，集中到同一目录便于持久化。
         sessionVariables.WAKATIME_HOME = wakatimeHome;
       };
 
-      # systemd --user 不載入 shell profile,同步寫入 environment.d 供編輯器與使用者服務使用。
+      # systemd --user 不加载 shell profile，同步写入 environment.d。
       systemd.user.sessionVariables.WAKATIME_HOME = wakatimeHome;
     };
 
-    preservation'.user.directories = [
-      {
-        directory = ".wakatime";
-        mode = "0700";
-      }
-    ];
+    preservation'.user.directories = [ ".wakatime" ];
   };
 }

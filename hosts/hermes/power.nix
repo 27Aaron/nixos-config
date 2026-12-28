@@ -1,7 +1,7 @@
 {
   systemd.sleep.settings.Sleep = {
-    # 僅支援 s2idle(無 S3):電池合蓋先睡眠、一小時後休眠,接電合蓋維持睡眠;
-    # 恢復位置由 systemd 寫入 EFI HibernateLocation。
+    # 仅支持 s2idle（无 S3）：电池合盖先睡眠一小时再休眠，接电合盖维持睡眠；
+    # 恢复位置由 systemd 写入 EFI HibernateLocation。
     AllowSuspendThenHibernate = "yes";
     HibernateMode = "shutdown";
     HibernateOnACPower = "no";

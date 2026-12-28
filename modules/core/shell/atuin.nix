@@ -18,10 +18,5 @@
     };
   };
 
-  preservation'.user.directories = [
-    {
-      directory = ".local/share/atuin";
-      mode = "0700";
-    }
-  ];
+  preservation'.user.directories = [ ".local/share/atuin" ];
 }

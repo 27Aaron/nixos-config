@@ -1,10 +1,5 @@
 {
   hm'.programs.zoxide.enable = true;
 
-  preservation'.user.directories = [
-    {
-      directory = ".local/share/zoxide";
-      mode = "0700";
-    }
-  ];
+  preservation'.user.directories = [ ".local/share/zoxide" ];
 }

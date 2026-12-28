@@ -29,8 +29,7 @@ in
       };
     };
 
-    # 與上游 noctalia-greeter 模組的 tmpfiles 規則一致,避免 duplicate notice;
-    # 保留 Sync 狀態與桌布供重開機後使用。
+    # 与上游 noctalia-greeter 模块的 tmpfiles 规则一致，避免 duplicate notice；保留 Sync 状态与壁纸。
     preservation'.os.directories = [
       {
         directory = "/var/lib/noctalia-greeter";

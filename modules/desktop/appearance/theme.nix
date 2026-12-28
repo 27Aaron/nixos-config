@@ -19,7 +19,7 @@ in
   options.desktop'.theme = {
     enable = lib.mkEnableOption "the desktop appearance defaults";
 
-    # GTK/Qt 的顏色由 Noctalia 的 palette 決定;以下 flavor 供 kitty 等不支援動態配色之程式使用。
+    # GTK/Qt 配色由 Noctalia palette 控制；此处 flavor 供 kitty 等静态配色程序使用。
     flavor = lib.mkOption {
       type = lib.types.enum flavors;
       default = "mocha";
@@ -50,7 +50,7 @@ in
   config = lib.mkIf cfg.enable {
     desktop'.dconf.enable = lib.mkDefault true;
 
-    # 讓 Noctalia 的 GTK templates 找到 adw-gtk3 主題。
+    # 让 Noctalia 的 GTK templates 找到 adw-gtk3 主题。
     environment.systemPackages = [ pkgs.adw-gtk3 ];
 
     hm'.qt = {
@@ -58,7 +58,7 @@ in
       platformTheme.name = "gtk3";
     };
 
-    # GTK 3/4 的亮暗主題由 Noctalia templates 管理;這裡只設定字型與圖示。
+    # GTK 3/4 明暗主题由 Noctalia templates 管理，此处只设字体与图标。
     hm'.gtk = {
       enable = true;
 

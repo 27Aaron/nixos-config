@@ -66,7 +66,7 @@ let
     };
   };
 
-  # 未列於此清單的持久化路徑預設皆須為 0700(目錄)或 0600(檔案)。
+  # 未列入白名单的持久化路径默认须为 0700（目录）或 0600（文件）。
   sharedUserDirs = {
     ".cache/fontconfig" = "0755";
     ".config/btop" = "0755";
@@ -89,7 +89,7 @@ let
     "/etc/machine-id" = "0644";
   };
 
-  # StateDirectory 定義在上游套件 unit(不在 NixOS serviceConfig)且對應私密目錄的服務。
+  # StateDirectory 定义在上游软件包 unit（不在 NixOS serviceConfig）且对应私密目录的服务。
   packagedStateServices = {
     bluetooth = "/var/lib/bluetooth";
     fail2ban = "/var/lib/fail2ban";
@@ -193,7 +193,7 @@ in
       };
     };
 
-  # 漏開開機載入程式時建置仍會成功,但系統無法開機。
+  # 漏配引导程序时构建仍会成功，但系统无法启动。
   bootloader =
     { config, ... }:
     {
@@ -219,7 +219,7 @@ in
       fw = config.networking.firewall;
       inherit (config.networking) hostName;
       openOn = lib.filterAttrs (_: i: lib.any (l: l != [ ]) (lib.attrValues i)) fw.interfaces;
-      ports = openPorts.${hostName} or (throw "tests/security.nix: 請在 openPorts 登記 ${hostName} 開放的連接埠");
+      ports = openPorts.${hostName} or (throw "tests/security.nix: 请在 openPorts 登记 ${hostName} 开放的端口");
     in
     {
       expr = {
@@ -334,7 +334,7 @@ in
       };
     };
 
-  # 僅比對是否為 null,避免測試失敗時於輸出中印出密碼或雜湊。
+  # 仅检查是否为 null，避免测试失败时在输出中泄露密码或哈希。
   password-source =
     { config, ... }:
     let
@@ -394,14 +394,17 @@ in
 
       sharedUserDirMap = lib.mapAttrs' (d: mode: lib.nameValuePair "${home}/${d}" mode) sharedUserDirs;
       sharedUserFileMap = lib.mapAttrs' (f: mode: lib.nameValuePair "${home}/${f}" mode) sharedUserFiles;
+      expectedModes =
+        defaultMode: shared: entries:
+        lib.mapAttrs (path: _: shared.${path} or defaultMode) entries;
     in
     {
       expr = userDirs // userFiles // systemDirs // systemFiles;
       expected =
-        lib.mapAttrs (path: _: sharedUserDirMap.${path} or "0700") userDirs
-        // lib.mapAttrs (path: _: sharedUserFileMap.${path} or "0600") userFiles
-        // lib.mapAttrs (path: _: sharedSystemDirs.${path} or "0700") systemDirs
-        // lib.mapAttrs (path: _: sharedSystemFiles.${path} or "0600") systemFiles;
+        expectedModes "0700" sharedUserDirMap userDirs
+        // expectedModes "0600" sharedUserFileMap userFiles
+        // expectedModes "0700" sharedSystemDirs systemDirs
+        // expectedModes "0600" sharedSystemFiles systemFiles;
     };
 
   samba =
@@ -499,7 +502,7 @@ in
       };
     };
 
-  # systemd StateDirectory 與 ConfigurationDirectory 啟動時會重設目錄權限,覆蓋 preservation 宣告。
+  # systemd StateDirectory 与 ConfigurationDirectory 启动时会重置目录权限，覆盖 preservation 声明。
   state-directory-modes =
     { config, ... }:
     let
@@ -532,26 +535,21 @@ in
         in
         if lib.hasPrefix "0" s then s else "0${s}";
 
+      hasPrivateDir =
+        prefix: value: lib.any (dir: isPrivatePath (normalisePath prefix dir)) (toList value);
+
       stateServices = lib.filterAttrs (
         name: service:
-        let
-          cfg = service.serviceConfig;
-          stateDirectories = toList (cfg.StateDirectory or "");
-        in
         service.enable
         && (
-          lib.any (dir: isPrivatePath (normalisePath "/var/lib" dir)) stateDirectories
+          hasPrivateDir "/var/lib" (service.serviceConfig.StateDirectory or "")
           || ((packagedStateServices ? ${name}) && isPrivatePath packagedStateServices.${name})
         )
       ) config.systemd.services;
 
       configServices = lib.filterAttrs (
         _: service:
-        let
-          cfg = service.serviceConfig;
-          configDirectories = toList (cfg.ConfigurationDirectory or "");
-        in
-        service.enable && lib.any (dir: isPrivatePath (normalisePath "/etc" dir)) configDirectories
+        service.enable && hasPrivateDir "/etc" (service.serviceConfig.ConfigurationDirectory or "")
       ) config.systemd.services;
     in
     {
@@ -569,7 +567,7 @@ in
       };
     };
 
-  # TPM2 無 PIN 主機不得自動登入。
+  # TPM2 无 PIN 主机禁止自动登录。
   tpm2-unlock =
     { config, ... }:
     let

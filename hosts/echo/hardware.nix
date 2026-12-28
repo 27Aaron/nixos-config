@@ -17,7 +17,7 @@
 
   programs.nh.clean.extraArgs = "--keep 3 --keep-since 7d --keep-one";
 
-  # 配合 8 GB eMMC 與 2 GB 記憶體縮小日誌與 core dump 上限。
+  # 配合 8 GB eMMC 与 2 GB 内存缩减日志和 core dump 上限。
   core'.logging = {
     journalMaxUse = "32M";
     journalRuntimeMaxUse = "32M";

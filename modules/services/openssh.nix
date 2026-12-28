@@ -43,12 +43,11 @@ in
 
     environment.enableAllTerminfo = lib.mkDefault true;
 
-    # 持久化整個 /etc/ssh 會遮蔽 NixOS 生成的 sshd_config 與 authorized_keys.d。
+    # 持久化整个 /etc/ssh 会遮蔽 NixOS 生成的 sshd_config 与 authorized_keys.d。
     preservation'.os.files = [
       {
         file = "/etc/ssh/ssh_host_ed25519_key";
         how = "symlink";
-        mode = "0600";
         configureParent = true;
       }
     ];

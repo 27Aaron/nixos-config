@@ -13,11 +13,6 @@ in
   config = lib.mkIf cfg.enable {
     hm'.home.packages = [ pkgs.telegram-desktop ];
 
-    preservation'.user.directories = [
-      {
-        directory = ".local/share/TelegramDesktop";
-        mode = "0700";
-      }
-    ];
+    preservation'.user.directories = [ ".local/share/TelegramDesktop" ];
   };
 }

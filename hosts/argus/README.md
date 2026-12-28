@@ -1,12 +1,12 @@
 # Argus
 
-Proxmox 上的 NixOS 虛擬機，擔任區網 DNS 伺服器：AdGuard Home 在區網監聽 53 埠，過濾廣告後轉送本機 mosdns 做中國／國外分流；國外查詢走 Google 與 Cloudflare DoH（經 OPNsense 分流至 Charon）。DNS 返回真實 IP，OPNsense 依目的 IP 分流，國內直連、國外走 mihomo。
+Proxmox 虚拟机，担任局域网 DNS 服务器：AdGuard Home 在局域网监听 53 端口，过滤广告后转发给本机 mosdns 做国内外分流；国外查询走 Google 与 Cloudflare DoH（经 OPNsense 分流至 Charon）。DNS 返回真实 IP，OPNsense 按目标 IP 分流，国内直连、国外走 mihomo。
 
-## 硬體
+## 硬件
 
-| 元件 | 規格 |
+| 组件 | 规格 |
 |---|---|
-| 平臺 | Proxmox VE 虛擬機（QEMU/KVM） |
-| 記憶體 | 1 GB |
-| 磁碟 | `/dev/sda`（SATA，不加密） |
-| 網路 | `eth0` 靜態 `10.10.10.9/24`（閘道 `10.10.10.1`），IPv6 由上游 DHCPv6 派發 |
+| 平台 | Proxmox VE 虚拟机（QEMU/KVM） |
+| 内存 | 1 GB |
+| 磁盘 | `/dev/sda`（BIOS + EFI，ESP 256M，不加密） |
+| 网络 | `eth0` 静态 `10.10.10.9/24`（网关 `10.10.10.1`），IPv6 由上游 DHCPv6 分配 |

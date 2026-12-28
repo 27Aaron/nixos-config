@@ -8,21 +8,7 @@
 let
   cfg = config.services'.mihomo-lite;
   hardening = lib'.systemdHardening;
-  inherit (import ./common.nix { inherit lib; })
-    testUrl
-    toBlockYaml
-    base
-    mkOptions
-    mkLanFirewall
-    mkService
-    mkSystemdService
-    rejectRuleProviders
-    adRejectRules
-    quicRejectRules
-    directRuleProviders
-    privateRules
-    cnDirectRules
-    ;
+  common = import ./common.nix { inherit lib pkgs; };
 
   foreignDNS = [
     "https://dns.cloudflare.com/dns-query#Proxy"
@@ -30,7 +16,7 @@ let
   ];
 
   mihomoConfig =
-    base {
+    common.base {
       inherit (cfg)
         port
         allowLan
@@ -47,25 +33,29 @@ let
           name = "Proxy";
           type = "select";
           include-all = true;
-          url = testUrl;
+          url = common.testUrl;
           icon = "https://github.com/Koolson/Qure/raw/master/IconSet/Color/Proxy.png";
           proxies = [ "DIRECT" ];
         }
       ];
 
-      rule-providers = rejectRuleProviders // directRuleProviders;
+      rule-providers = common.rejectRuleProviders // common.directRuleProviders;
 
-      rules = privateRules ++ quicRejectRules ++ adRejectRules ++ cnDirectRules ++ [ "MATCH,Proxy" ];
+      rules =
+        common.privateRules
+        ++ common.quicRejectRules
+        ++ common.adRejectRules
+        ++ common.cnDirectRules
+        ++ [ "MATCH,Proxy" ];
     };
 
-  initialConfig = toBlockYaml {
-    inherit pkgs;
+  initialConfig = common.toBlockYaml {
     name = "mihomo-lite-initial.yaml";
     data = mihomoConfig;
     header = ''
-      # 首次部署自動生成,之後以這份檔案為準,直接手動編輯,rebuild 不會覆蓋。
-      # secret 已在首次部署時隨機產生;修改後執行 `systemctl restart mihomo` 生效。
-      # 加節點寫在 proxies: 或 proxy-providers:;Proxy 群組的 include-all 會帶入。
+      # 首次部署自动生成，之后以此文件为准直接手动编辑，rebuild 不会覆盖。
+      # secret 在首次部署时随机生成；修改后执行 `systemctl restart mihomo` 生效。
+      # 新增节点写在 proxies: 或 proxy-providers:，Proxy 分组的 include-all 会自动纳入。
     '';
   };
 in
@@ -81,22 +71,13 @@ in
       '';
     };
   }
-  // mkOptions { seedOnly = true; };
+  // common.mkOptions { seedOnly = true; };
 
   config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = cfg.port != cfg.controllerPort;
-        message = "services'.mihomo-lite.port and controllerPort must differ.";
-      }
-      {
-        assertion = cfg.ipv6 -> config.networking.enableIPv6;
-        message = "services'.mihomo-lite.ipv6 requires networking.enableIPv6.";
-      }
-    ];
+    assertions = common.mkAssertions "services'.mihomo-lite" cfg config.networking.enableIPv6;
 
-    # 以 oneshot 取代 activationScripts:live switch 時 preservation 掛載晚於 activation,會遮蔽已寫入檔案。
-    # 上游透過 LoadCredential 以 root 讀取設定檔再交給 DynamicUser,故 0700/0600 不影響啟動。
+    # 用 oneshot 替代 activationScripts：live switch 时 preservation 挂载晚于 activation，会遮蔽已写文件。
+    # 上游通过 LoadCredential 以 root 读取配置再交给 DynamicUser，0700/0600 不影响启动。
     systemd.services.mihomo-config = {
       description = "Seed the hand-edited mihomo config once";
       requiredBy = [ "mihomo.service" ];
@@ -129,26 +110,20 @@ in
       '';
     };
 
-    # 手動編輯設定檔後可能啟用 TUN,故固定開啟 tunMode 保留 CAP_NET_ADMIN。
-    services.mihomo = mkService {
-      inherit pkgs;
+    # 手动编辑配置后可能开启 TUN，固定启用 tunMode 保留 CAP_NET_ADMIN。
+    services.mihomo = common.mkService {
       configFile = "/etc/mihomo/config.yaml";
       tunMode = true;
     };
 
-    # 手動編輯設定檔後可能啟用 IPv6,故同時依主機 enableIPv6 門控。
-    systemd.services.mihomo = mkSystemdService {
+    # 手动编辑配置后可能开启 IPv6，同时受主机 enableIPv6 门控。
+    systemd.services.mihomo = common.mkSystemdService {
       skipIpv6Check = cfg.ipv6 || config.networking.enableIPv6;
     };
 
-    # 持久化整個目錄以支援編輯器 rename() 原子寫入(單檔 bind mount 會報 EBUSY)。
-    preservation'.os.directories = [
-      {
-        directory = "/etc/mihomo";
-        mode = "0700";
-      }
-    ];
+    # 持久化整个目录以支持编辑器 rename() 原子写入（单文件 bind mount 会报 EBUSY）。
+    preservation'.os.directories = [ "/etc/mihomo" ];
 
-    networking.firewall = mkLanFirewall cfg;
+    networking.firewall = common.mkLanFirewall cfg;
   };
 }

@@ -12,7 +12,7 @@ let
 
   buildConfig =
     lib.optionalAttrs cfg.targetRamdisk.enable {
-      # 指向掛載點內的子目錄:cargo clean 會連同 target-dir 本身一起 rmdir,直指掛載點會失敗。
+      # 指向挂载点内的子目录：cargo clean 会 rmdir 整个 target-dir，直指挂载点会失败。
       target-dir = "${targetMount.where}/target";
     }
     // lib.optionalAttrs cfg.sccache.enable {
@@ -112,7 +112,7 @@ in
         sessionVariables = lib.mkIf cfg.sccache.enable sccacheEnv;
       };
 
-      # systemd --user 不載入 shell profile,同步寫入 environment.d 供編輯器與 rust-analyzer 使用。
+      # systemd --user 不加载 shell profile，同步写入 environment.d 供编辑器与 rust-analyzer 读取。
       systemd.user.sessionVariables = lib.mkIf cfg.sccache.enable sccacheEnv;
     };
 
@@ -120,20 +120,14 @@ in
       enable = lib.mkDefault true;
       mounts.cargo-target = {
         size = lib.mkDefault cfg.targetRamdisk.size;
-        # Cargo 會在 target 目錄內執行 build.rs、proc-macro 與測試二進位,不可掛 noexec。
+        # Cargo 会在 target 目录执行 build.rs、proc-macro 与测试二进制，不能挂 noexec。
         exec = true;
       };
     };
 
     preservation'.user.directories = [
-      {
-        directory = ".cargo";
-        mode = "0700";
-      }
+      ".cargo"
     ]
-    ++ lib.optional cfg.sccache.enable {
-      directory = ".cache/sccache";
-      mode = "0700";
-    };
+    ++ lib.optional cfg.sccache.enable ".cache/sccache";
   };
 }

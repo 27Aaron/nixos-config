@@ -1,12 +1,12 @@
 # Charon
 
-Proxmox 上的 NixOS 虛擬機，以 mihomo TUN 模式接管本機流量，供區網裝置作為閘道或代理伺服器。
+Proxmox 虚拟机，以 mihomo TUN 模式接管本机流量，供局域网设备作为网关或代理服务器。
 
-## 硬體
+## 硬件
 
-| 元件 | 規格 |
+| 组件 | 规格 |
 |---|---|
-| 平臺 | Proxmox VE 虛擬機（QEMU/KVM） |
-| 記憶體 | 1 GB |
-| 磁碟 | `/dev/sda`（BIOS + EFI，不加密） |
-| 網路 | `eth0` 靜態 `192.168.2.1/24`（閘道 `192.168.2.2`），IPv6 由上游 DHCPv6 派發 |
+| 平台 | Proxmox VE 虚拟机（QEMU/KVM） |
+| 内存 | 1 GB |
+| 磁盘 | `/dev/sda`（BIOS + EFI，ESP 256M，不加密） |
+| 网络 | `eth0` 静态 `192.168.2.1/24`（网关 `192.168.2.2`），IPv6 由上游 DHCPv6 分配 |

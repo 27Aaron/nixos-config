@@ -12,11 +12,6 @@ in
   config = lib.mkIf cfg.enable {
     hm'.programs.lazygit.enable = true;
 
-    preservation'.user.directories = [
-      {
-        directory = ".local/state/lazygit";
-        mode = "0700";
-      }
-    ];
+    preservation'.user.directories = [ ".local/state/lazygit" ];
   };
 }

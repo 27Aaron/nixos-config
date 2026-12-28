@@ -16,9 +16,14 @@ in
       services.power-profiles-daemon.enable = true;
     })
 
-    # 依最終服務狀態判斷,上游模組亦可能啟用。
+    # 上游模块也可能启用，按最终状态判断。
     (lib.mkIf config.services.power-profiles-daemon.enable {
-      preservation'.os.directories = [ "/var/lib/power-profiles-daemon" ];
+      preservation'.os.directories = [
+        {
+          directory = "/var/lib/power-profiles-daemon";
+          mode = "0755";
+        }
+      ];
     })
   ];
 }

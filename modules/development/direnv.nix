@@ -16,11 +16,6 @@ in
       config.global.hide_env_diff = true;
     };
 
-    preservation'.user.directories = [
-      {
-        directory = ".local/share/direnv";
-        mode = "0700";
-      }
-    ];
+    preservation'.user.directories = [ ".local/share/direnv" ];
   };
 }

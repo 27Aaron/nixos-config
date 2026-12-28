@@ -21,19 +21,14 @@ in
 
         shellAliases.cc = "claude --permission-mode auto";
 
-        # 預設 ~/.claude.json 以 rename() 寫入(單檔 bind mount 會報 EBUSY),改集中於 ~/.claude。
+        # 默认 ~/.claude.json 用 rename() 写入（单文件 bind mount 会报 EBUSY），集中到 ~/.claude。
         sessionVariables.CLAUDE_CONFIG_DIR = claudeConfigDir;
       };
 
-      # systemd --user 不載入 shell profile,同步寫入 environment.d。
+      # systemd --user 不加载 shell profile，同步写入 environment.d。
       systemd.user.sessionVariables.CLAUDE_CONFIG_DIR = claudeConfigDir;
     };
 
-    preservation'.user.directories = [
-      {
-        directory = ".claude";
-        mode = "0700";
-      }
-    ];
+    preservation'.user.directories = [ ".claude" ];
   };
 }

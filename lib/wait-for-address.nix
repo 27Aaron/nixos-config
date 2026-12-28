@@ -14,7 +14,7 @@ pkgs.writeShellScript "wait-for-address" ''
   esac
   i=0
   while [ "$i" -lt 60 ]; do
-    # 排除 IPv6 DAD 尚未完成的 tentative 位址,否則 bind() 仍會報 EADDRNOTAVAIL。
+    # 排除 IPv6 DAD 未完成的 tentative 地址，否则 bind() 仍报 EADDRNOTAVAIL。
     if [ -n "$(${lib.getExe' pkgs.iproute2 "ip"} -o addr show to "$addr/$prefix" -tentative 2>/dev/null)" ]; then
       exit 0
     fi

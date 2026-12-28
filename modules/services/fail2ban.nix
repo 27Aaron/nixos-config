@@ -27,19 +27,14 @@ in
         rndtime = "10m";
       };
       jails.sshd.settings = {
-        # 預設 normal 模式(publickey=nofail)不計入失敗公鑰探測。
+        # 默认 normal 模式（publickey=nofail）不计入失败公钥探测。
         filter = "sshd[mode=aggressive, publickey=any]";
       };
     };
 
-    # 上游設 0750 會在啟動時覆寫持久化權限。
+    # 上游设 0750，启动时会覆盖持久化权限。
     systemd.services.fail2ban.serviceConfig.StateDirectoryMode = lib.mkForce "0700";
 
-    preservation'.os.directories = [
-      {
-        directory = "/var/lib/fail2ban";
-        mode = "0700";
-      }
-    ];
+    preservation'.os.directories = [ "/var/lib/fail2ban" ];
   };
 }

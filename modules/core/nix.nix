@@ -36,7 +36,7 @@
       enable = lib.mkDefault true;
       flake = lib.mkDefault "${config.user'.home}/.dotfiles";
 
-      # 取代 nix.gc(同時啟用會觸發警告)。
+      # 替代 nix.gc（同时启用会触发警告）。
       clean = {
         enable = lib.mkDefault true;
         extraArgs = lib.mkDefault "--keep 5 --keep-since 14d --keep-one";
@@ -44,14 +44,8 @@
     };
 
     preservation'.user.directories = [
-      {
-        directory = ".dotfiles";
-        mode = "0700";
-      }
-      {
-        directory = ".local/share/nix";
-        mode = "0700";
-      }
+      ".dotfiles"
+      ".local/share/nix"
     ];
   };
 }

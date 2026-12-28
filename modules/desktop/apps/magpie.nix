@@ -23,7 +23,7 @@ in
 
     hm'.home.packages = [ magpie ];
 
-    # 系統匣程式兼任本機閘道,關閉視窗仍須背景常駐。
+    # 托盘程序兼任本地网关，关闭窗口后仍须后台常驻。
     hm'.systemd.user.services.magpie = {
       Unit = {
         Description = "magpie menu bar and local model gateway";
@@ -49,23 +49,11 @@ in
     };
 
     preservation'.user.directories = [
-      {
-        directory = ".config/magpie";
-        mode = "0700";
-      }
-      {
-        directory = ".local/share/magpie";
-        mode = "0700";
-      }
-      # .cache/magpie 含 agents-state.json 與 sessions.json 等狀態,非可拋棄快取。
-      {
-        directory = ".cache/magpie";
-        mode = "0700";
-      }
-      {
-        directory = ".local/state/magpie";
-        mode = "0700";
-      }
+      ".config/magpie"
+      ".local/share/magpie"
+      # 含 agents-state.json 与 sessions.json 等运行状态，非可丢弃缓存。
+      ".cache/magpie"
+      ".local/state/magpie"
     ];
   };
 }

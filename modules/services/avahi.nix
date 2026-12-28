@@ -22,7 +22,7 @@ in
       };
     };
 
-    # 避免早於 resolvconf 啟動時找不到 /etc/resolv.conf 並多觸發一次 SIGHUP。
+    # 避免早于 resolvconf 启动时找不到 /etc/resolv.conf 而多触发一次 SIGHUP。
     systemd.services.avahi-daemon.after = [ "resolvconf.service" ];
   };
 }

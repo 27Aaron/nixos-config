@@ -1,83 +1,83 @@
 # Agent Instructions
 
-本儲存庫以 Nix flake 管理 Proxmox VE 上的 NixOS 虛擬機與實體主機。根目錄為 tmpfs，每次開機清空；僅登記至 [preservation](https://github.com/nix-community/preservation) 的狀態保留在 Btrfs 磁碟區上。設定維持宣告式、可組合，部署前通過求值驗證。
+本仓库以 Nix flake 管理 Proxmox VE 虚拟机与物理机上的 NixOS 配置。根目录为 tmpfs，每次开机清空，仅登记到 [preservation](https://github.com/nix-community/preservation) 的状态保留在 Btrfs 子卷上。所有配置保持声明式与可组合，部署前须通过求值检查。
 
 ## Repository layout
 
-| 路徑 | 內容 |
+| 路径 | 内容 |
 |---|---|
-| [`flake.nix`](flake.nix) | 輸入與輸出 |
-| [`lib/`](lib/) | 模組收集器與共用服務輔助函式 |
-| [`hosts/`](hosts/) | 各主機目錄（自動探索） |
-| [`modules/`](modules/) | 依用途分類的可重用模組 |
-| [`modules/core/`](modules/core/) | 全主機固定啟用的基礎模組（含 shell、Git 等日常 CLI） |
-| [`modules/hardware/`](modules/hardware/)、[`modules/services/`](modules/services/) | 硬體與系統服務模組（可開關） |
-| [`modules/development/`](modules/development/) | 開發工具與 AI agent（可開關） |
-| [`modules/desktop/`](modules/desktop/) | 桌面專用模組（可開關） |
-| [`modules/profiles/`](modules/profiles/) | 以 `lib.mkDefault` 組合的主機角色預設（可開關） |
-| [`tests/`](tests/) | `just check` 執行的 eval 測試 |
-| [`vars/`](vars/) | 共用的非機密值 |
-| [`SECURITY.md`](SECURITY.md) | 安全控制與對應測試、flake 輸入、機密與更新流程 |
-| [`WORKAROUNDS.md`](WORKAROUNDS.md) | 暫時性權宜做法、版本釘選與安全例外 |
+| [`flake.nix`](flake.nix) | flake 输入与输出 |
+| [`lib/`](lib/) | 模块收集器与共享服务辅助函数 |
+| [`hosts/`](hosts/) | 各主机目录（自动发现） |
+| [`modules/`](modules/) | 按用途分类的可复用模块 |
+| [`modules/core/`](modules/core/) | 全主机固定启用的基础模块（含 shell、Git 等日常 CLI） |
+| [`modules/hardware/`](modules/hardware/)、[`modules/services/`](modules/services/) | 硬件与系统服务模块（默认关闭） |
+| [`modules/development/`](modules/development/) | 开发工具与 AI agent（默认关闭） |
+| [`modules/desktop/`](modules/desktop/) | 桌面专用模块（默认关闭） |
+| [`modules/profiles/`](modules/profiles/) | 用 `lib.mkDefault` 组合的主机角色预设（默认关闭） |
+| [`tests/`](tests/) | `just check` 执行的求值测试 |
+| [`vars/`](vars/) | 共享非机密值 |
+| [`SECURITY.md`](SECURITY.md) | 安全控制与对应测试、flake 输入、机密与更新流程 |
+| [`WORKAROUNDS.md`](WORKAROUNDS.md) | 临时方案、版本固定与安全例外 |
 
-`hosts/`、各主機目錄、`modules/` 與 `tests/` 均附 `README.md` 說明放置規則；新增檔案前先閱讀，變更造成過時時同步更新。
+`hosts/`、各主机目录、`modules/` 与 `tests/` 均附 `README.md` 说明放置规则；新增文件前先阅读，变更导致过时时同步更新。
 
 ## Host discovery
 
-每個 `hosts/<name>/default.nix` 自動對應 `nixosConfigurations.<name>`，並以 `hostName` 傳入目錄名稱。`default.nix` 僅放功能開關、時區與 `stateVersion`；單機硬體與網路設定依主題拆至同目錄其他檔案，多機共用設定移至 [`modules/`](modules/)。
+每个 `hosts/<name>/default.nix` 自动对应 `nixosConfigurations.<name>`，并以 `hostName` 传入目录名。`default.nix` 只放功能开关、时区与 `stateVersion`；单机硬件与网络配置按主题拆到同目录其他文件，多机共享配置移至 [`modules/`](modules/)。
 
 ## Module conventions
 
-- 模組由 [`lib/default.nix`](lib/default.nix) 的 `listModules` 自動收集；含 `default.nix` 的子目錄只透過該檔載入。共用輔助函式（如 `systemdHardening`、`mkWaitForAddress`）經 `specialArgs` 以 `lib'` 注入，模組不以相對路徑直接 `import` `lib/`。
-- 模組置於可運作的最通用層級，順序見 [`modules/README.md`](modules/README.md)。
-- 所有模組皆為 NixOS 模組。使用者設定以 `hm'`（`home-manager.users.<使用者>` 別名）與 `user'`（`users.users.<使用者>` 別名）寫在同一檔案，與系統設定及持久化集中管理，不另拆 Home Manager 模組。
-- `core/` 下的模組一律生效，不設 `enable` 選項；其餘模組預設關閉，命名空間與 `enable` 開關比照相鄰模組。
-- 單檔只負責一個程式或主題；過大時改為以 `default.nix` 為入口的目錄。
+- 模块由 [`lib/default.nix`](lib/default.nix) 的 `listModules` 自动收集；含 `default.nix` 的子目录只加载该文件。共享辅助函数（如 `systemdHardening`、`mkWaitForAddress`）通过 `specialArgs` 以 `lib'` 注入，模块不以相对路径直接 `import` `lib/`。
+- 模块放在可工作的最通用层级，顺序见 [`modules/README.md`](modules/README.md)。
+- 所有模块均为 NixOS 模块。用户配置通过 `hm'`（`home-manager.users.<用户>` 别名）与 `user'`（`users.users.<用户>` 别名）写在同文件，与系统配置和持久化集中管理，不另拆 Home Manager 模块。
+- `core/` 下的模块固定生效，不设 `enable` 选项；其余模块默认关闭，命名空间与 `enable` 开关与相邻模块保持一致。
+- 单文件只负责一个程序或主题；体量增大时改为以 `default.nix` 为入口的子目录。
 
 ## Persistence
 
-- 未登記路徑重開機即遺失。狀態在產生它的模組內登記：系統狀態於 `preservation'.os`、家目錄狀態於 `preservation'.user`，由 [`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) 在 `hardware'.persistence.enable` 為真時統一轉送，各模組不必再包 `lib.mkIf config.hardware'.persistence.enable`。
-- `~/.cache` 不整體持久化，僅列出需保留的快取。
-- 含憑證、工作階段、金鑰或歷史紀錄的目錄須設 `mode = "0700"`（preservation 預設為 `0755`，且每次開機重新套用）。
-- 服務可能由上游模組啟用時，依最終狀態決定是否持久化，而非依本模組開關。
-- 先寫暫存檔再以 `rename()` 覆寫的程式（如 logrotate）在單檔 bind mount 上會報 `EBUSY`，改為持久化上層目錄。
-- machine-id 採 bind mount 並抑制 `systemd-machine-id-commit.service`，勿混用 symlink 做法的 commit 覆寫。
+- 未登记路径重启即丢失。状态在产生它的模块内登记：系统状态写入 `preservation'.os`，家目录状态写入 `preservation'.user`，由 [`modules/hardware/persistence.nix`](modules/hardware/persistence.nix) 在 `hardware'.persistence.enable` 为真时统一转发，各模块无需包裹 `lib.mkIf config.hardware'.persistence.enable`。
+- `preservation'` 默认为目录应用 `mode = "0700"`、为文件应用 `mode = "0600"`；仅在明确需要共享权限（如 `0755`、`0644`）时显式声明 `mode`，并同步登记到 `tests/security.nix`。
+- `~/.cache` 不整体持久化，仅列出必须保留的缓存。
+- 服务可能由上游模块启用时，按最终状态决定是否持久化，而非仅看本模块开关。
+- 先写临时文件再 `rename()` 覆盖的程序（如 logrotate）在单文件 bind mount 上会报 `EBUSY`，改为持久化上层目录。
+- `machine-id` 采用 bind mount 并抑制 `systemd-machine-id-commit.service`，不要混用 symlink 方案的 commit 覆盖。
 
 ## Security
 
-- [`SECURITY.md`](SECURITY.md) 記錄安全控制與對應測試、flake 輸入清單、執行期檢查，以及機密、更新與事件處理流程；新增或調整控制或新增輸入時，於同一變更同步更新。本儲存庫公開：僅寫控制機制與檢查方式，不寫個人設定細節或可利用弱點。
-- 憑證與機密置於私人 `nix-secrets` 儲存庫，透過 sops-nix 注入系統。`inputs.secrets` 會複製進全域可讀的 `/nix/store`，求值時僅能讀取加密檔案或非敏感資料。[`vars/`](vars/) 僅放非機密值。
-- 帳號密碼來自 `nix-secrets` 的 `users/hashed-password.yaml`，以 `neededForUsers` 在建立使用者前解密；設定檔絕不放密碼或雜湊。每臺主機均依賴此機制，故為 core 模組。
-- 主機以使用者的 `~/.ssh/id_ed25519` 解密（`sops.age.sshKeyPaths`；NixOS 主機直接讀取 `/persistent` 副本），不另置 age 金鑰檔。更換金鑰流程見 [SECURITY.md（Secrets）](SECURITY.md#secrets)。
-- 勿將使用者加入 `nix.settings.trusted-users`（受信任使用者可關閉簽章檢查、匯入任意 store 路徑，等同免密碼 root）。僅 `@wheel` 可連線至 daemon（`allowed-users`）。
-- root SSH 登入由各主機透過 `services'.openssh.rootLogin` 自行開啟，僅用於遠端部署目標；其餘主機僅接受使用者金鑰再以 `sudo` 提權。root 保留授權金鑰供部署或救援使用。
-- [`core/kernel.nix`](modules/core/kernel.nix) 核心基準使用 `lib.mkDefault`，主機以一般定義覆寫，不用 `mkForce`。兩項刻意不收緊：保留 user namespace（Nix 建置沙箱需要）、關閉 `security.protectKernelImage`（與上游相容）。主機需用 `core'.kernel.blockedModules` 中的模組（如 IPsec VPN）時，直接從該清單移除。
-- 未 follow `nixpkgs` 的輸入各自帶有 nixpkgs，須待上游更新 lock 才取得安全修正；目前無此類輸入。
+- [`SECURITY.md`](SECURITY.md) 记录安全控制与测试、flake 输入、运行时检查，以及机密、更新与事件响应流程；调整安全控制或增删输入时在同一变更中更新。本仓库公开，只写控制机制与验证方法，不泄露个人配置细节或可利用弱点。
+- 凭据与机密存于私有 `nix-secrets` 仓库，通过 sops-nix 注入。`inputs.secrets` 会复制到全局可读的 `/nix/store`，求值时只能读取加密文件或非敏感数据。[`vars/`](vars/) 仅放非机密值。
+- 账号密码来自 `nix-secrets` 的 `users/hashed-password.yaml`，以 `neededForUsers` 在创建用户前解密；配置中绝不出现密码或哈希。每台主机都依赖此机制，因此放在 `core/`。
+- 主机用用户的 `~/.ssh/id_ed25519` 解密（`sops.age.sshKeyPaths`；持久化主机直接读取 `/persistent` 副本），不另放 age 密钥文件。轮换密钥见 [SECURITY.md（Secrets）](SECURITY.md#secrets)。
+- 禁止将普通用户加入 `nix.settings.trusted-users`（受信任用户可关闭签名校验、导入任意 store 路径，等同免密 root）。仅 `@wheel` 可连接 daemon（`allowed-users`）。
+- root SSH 登录由各主机通过 `services'.openssh.rootLogin` 单独开启，仅用于远程部署目标；其余主机只允许普通用户密钥登录后 `sudo` 提权。root 保留授权公钥供部署或救援使用。
+- [`core/kernel.nix`](modules/core/kernel.nix) 内核基线使用 `lib.mkDefault`，主机用普通定义覆盖，不用 `mkForce`。两项刻意不收紧：保留 user namespace（Nix 构建沙箱需要）、关闭 `security.protectKernelImage`（兼容上游）。主机需要 `core'.kernel.blockedModules` 中的模块（如 IPsec VPN）时，直接从列表中移除。
+- 未 follow `nixpkgs` 的输入各自携带 nixpkgs，必须等上游更新 lock 才能获得安全修复；当前无此类输入。
 
 ## Workarounds
 
-所有暫時性權宜做法、版本釘選與已接受的安全例外，均須於引入的同一變更登記至 [`WORKAROUNDS.md`](WORKAROUNDS.md)：取下一個 `WA-NNN` 編號、寫明移除條件，並在程式碼旁註解引用編號。條件達成後一併刪除程式碼與該列，於提交訊息註明編號。nixpkgs 或核心更新後重新檢查相依條目。
+所有临时方案、版本固定与已接受的安全例外，必须在引入的同一变更中登记到 [`WORKAROUNDS.md`](WORKAROUNDS.md)：取下一个 `WA-NNN` 编号、写明移除条件，并在代码旁注释引用编号。条件满足后同步删除代码与对应条目，并在提交信息中注明编号。nixpkgs 或内核更新后复查相关条目。
 
 ## Style and formatting
 
-- 縮排 2 空格、不用 tab、LF 換行、檔尾保留換行、行尾不留空白。
-- 編輯 Nix 檔案後僅對本次修改的檔案執行 `nix fmt`，勿順手格式化無關檔案。
-- `README.md`、Nix 選項 `description`、`.gitignore` 註解與提交訊息用英文；`AGENTS.md`、[`SECURITY.md`](SECURITY.md)、[`WORKAROUNDS.md`](WORKAROUNDS.md)、各目錄 README、`Justfile` 配方說明與 Nix 註解用臺灣繁體中文（設定、檔案、預設、支援）。前三份文件維持英文標題以保留錨點連結。Markdown 內文用全形標點；Nix 註解用半形 `,;:()` 搭配全形 `。、`。
-- 註解只說明「為什麼」（限制、上游怪癖、被否決的方案），不重述程式碼，也不在 Nix 檔案開頭前兩行放註解。
+- 缩进 2 空格，不用 tab，LF 换行，文件末尾保留换行，行尾不留空白。
+- 编辑 Nix 文件后仅对本次修改的文件执行 `nix fmt`，不要格式化无关文件。
+- Nix 选项 `description`、断言消息、systemd 单元描述、`.gitignore` 注释与提交信息用英文；Markdown 文档、`Justfile` 配方说明与 Nix 注释用简体中文（配置、文件、默认、支持）。`AGENTS.md`、[`SECURITY.md`](SECURITY.md)、[`WORKAROUNDS.md`](WORKAROUNDS.md) 保持英文标题以保留锚点链接。Markdown 与 Nix 注释统一使用中文全角标点。
+- 注释只说明“为什么”（上游限制、边界条件、被否决方案），不复述代码，也不在 Nix 文件前两行放注释。
 
 ## Validation
 
 ```bash
 nix fmt
-just check    # fmt --check、deadnix、statix，以及 nix flake check --no-build --all-systems（包含 eval 測試）
-just build    # 建置一臺主機；預設為本機主機名稱，也可以明確指定
+just check    # fmt --check、deadnix、statix 与 nix flake check --no-build --all-systems（含求值测试）
+just build    # 构建一台主机；默认取本机主机名，也可显式指定
 ```
 
-影響範圍小的變更可只求值受影響選項（`nix eval .#nixosConfigurations.<name>.config.<option>`）；改動主機探索、共用模組或 flake 輸入時，須建置每一臺受影響的主機。
+影响范围小的改动可只求值受影响选项（`nix eval .#nixosConfigurations.<name>.config.<option>`）；改动主机发现、共享模块或 flake 输入时，必须构建每一台受影响的主机。
 
-[`tests/`](tests/) 的 eval 測試在每臺主機檢查上述安全規則，並維護對外連接埠、受信任二進位快取與私密持久化路徑清單。刻意更動其中任一項時，於同一變更更新 [`tests/security.nix`](tests/security.nix) 的預期值並說明理由；絕不為了通過檢查而放寬測試（見 [`tests/README.md`](tests/README.md)）。
+[`tests/`](tests/) 的求值测试在每台主机校验上述安全规则，并维护对外端口、受信任二进制缓存与持久化权限白名单。刻意改动其中任一项时，在同一变更中更新 [`tests/security.nix`](tests/security.nix) 的预期值并说明理由；绝不为通过检查而放宽测试（见 [`tests/README.md`](tests/README.md)）。
 
-不應改變系統的重構或純註解變更，須於改動前後記錄 toplevel derivation 並比對：
+不应改变系统行为的重构或纯注释改动，须在改动前后记录 toplevel derivation 并比对：
 
 ```bash
 nix eval --raw .#nixosConfigurations.<name>.config.system.build.toplevel.drvPath
@@ -86,42 +86,42 @@ nix run nixpkgs#nix-diff -- <old.drv> <new.drv>
 
 ## Deployment
 
-部署一律手動，只在明確要求時執行；絕不把 switch 或遠端部署當成驗證的順帶動作。
+部署一律手动，仅在明确要求时执行；绝不把 switch 或远程部署当成验证的顺带动作。
 
 ```bash
-just switch [target]                # 在本機套用主機設定
-just deploy <target> root@<host>    # 遠端部署；目標需要 services'.openssh.rootLogin
+just switch [target]                # 在本机应用主机配置
+just deploy <target> root@<host>    # 远程部署；目标须开启 services'.openssh.rootLogin
 ```
 
-與持久化相關的變更要重開機才生效，重開機之後再相信它們。
+持久化相关变更重启后才生效，验证以重启后为准。
 
 ## Commit messages
 
-使用 Conventional Commit 標題，scope 以路徑為準：
+使用 Conventional Commit 标题，scope 以路径为准：
 
 ```text
 type(scope): description
 ```
 
-- 允許的類型：`feat`、`fix`、`refactor`、`chore`、`WIP`（僅用於暫時性進行中快照）。
-- 標題用小寫英文，結尾不加句點；內文含專有名詞或完整句子時依一般大小寫。
-- 標題含 `type(scope): ` 不超過 50 字元（GitHub 截斷於 72 字元，squash merge 另附 ` (#123)`）。只寫單一變更結果，省略冠詞與贅字，細節放內文。
-- 內文於 72 字元換行。
-- PR 標題會成為 squash merge 提交標題，遵守相同規則。
-- scope 對應變更路徑或元件：單機用 `{host}` 或 `{host}/{service}`，共用模組用領域名（`core`、`hardware`、`services`、`development`、`modules`），flake 層級檔案、[`lib/`](lib/) 與主機探索用 `flake`，文件用 `docs`。
-- 描述變更結果，而非列舉編輯過的檔案。
+- 允许类型：`feat`、`fix`、`refactor`、`chore`、`WIP`（仅用于临时快照）。
+- 标题用小写英文，结尾不加句点；正文含专有名词或完整句子时按常规大小写。
+- 标题含 `type(scope): ` 不超过 50 字符（GitHub 截断于 72 字符，squash merge 会附 ` (#123)`）。只概括单一结果，省去冠词与冗余词，细节放正文。
+- 正文在 72 字符换行。
+- PR 标题会成为 squash merge 提交标题，遵守相同规则。
+- scope 对应变更路径或组件：单机用 `{host}` 或 `{host}/{service}`，共享模块用领域名（`core`、`hardware`、`services`、`development`、`modules`），flake 级文件、[`lib/`](lib/) 与主机发现用 `flake`，文档用 `docs`。
+- 描述变更结果，不列举改过的文件名。
 
 ```text
-refactor(home): bind flake packages by name instead of their package set   # 72 個字元，太長
-refactor(home): bind flake packages directly                               # 44 個字元
+refactor(home): bind flake packages by name instead of their package set   # 72 字符，过长
+refactor(home): bind flake packages directly                               # 44 字符
 ```
 
 ### Flake lock bumps
 
-更新 [`flake.lock`](flake.lock) 時須摘要上游實質變更，不能只提 lock 檔或修訂雜湊。
+更新 [`flake.lock`](flake.lock) 时必须总结上游实质变更，不能只提 lock 文件或提交哈希。
 
-1. 執行 `nix flake update <input>`，自輸出或 `git diff -- flake.lock` 記錄新舊修訂。
-2. 檢視上游該範圍的變更。GitHub 輸入可用 compare API 或 `gh`：
+1. 运行 `nix flake update <input>`，从输出或 `git diff -- flake.lock` 记录新旧提交。
+2. 查看上游该范围的变更。GitHub 输入可用 compare API 或 `gh`：
 
    ```bash
    curl -s https://api.github.com/repos/<owner>/<repo>/compare/<old>...<new>
@@ -129,12 +129,12 @@ refactor(home): bind flake packages directly                               # 44 
    gh api repos/<owner>/<repo>/compare/<old>...<new>
    ```
 
-3. 視為供應鏈事件審查。先對照 [SECURITY.md（Flake inputs）](SECURITY.md#flake-inputs) 確認本儲存庫的實際使用範圍：
-   - 提供 NixOS / Home Manager 模組的輸入（`home-manager`、`disko`、`preservation`、`lanzaboote`、`sops-nix`）：檢視被匯入模組的差異，留意 `nix.settings` 的 substituter、受信任金鑰或受信任使用者、啟用腳本、root 服務、sudo/polkit 規則、放寬擁有者或權限的 `environment.etc` / `home.file`、`lib.mkForce` 覆寫與 IFD。
-   - 套件輸入：確認本儲存庫所用套件的變更與描述相符。
-   - `just check` 會攔截新增的快取與對外連接埠；`just build` 會印出與執行中系統的套件差異。
-4. 內文僅保留實質變更，安全修正須明確標出。
-5. 標題寫出輸入名稱，內文先列修訂範圍再接精簡條列：
+3. 按供应链事件审查。先对照 [SECURITY.md（Flake inputs）](SECURITY.md#flake-inputs) 确认本仓库的实际使用范围：
+   - 提供 NixOS / Home Manager 模块的输入（`home-manager`、`disko`、`preservation`、`lanzaboote`、`sops-nix`）：检查被导入模块的变更，重点关注 `nix.settings` 的 substituter、受信任密钥或受信任用户、激活脚本、root 服务、sudo/polkit 规则、放宽属主或权限的 `environment.etc` / `home.file`、`lib.mkForce` 覆盖以及 IFD。
+   - 软件包输入：确认所用软件包的改动与上游描述一致。
+   - `just check` 会拦截新增的缓存与对外端口；`just build` 会打印与当前系统的软件包差异。
+4. 正文只保留实质变更，安全修复须明确标出。
+5. 标题写明输入名，正文先列提交范围再接精简列表：
 
    ```text
    chore(flake): update home-manager input
@@ -144,6 +144,6 @@ refactor(home): bind flake packages directly                               # 44 
    - summarize another relevant file or commit
    ```
 
-新第三方輸入若有發布版本，釘選至發行標籤或特定提交而非追蹤分支；暫時性釘選須登記於 [`WORKAROUNDS.md`](WORKAROUNDS.md)。
+新第三方输入如有发布版本，固定到发行标签或具体提交而非跟踪分支；临时固定须登记到 [`WORKAROUNDS.md`](WORKAROUNDS.md)。
 
-一次更新多個輸入時使用 `chore(flake): update flake inputs` 並逐一列出，或拆成多個提交。勿寫入上游變更紀錄或本機差異無法佐證的細節。
+一次更新多个输入时使用 `chore(flake): update flake inputs` 并逐项列出，或拆成多个提交。不要写入上游变更记录或本地差异无法佐证的细节。

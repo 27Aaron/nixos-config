@@ -1,8 +1,8 @@
-{ lib }:
+{ lib, pkgs }:
 let
   metaRules = "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo";
 
-  # mrs 規則集必填 behavior(geosite 用 domain,geoip 用 ipcidr),否則啟動失敗。
+  # mrs 规则集必填 behavior（geosite 用 domain，geoip 用 ipcidr），否则启动失败。
   mrsProvider = name: behavior: url: {
     inherit name behavior url;
     type = "http";
@@ -44,11 +44,10 @@ in
 {
   inherit mrsProvider metaRules;
 
-  # 建置期以 yj 轉為區塊式 YAML(無 IFD);quoteSops 為 <SOPS:…> 加引號以防含冒號破壞語法。
-  # secret 值若含引號、反斜線或換行仍會破壞 YAML,因此 sops 內請使用 URL 或 hex 等格式。
+  # 构建期用 yj 转为块级 YAML（无 IFD）；quoteSops 为 <SOPS:…> 加引号，防冒号破坏语法。
+  # secret 若含引号、反斜线或换行仍会破坏 YAML，sops 中应使用 URL 或 hex 等格式。
   toBlockYaml =
     {
-      pkgs,
       name,
       data,
       header ? "",
@@ -91,7 +90,7 @@ in
     private = mrsProvider "private" "domain" "${metaRules}/geosite/private.mrs";
     private_ip = mrsProvider "private_ip" "ipcidr" "${metaRules}/geoip/private.mrs";
   };
-  # 須排在 rejectRules 與服務規則之前,避免內網流量被誤攔。
+  # 须排在拦截与服务规则前，避免内网流量被误拦。
   privateRules = [
     "RULE-SET,private,DIRECT"
     "RULE-SET,private_ip,DIRECT,no-resolve"
@@ -124,14 +123,19 @@ in
       tcp-concurrent = true;
       keep-alive-idle = 30;
       keep-alive-interval = 15;
-      external-controller =
-        if allowLan then
-          if ipv6 then "[::]:${toString controllerPort}" else "0.0.0.0:${toString controllerPort}"
+      external-controller = "${
+        if !allowLan then
+          "127.0.0.1"
+        else if ipv6 then
+          "[::]"
         else
-          "127.0.0.1:${toString controllerPort}";
+          "0.0.0.0"
+      }:${toString controllerPort}";
       inherit secret;
-      profile.store-selected = true;
-      profile.store-fake-ip = tun.enable;
+      profile = {
+        store-selected = true;
+        store-fake-ip = tun.enable;
+      };
 
       tun = lib.optionalAttrs tun.enable {
         enable = true;
@@ -207,7 +211,7 @@ in
           fake-ip-filter = fakeIPFilter;
         }
         // lib.optionalAttrs ipv6 {
-          # 預設 ULA 落在 tunExcludes 的 fc00::/7;改用 RFC 5180 區段避開排除清單。
+          # 默认 ULA 落在 tunExcludes 的 fc00::/7，改用 RFC 5180 网段避开排除列表。
           fake-ip-range6 = "2001:2::/48";
         }
       );
@@ -271,6 +275,17 @@ in
       };
     };
 
+  mkAssertions = optionPath: cfg: enableIPv6: [
+    {
+      assertion = cfg.port != cfg.controllerPort;
+      message = "${optionPath}.port and controllerPort must differ.";
+    }
+    {
+      assertion = cfg.ipv6 -> enableIPv6;
+      message = "${optionPath}.ipv6 requires networking.enableIPv6.";
+    }
+  ];
+
   mkLanFirewall =
     cfg:
     lib.mkIf cfg.allowLan (
@@ -286,10 +301,9 @@ in
         { allowedTCPPorts = ports; }
     );
 
-  # 上游以 DynamicUser 將狀態存於 /var/lib/private/mihomo(已持久化),不另登記 preservation。
+  # 上游以 DynamicUser 将状态存于 /var/lib/private/mihomo（已持久化），不另登记 preservation。
   mkService =
     {
-      pkgs,
       configFile,
       tunMode,
     }:
@@ -308,7 +322,7 @@ in
         Restart = "on-failure";
         RestartSec = 5;
       };
-      # 啟動時若介面尚無全域 IPv6 會停用 IPv6 TUN;見 WA-025。
+      # 启动时接口若尚无全局 IPv6 会停用 IPv6 TUN，见 WA-025。
       environment = lib.optionalAttrs skipIpv6Check {
         SKIP_SYSTEM_IPV6_CHECK = "true";
       };

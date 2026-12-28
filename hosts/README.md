@@ -1,24 +1,24 @@
-# 主機
+# 主机
 
-每臺機器一個目錄，名稱即主機名稱；`hosts/default.nix` 自動探索，新增主機不必改 flake。
+每台机器一个目录，目录名即主机名；`hosts/default.nix` 自动发现，新增主机无需改 flake。
 
 ```text
 hosts/
-└── {host}/    # 一臺 NixOS 主機
+└── {host}/    # 一台 NixOS 主机
 ```
 
-## 主機目錄結構
+## 主机目录结构
 
-- `default.nix`：主機功能開關、時區與 `stateVersion`。
-- 其他 `.nix` 檔：單機硬體與網路設定，依主題拆檔（如 `network.nix`）。
-- `README.md`：硬體規格與韌體備忘。
+- `default.nix`：主机功能开关、时区与 `stateVersion`。
+- 其他 `.nix` 文件：单机硬件与网络配置，按主题拆文件（如 `network.nix`）。
+- `README.md`：硬件规格与固件备忘。
 
-多機共用設定放 `modules/`。
+多机共享配置放 `modules/`。
 
-## 新增主機
+## 新增主机
 
-1. 建立 `hosts/{host}/default.nix` 與 `hosts/{host}/README.md`，更新根目錄 `README.md` 的主機表。
-2. 在私人 `nix-secrets` 的 `.sops.yaml` 加入該主機 SSH 金鑰，執行 `sops updatekeys`。
-3. 在 `tests/security.nix` 的 `openPorts` 登記對外連接埠（見 `tests/README.md`）。
-4. 需遠端部署時開啟 `services'.openssh.rootLogin`（或 `profiles'.server`），再執行 `just deploy {host} root@{addr}`。
-5. 執行 `just check` 與 `just build {host}`，確認測試與建置通過。
+1. 创建 `hosts/{host}/default.nix` 与 `hosts/{host}/README.md`，更新根目录 `README.md` 的主机表。
+2. 在私有 `nix-secrets` 的 `.sops.yaml` 加入该主机 SSH 密钥，运行 `sops updatekeys`。
+3. 在 `tests/security.nix` 的 `openPorts` 登记对外端口（见 `tests/README.md`）。
+4. 需要远程部署时开启 `services'.openssh.rootLogin`（或 `profiles'.server`），再运行 `just deploy {host} root@{addr}`。
+5. 运行 `just check` 与 `just build {host}`，确认测试与构建通过。

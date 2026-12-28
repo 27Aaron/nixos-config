@@ -80,7 +80,7 @@ in
         };
       };
 
-      # file-picker.hidden = false 會一併掃描 .git/,明確排除避免污染檔案選擇器。
+      # file-picker.hidden = false 会一并扫描 .git/，显式排除。
       ignores = [ ".git/" ];
 
       languages = {

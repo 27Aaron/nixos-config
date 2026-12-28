@@ -44,18 +44,9 @@ in
     };
 
     preservation'.user.directories = [
-      {
-        directory = ".config/gh";
-        mode = "0700";
-      }
-      {
-        directory = ".cache/nix";
-        mode = "0700";
-      }
-      {
-        directory = "WorkSpace";
-        mode = "0700";
-      }
+      ".config/gh"
+      ".cache/nix"
+      "WorkSpace"
     ];
   };
 }

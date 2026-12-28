@@ -41,7 +41,7 @@ in
       inherit pkiBundle;
       configurationLimit = lib.mkDefault 5;
       settings = {
-        # 上游繼承 systemd-boot.editor(預設開啟)。
+        # 上游继承 systemd-boot.editor（默认开启）。
         editor = lib.mkDefault false;
         console-mode = lib.mkDefault "max";
       };
@@ -49,11 +49,6 @@ in
 
     environment.systemPackages = [ pkgs.sbctl ];
 
-    preservation'.os.directories = [
-      {
-        directory = pkiBundle;
-        mode = "0700";
-      }
-    ];
+    preservation'.os.directories = [ pkiBundle ];
   };
 }

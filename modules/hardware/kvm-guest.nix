@@ -18,7 +18,7 @@ in
       useNetworkd = lib.mkDefault true;
     };
 
-    # networkd 以 mkDefault(1000)開啟 resolved;用 999 關閉且仍允許主機直接覆寫。
+    # networkd 用 mkDefault（1000）开启 resolved；999 关闭它且主机仍可直接覆盖。
     services.resolved.enable = lib.mkOverride 999 false;
 
     boot = {
@@ -28,12 +28,12 @@ in
         "net.ifnames=0"
       ];
 
-      # 無頭 VM 無音訊與無線硬體;封鎖模組避免載入無用驅動並報無解碼器或缺少 regulatory.db。
+      # 无头虚拟机无音频和无线硬件，封锁驱动避免报无解码器或缺少 regulatory.db。
       blacklistedKernelModules = [
         "snd_hda_intel"
         "cfg80211"
       ];
-      # systemd-networkd 探測 nl80211 會繞過 blacklist 直接 request_module。
+      # systemd-networkd 探测 nl80211 会绕过 blacklist 直接 request_module。
       extraModprobeConfig = ''
         install cfg80211 ${lib.getExe' pkgs.coreutils "false"}
       '';
@@ -42,14 +42,14 @@ in
         compressor = lib.mkDefault "zstd";
         compressorArgs = lib.mkDefault [ "-T0" ];
 
-        # 複製自 profiles/qemu-guest.nix:NixOS 的 imports 無法依 cfg.enable 條件載入。
+        # 复制自 profiles/qemu-guest.nix：NixOS 的 imports 无法按 cfg.enable 条件加载。
         availableKernelModules = [
           "virtio_net"
           "virtio_pci"
           "virtio_blk"
           "virtio_scsi"
         ];
-        # virtio_balloon 供 Proxmox 回報記憶體用量。
+        # virtio_balloon 用于向 Proxmox 上报内存占用。
         kernelModules = [
           "virtio_balloon"
           "virtio_console"

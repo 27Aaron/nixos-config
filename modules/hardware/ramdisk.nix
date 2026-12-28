@@ -64,7 +64,7 @@ let
     what = "tmpfs";
     inherit (mount) where;
     type = "tmpfs";
-    # 同時設核心 mode 與 X-mount.*,避免掛載瞬間退回 tmpfs 預設 1777。
+    # 同时设内核 mode 与 X-mount.*，避免挂载瞬间退回 tmpfs 默认 1777。
     options = lib.concatStringsSep "," (
       [
         "nosuid"
@@ -77,7 +77,7 @@ let
       ]
       ++ lib.optional (!mount.exec) "noexec"
     );
-    # 預設依賴隱含 Before=local-fs.target,會與 tmpfiles、preservation 形成排序環。
+    # 默认依赖隐含 Before=local-fs.target，会与 tmpfiles、preservation 形成排序环。
     unitConfig.DefaultDependencies = false;
     after = [
       "systemd-tmpfiles-setup.service"

@@ -9,7 +9,7 @@ in
 {
   imports = [ inputs.sops-nix.nixosModules.sops ];
 
-  # 須為無密語 ed25519(見 WA-016);持久化主機直讀 /persistent,避免早於 ~/.ssh bind mount。
+  # 须为无口令 ed25519（见 WA-016）；持久化主机直读 /persistent，避免早于 ~/.ssh bind mount。
   sops.age.sshKeyPaths = [
     "${keyPrefix}${config.user'.home}/.ssh/id_ed25519"
   ];

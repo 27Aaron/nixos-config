@@ -17,8 +17,7 @@ in
       systemd.enable = true;
     };
 
-    # 設定由 Noctalia 介面管理,只有 GTK 亮暗 templates 由 Nix 宣告;UI 的 settings.toml 優先,
-    # 介面改過的 templates 會蓋過此檔。
+    # 主配置由 Noctalia UI 管理，此处仅声明 GTK 明暗 templates；UI 的 settings.toml 优先，界面改动会覆盖此文件。
     hm'.xdg.configFile."noctalia/templates.toml" = lib.mkIf config.desktop'.theme.enable {
       text = ''
         [theme]
@@ -31,22 +30,10 @@ in
     };
 
     preservation'.user.directories = [
-      {
-        directory = ".config/noctalia";
-        mode = "0700";
-      }
-      {
-        directory = ".local/state/noctalia";
-        mode = "0700";
-      }
-      {
-        directory = ".local/share/noctalia";
-        mode = "0700";
-      }
-      {
-        directory = ".cache/noctalia";
-        mode = "0700";
-      }
+      ".config/noctalia"
+      ".local/state/noctalia"
+      ".local/share/noctalia"
+      ".cache/noctalia"
     ];
   };
 }

@@ -14,9 +14,14 @@ in
       services.fwupd.enable = true;
     })
 
-    # 依最終服務狀態判斷,上游模組亦可能啟用。
+    # 上游模块也可能启用，按最终状态判断。
     (lib.mkIf config.services.fwupd.enable {
-      preservation'.os.directories = [ "/var/lib/fwupd" ];
+      preservation'.os.directories = [
+        {
+          directory = "/var/lib/fwupd";
+          mode = "0755";
+        }
+      ];
     })
   ];
 }

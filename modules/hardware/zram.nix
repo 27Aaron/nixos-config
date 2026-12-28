@@ -26,13 +26,13 @@ in
 
   config = lib.mkIf cfg.enable {
     boot = {
-      # 停用 zswap 以免攔截 zram swap。
+      # 禁用 zswap，避免拦截 zram swap。
       kernelParams = [ "zswap.enabled=0" ];
 
-      # 調優配方(Pop!_OS 同款):
+      # 调优参数（Pop!_OS 同款）：
       #   https://wiki.archlinux.org/title/Zram#Optimizing_swap_on_zram
       #   https://github.com/pop-os/default-settings/pull/163
-      # 上游硬體模組可能以 mkDefault(1000)設值;999 蓋過它且主機仍可直接覆寫。
+      # 上游硬件模块可能用 mkDefault（1000）设值；999 覆盖它且主机仍可直接覆盖。
       kernel.sysctl = lib.mapAttrs (_: lib.mkOverride 999) {
         "vm.swappiness" = 180;
         "vm.page-cluster" = 0;

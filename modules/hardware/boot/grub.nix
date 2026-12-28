@@ -30,10 +30,10 @@ in
 
     boot.loader = {
       timeout = lib.mkDefault 2;
-      # GRUB 編輯器刻意不鎖定:VM 控制台權限即邊界;見 WA-026。
+      # 刻意不锁定 GRUB 编辑器：虚拟机控制台权限即边界，见 WA-026。
       grub = {
         enable = true;
-        # 以 mkDefault 設 devices,讓 disko 的 BIOS 分割區乾淨覆寫而不混入 nodev。
+        # 用 mkDefault 设 devices，让 disko 的 BIOS 分区干净覆盖而不混入 nodev。
         devices = lib.mkDefault [ "nodev" ];
         efiSupport = true;
         efiInstallAsRemovable = true;

@@ -82,9 +82,12 @@ in
       };
     };
 
-    # 系統字型快取在 store,保留使用者快取避免重開機重建。
+    # 系统字体缓存在 store，保留用户缓存避免重启后重建。
     preservation'.user.directories = [
-      ".cache/fontconfig"
+      {
+        directory = ".cache/fontconfig";
+        mode = "0755";
+      }
     ];
   };
 }

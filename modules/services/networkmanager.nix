@@ -23,18 +23,12 @@ in
 
     user'.extraGroups = [ "networkmanager" ];
 
-    # 上游設為 0755,服務啟動時會重設目錄,須維持持久化宣告的 0700。
+    # 上游设 0755，启动时会重置目录权限。
     systemd.services.NetworkManager.serviceConfig.StateDirectoryMode = lib.mkForce "0700";
 
     preservation'.os.directories = [
-      {
-        directory = "/etc/NetworkManager/system-connections";
-        mode = "0700";
-      }
-      {
-        directory = "/var/lib/NetworkManager";
-        mode = "0700";
-      }
+      "/etc/NetworkManager/system-connections"
+      "/var/lib/NetworkManager"
     ];
   };
 }

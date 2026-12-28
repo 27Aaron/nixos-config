@@ -16,16 +16,11 @@ in
       hardware.bluetooth.enable = true;
     })
 
-    # 依最終服務狀態判斷,上游模組亦可能啟用。
+    # 上游模块也可能启用，按最终状态判断。
     (lib.mkIf config.hardware.bluetooth.enable {
-      preservation'.os.directories = [
-        {
-          directory = "/var/lib/bluetooth";
-          mode = "0700";
-        }
-      ];
+      preservation'.os.directories = [ "/var/lib/bluetooth" ];
 
-      # 避免上游或套件 unit 以 0755 重設持久化目錄。
+      # 防止上游或软件包 unit 以 0755 重置持久化目录。
       systemd.services.bluetooth.serviceConfig.StateDirectoryMode = lib.mkForce "0700";
     })
   ];

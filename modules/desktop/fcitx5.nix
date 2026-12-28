@@ -8,9 +8,8 @@ let
   cfg = config.desktop'.fcitx5;
   fonts = config.desktop'.fonts;
 
-  # 直接把 default.yaml 與預編譯產物包進 rimeDataPkgs:避免 hm'.xdg.dataFile
-  # 與 preservation 掛載競態,也避免 /nix/store 固定 mtime 導致持久化 build/
-  # 在日後更新 rime-ice 或方案設定時不會自動重編。
+  # 将 default.yaml 与预编译产物打进 rimeDataPkgs：避开 hm'.xdg.dataFile 与 preservation 的挂载竞态，
+  # 也避免 /nix/store 固定 mtime 导致持久化 build/ 在更新 rime-ice 或方案后不自动重编。
   rimeDefault = pkgs.writeTextDir "share/rime-data/default.yaml" ''
     __include: rime_ice_suggestion:/
     schema_list:
@@ -87,13 +86,8 @@ in
       };
     };
 
-    # 只持久化資料目錄(Rime 詞庫)。Nix 宣告的設定位於
-    # /etc/xdg/fcitx5;持久化 .config/fcitx5 會讓 UI 寫回的值長期蓋過宣告。
-    preservation'.user.directories = [
-      {
-        directory = ".local/share/fcitx5";
-        mode = "0700";
-      }
-    ];
+    # 只持久化数据目录（Rime 词库）；Nix 声明的配置在 /etc/xdg/fcitx5，
+    # 持久化 .config/fcitx5 会让 UI 写回的值长期覆盖声明。
+    preservation'.user.directories = [ ".local/share/fcitx5" ];
   };
 }

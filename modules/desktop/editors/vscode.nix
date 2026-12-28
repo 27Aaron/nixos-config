@@ -7,8 +7,8 @@
 let
   cfg = config.desktop'.vscode;
 
-  # Electron 依 XDG_CURRENT_DESKTOP 偵測鑰匙圈,Niri 不在預設清單內須明指 libsecret。
-  # NIXOS_OZONE_WL=1 時 nixpkgs 的 wrapper 已會附加 Wayland IME 旗標,避免重複傳入。
+  # Electron 按 XDG_CURRENT_DESKTOP 探测密钥环，Niri 不在默认列表内须显式指定 libsecret。
+  # NIXOS_OZONE_WL=1 时 nixpkgs wrapper 已附加 Wayland IME 参数，避免重复传入。
   needsWaylandImeFlags =
     config.desktop'.fcitx5.enable && (config.environment.sessionVariables.NIXOS_OZONE_WL or "") != "1";
 
@@ -36,7 +36,7 @@ in
         enableExtensionUpdateCheck = false;
 
         userSettings = {
-          # mutableUserSettings 合併不刪既有鍵,明寫 true 確保 activation 覆蓋 UI 關閉。
+          # mutableUserSettings 合并时不删已有键，显式写 true 确保激活时覆盖 UI 关闭。
           "security.workspace.trust.enabled" = true;
           "extensions.autoUpdate" = false;
           "telemetry.telemetryLevel" = "off";
@@ -55,18 +55,9 @@ in
     };
 
     preservation'.user.directories = [
-      {
-        directory = ".config/Code";
-        mode = "0700";
-      }
-      {
-        directory = ".vscode";
-        mode = "0700";
-      }
-      {
-        directory = ".vscode-shared";
-        mode = "0700";
-      }
+      ".config/Code"
+      ".vscode"
+      ".vscode-shared"
     ];
   };
 }

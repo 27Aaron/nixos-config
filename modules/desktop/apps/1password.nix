@@ -17,11 +17,6 @@ in
       polkitPolicyOwners = [ config.user'.name ];
     };
 
-    preservation'.user.directories = [
-      {
-        directory = ".config/1Password";
-        mode = "0700";
-      }
-    ];
+    preservation'.user.directories = [ ".config/1Password" ];
   };
 }

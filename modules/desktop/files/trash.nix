@@ -24,15 +24,14 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ pkgs.trash-cli ];
 
-    # 僅在互動式 shell 將 rm 導向回收桶,不影響腳本;須永久刪除時用 command rm。
+    # 仅在交互式 shell 将 rm 导向回收站，不影响脚本；永久删除用 command rm。
     hm'.home.shellAliases.rm = "trash-put";
 
-    # 家目錄回收桶在 tmpfs 上會隨重開機清空,但持久目錄的 .Trash-$uid 會持續累積且
-    # 不顯示於檔案總管,故定期清理。
+    # 家目录回收站在 tmpfs 上随重启清空，但持久目录的 .Trash-$uid 会持续累积且文件管理器不显示，须定期清理。
     systemd.services.trash-empty = {
       description = "Purge trash items older than ${toString cfg.retentionDays} days";
 
-      # .Trash-$uid 位於 preservation bind mount 內(不排在 local-fs.target 之後),須同時等待兩者。
+      # .Trash-$uid 位于 preservation bind mount 内（不排在 local-fs.target 后），需同时等待两者。
       after = [
         "local-fs.target"
       ]
@@ -47,8 +46,7 @@ in
           "XDG_DATA_HOME=${home}/.local/share"
         ];
 
-        # trash-cli 會掃描各掛載點的 .Trash-$uid,需要 /proc/mounts 與使用者
-        # 資料(含持久化卷)的寫入權限;它不需要模組、裝置或網路。
+        # trash-cli 会扫描各挂载点的 .Trash-$uid，需要 /proc/mounts 与用户数据（含持久卷）写权限。
         PrivateNetwork = true;
         ProtectHome = false;
         ProcSubset = "all";
@@ -67,7 +65,7 @@ in
 
       timerConfig = {
         OnCalendar = "daily";
-        # 分散執行時間,避免同時喚醒磁碟。
+        # 分散触发时间，避免集中唤醒磁盘。
         RandomizedDelaySec = "15min";
         Persistent = true;
       };

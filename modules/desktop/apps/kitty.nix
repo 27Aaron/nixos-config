@@ -15,10 +15,10 @@ in
     hm'.programs.kitty = {
       enable = true;
 
-      # Kitty 沒有亮暗跟隨機制;Noctalia 目前只啟用 GTK template,故固定深色。
+      # Kitty 无明暗跟随机制，且 Noctalia 仅启用 GTK template，固定用深色。
       themeFile = if theme.enable then "Catppuccin-${theme.flavorTitle}" else "Catppuccin-Macchiato";
 
-      # 字型由 desktop'.fonts 安裝,這裡只指定家族名。
+      # 字体包由 desktop'.fonts 安装，此处只指定字体族名。
       font = lib.mkIf fonts.enable {
         name = fonts.mono;
         inherit (fonts) size;

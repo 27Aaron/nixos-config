@@ -1,12 +1,12 @@
 # Hydra
 
-Proxmox 上的 NixOS 虛擬機，作為家用實驗室主機：magpie 提供 AI 閘道與網頁介面，mihomo-lite 提供代理。
+Proxmox 虚拟机，家用实验室主机：magpie 提供 AI 网关与网页端，mihomo-lite 提供代理。
 
-## 硬體
+## 硬件
 
-| 元件 | 規格 |
+| 组件 | 规格 |
 |---|---|
-| 平臺 | Proxmox VE 虛擬機（QEMU/KVM） |
-| 記憶體 | 1 GB |
-| 磁碟 | `/dev/sda`（不加密，ESP 256M） |
-| 網路 | `eth0` 靜態 `10.10.10.254/24`（閘道 `10.10.10.1`），不啟用 IPv6，名稱伺服器為 `10.10.10.1` |
+| 平台 | Proxmox VE 虚拟机（QEMU/KVM） |
+| 内存 | 1 GB |
+| 磁盘 | `/dev/sda`（BIOS + EFI，ESP 256M，不加密） |
+| 网络 | `eth0` 静态 `10.10.10.254/24`（网关 `10.10.10.1`），关闭 IPv6，DNS 为 `10.10.10.1` |

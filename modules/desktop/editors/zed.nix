@@ -34,13 +34,13 @@ in
         base_keymap = "Zed";
         hour_format = "hour24";
 
-        # 須明寫 false:HM 合併 userSettings 不刪既有鍵,避免 UI 曾開啟後持續生效。
+        # 显式写 false：HM 合并 userSettings 不删已有键，防止 UI 曾开启后持续生效。
         session.trust_all_worktrees = false;
 
         buffer_font_size = 14;
         cursor_blink = false;
 
-        # 覆蓋 Zed 1.24 起對調的預設面板位置。
+        # 覆盖 Zed 1.24 起对调的默认面板位置。
         project_panel.dock = "left";
         git_panel.dock = "left";
         agent = {
@@ -59,7 +59,7 @@ in
 
         load_direnv = "shell_hook";
 
-        # 優先使用 PATH 上的語言伺服器,Zed 自行下載的二進位在 NixOS 上通常無法執行。
+        # 优先用 PATH 中的语言服务器，Zed 自下载的二进制在 NixOS 上通常无法运行。
         lsp =
           lib.genAttrs
             [
@@ -76,7 +76,7 @@ in
           // {
             rust-analyzer = {
               binary.path_lookup = true;
-              # 獨立 target 子目錄,避免與終端 cargo 搶佔建置目錄檔案鎖。
+              # 独立 target 子目录，避免与终端 cargo 争抢构建目录文件锁。
               initialization_options.cargo.targetDir = true;
             };
           };
@@ -88,25 +88,26 @@ in
           ];
           formatter.external = {
             command = "nixfmt";
-            # 從 stdin 讀取須明確傳入 '-'。
+            # 从 stdin 读取须显式传入 '-'。
             arguments = [ "-" ];
           };
           format_on_save = "on";
           tab_size = 2;
         };
       }
-      // lib.optionalAttrs theme.enable {
-        theme = {
-          mode = "system";
-          dark = "Catppuccin ${theme.flavorTitle}";
-          light = "Catppuccin ${theme.lightFlavorTitle}";
-        };
-        icon_theme = {
-          mode = "system";
-          dark = "Catppuccin ${theme.flavorTitle}";
-          light = "Catppuccin ${theme.lightFlavorTitle}";
-        };
-      }
+      // lib.optionalAttrs theme.enable (
+        let
+          catppuccin = {
+            mode = "system";
+            dark = "Catppuccin ${theme.flavorTitle}";
+            light = "Catppuccin ${theme.lightFlavorTitle}";
+          };
+        in
+        {
+          theme = catppuccin;
+          icon_theme = catppuccin;
+        }
+      )
       // lib.optionalAttrs fonts.enable {
         ui_font_family = fonts.ui;
         agent_ui_font_family = fonts.ui;
@@ -115,14 +116,8 @@ in
     };
 
     preservation'.user.directories = [
-      {
-        directory = ".config/zed";
-        mode = "0700";
-      }
-      {
-        directory = ".local/share/zed";
-        mode = "0700";
-      }
+      ".config/zed"
+      ".local/share/zed"
     ];
   };
 }

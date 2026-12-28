@@ -1,70 +1,70 @@
 # Security
 
-本文件記錄安全控制與對應檢查、受信任的 flake 輸入，以及機密與更新作業流程。設定檔中的控制須經[執行期檢查](#runtime-checks)確認實際生效；已接受的例外見 [WORKAROUNDS.md](WORKAROUNDS.md#security-exceptions)。
+本文件记录安全控制与对应检查、受信任 flake 输入，以及机密、Secure Boot 与更新流程。配置中的控制须经[运行时检查](#runtime-checks)确认实际生效；已接受的例外见 [WORKAROUNDS.md](WORKAROUNDS.md#security-exceptions)。
 
 ## Controls and how they are checked
 
-每次 `just check` 皆對所有主機執行 [`tests/`](tests/README.md) 中 [`security.nix`](tests/security.nix) 的全部 eval 案例，控制退化即失敗。
+每次 `just check` 都会对所有主机执行 [`tests/security.nix`](tests/security.nix) 中的全部求值用例，任一控制退化即失败。
 
-| 控制 | 位置 | 測試 |
+| 控制 | 位置 | 测试 |
 |---|---|---|
-| Nix 受信任使用者僅限 `root`，daemon 只限 `@wheel`，必須有簽章 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-trust`、`daemon-access` |
-| 受信任 substituter 與金鑰的清單（僅限官方 `cache.nixos.org`） | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-caches` |
-| sshd：只接受金鑰，除非 `services'.openssh.rootLogin` 否則不允許 root 登入，不允許 X11 轉送 | [`modules/services/openssh.nix`](modules/services/openssh.nix) | `ssh` |
-| 啟用 SSH 的主機預設以 fail2ban 封禁 SSH 失敗（含公鑰探測與 preauth 濫用），jail 監看實際 sshd 埠；封禁紀錄以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/services/openssh.nix`](modules/services/openssh.nix) | `ssh-bruteforce`、`private-state` |
-| 各主機防火牆對外連接埠、`extraInputRules` / `extraForwardRules` 與自訂 `nftables.tables` 的清單 | 開啟連接埠的服務 | `firewall` |
-| mDNS 只發布主機名稱，不允許使用者程序自行發布服務 | [`modules/services/avahi.nix`](modules/services/avahi.nix) | `mdns` |
-| 設定裡沒有密碼或雜湊；密碼在建立使用者之前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |
-| sops 只用使用者的 SSH 金鑰解密，沒有金鑰檔 | [`modules/core/sops.nix`](modules/core/sops.nix) | `sops-key` |
-| 每臺主機僅啟用一個開機載入程式（`systemd-boot`、`lanzaboote`、`grub` 或 `generic-extlinux-compatible`）；systemd-boot 與 lanzaboote 編輯器關閉（GRUB 例外見 WA-026），帳號不可變 | [`modules/hardware/boot/`](modules/hardware/boot/)、[`users.nix`](modules/core/users.nix) | `boot-and-accounts`、`bootloader` |
-| lanzaboote Secure Boot 金鑰（`/var/lib/sbctl`）以 `0700` 持久化 | [`modules/hardware/boot/lanzaboote.nix`](modules/hardware/boot/lanzaboote.nix) | `private-state` |
-| TPM2 磁碟解鎖只用於 Secure Boot 主機，綁定 PCR 7，且不得自動登入 | [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 模組 assertion、`tpm2-unlock` |
-| 核心 sysctl 基準（含停用 `kexec_load` 與 ICMP redirects）、KSPP 開機參數、禁止載入的模組、保留 user namespace | [`modules/core/kernel.nix`](modules/core/kernel.nix) | `kernel` |
-| 禁止以 shell 別名略過 AI 代理的權限提示 | [`modules/development/claude-code.nix`](modules/development/claude-code.nix) | `agent-trust` |
-| magpie 的環境金鑰由 sops 以 `0400` 解密；網頁介面只用非特權埠，對外 80 埠由 nftables redirect 轉入 | [`modules/services/magpie.nix`](modules/services/magpie.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
-| Samba 僅啟用 smbd（關閉 nmbd 與 winbindd），強制 SMB3 與傳輸加密、禁止訪客與 root 登入，僅開 TCP 445；狀態目錄以 `0700` 持久化 | [`modules/services/samba.nix`](modules/services/samba.nix) | `firewall`、`private-state`、`samba` |
-| 所有持久化路徑預設皆須以 `0700`／`0600` 建立（僅測試清單中明確登記的共用目錄與檔案除外），且服務的 systemd `StateDirectoryMode`／`ConfigurationDirectoryMode` 不會在啟動時放寬 | 各模組的 `preservation'` 項目與 `systemd.services.*.serviceConfig.{State,Configuration}DirectoryMode` | `private-state`、`state-directory-modes` |
+| Nix 受信任用户仅限 `root`，daemon 仅限 `@wheel`，强制签名校验 | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-trust`、`daemon-access` |
+| 受信任 substituter 与公钥清单（仅官方 `cache.nixos.org`） | [`modules/core/nix.nix`](modules/core/nix.nix) | `nix-caches` |
+| sshd 仅接受密钥认证，除非开启 `services'.openssh.rootLogin` 否则禁止 root 登录，关闭 X11 转发 | [`modules/services/openssh.nix`](modules/services/openssh.nix) | `ssh` |
+| 启用 SSH 的主机默认由 fail2ban 封禁 SSH 爆破（含公钥探测与 preauth 滥用），jail 监听实际 sshd 端口，状态目录以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/services/openssh.nix`](modules/services/openssh.nix) | `ssh-bruteforce`、`private-state` |
+| 各主机防火墙开放端口、`extraInputRules` / `extraForwardRules` 与自定义 `nftables.tables` 清单 | 开放端口的服务 | `firewall` |
+| mDNS 仅发布主机名，禁止用户进程自行发布服务 | [`modules/services/avahi.nix`](modules/services/avahi.nix) | `mdns` |
+| 配置中不含密码或哈希，密码在创建用户前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |
+| sops 仅使用用户 SSH 密钥解密，不设独立密钥文件 | [`modules/core/sops.nix`](modules/core/sops.nix) | `sops-key` |
+| 每台主机只启用一个引导程序（`systemd-boot`、`lanzaboote`、`grub` 或 `generic-extlinux-compatible`）；systemd-boot 与 lanzaboote 关闭编辑器（GRUB 例外见 WA-026），账号不可变 | [`modules/hardware/boot/`](modules/hardware/boot/)、[`users.nix`](modules/core/users.nix) | `boot-and-accounts`、`bootloader` |
+| lanzaboote Secure Boot 密钥（`/var/lib/sbctl`）以 `0700` 持久化 | [`modules/hardware/boot/lanzaboote.nix`](modules/hardware/boot/lanzaboote.nix) | `private-state` |
+| TPM2 磁盘解锁仅用于 Secure Boot 主机，绑定 PCR 7，禁止自动登录 | [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 模块 assertion、`tpm2-unlock` |
+| 内核 sysctl 基线（含禁用 `kexec_load` 与 ICMP redirects）、KSPP 启动参数、禁用内核模块、保留 user namespace | [`modules/core/kernel.nix`](modules/core/kernel.nix) | `kernel` |
+| 禁止通过 shell 别名绕过 AI 代理权限提示 | [`modules/development/claude-code.nix`](modules/development/claude-code.nix) | `agent-trust` |
+| magpie 环境密钥由 sops 以 `0400` 解密；网页端仅用非特权端口，对外 80 端口通过 nftables 转发 | [`modules/services/magpie.nix`](modules/services/magpie.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
+| Samba 仅启用 smbd（关闭 nmbd 与 winbindd），强制 SMB3 与传输加密，禁止访客与 root 登录，仅开放 TCP 445，状态目录以 `0700` 持久化 | [`modules/services/samba.nix`](modules/services/samba.nix) | `firewall`、`private-state`、`samba` |
+| 所有持久化路径默认以 `0700`/`0600` 创建（白名单中的共享目录与文件除外），且服务的 systemd `StateDirectoryMode`/`ConfigurationDirectoryMode` 不会在启动时放宽权限 | 各模块的 `preservation'` 条目与 `systemd.services.*.serviceConfig.{State,Configuration}DirectoryMode` | `private-state`、`state-directory-modes` |
 
 ### Runtime checks
 
-更動安全設定並 switch 或重開機後，執行以下驗證：
+改动安全配置并 switch 或重启后，执行以下验证：
 
 ```bash
 nix config show trusted-users                      # root
 nix config show allowed-users                      # @wheel
-sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication) '   # no / no（開啟 rootLogin 的主機為 prohibit-password / no）
-sudo fail2ban-client status sshd                     # 啟用 SSH 的主機：jail 已啟用且監看 233 埠
-sudo nft list chain inet nixos-fw input-allow      # 只有預期的連接埠
-sudo nft list table inet magpie-web    # hydra：tcp/80 轉至 3430（prerouting redirect 與 output dnat）
-systemctl --failed                                 # 沒有失敗的單元
-systemctl show trash-empty -p NoNewPrivileges -p PrivateDevices -p ProtectSystem  # true true strict
-# TPM2 無 PIN 主機：確認 Noctalia 的 [lockscreen].lock_before_suspend 仍為開啟
-bootctl status | grep 'Secure Boot'                # Secure Boot 主機：enabled (user)
-sudo sbctl verify                                  # Secure Boot 主機：每個 stub 都已簽章
+sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication) '   # no / no（开启 rootLogin 的主机为 prohibit-password / no）
+sudo fail2ban-client status sshd                     # 启用 SSH 的主机：jail 已启用且监听 233 端口
+sudo nft list chain inet nixos-fw input-allow      # 仅有预期端口
+sudo nft list table inet magpie-web                # hydra：tcp/80 转发至 3430（prerouting redirect 与 output dnat）
+systemctl --failed                                 # 无失败单元
+systemctl show trash-empty -p NoNewPrivileges -p PrivateDevices -p ProtectSystem  # 启用 desktop'.trash 的主机：true true strict
+# TPM2 无 PIN 桌面主机：确认 Noctalia 的 [lockscreen].lock_before_suspend 为开启状态
+bootctl status | grep 'Secure Boot'                # Secure Boot 主机：enabled (user)
+sudo sbctl verify                                  # Secure Boot 主机：每个 stub 均已签名
 ```
 
 ## Flake inputs
 
-下列輸入皆能影響系統執行內容，提供系統模組的輸入於啟用時以 root 執行。更新時依 [AGENTS.md（Flake lock bumps）](AGENTS.md#flake-lock-bumps) 審查。
+以下输入都会影响系统执行内容，其中提供系统模块的输入在激活阶段以 root 运行。更新时按 [AGENTS.md（Flake lock bumps）](AGENTS.md#flake-lock-bumps) 审查。
 
-| 輸入 | 提供 | 追蹤 |
+| 输入 | 提供 | 跟踪方式 |
 |---|---|---|
-| `nixpkgs` | 系統核心與套件集 | `nixos-unstable` |
-| `home-manager` | 使用者環境 | 預設分支 |
-| `disko` | NixOS 檔案系統 | 預設分支 |
-| `preservation` | NixOS 持久化 | 預設分支 |
-| `lanzaboote` | Secure Boot 開機載入程式與簽章工具 | 發行標籤 |
-| `sops-nix` | 機密解密 | 預設分支 |
-| `llm-agents` | 程式碼代理套件 | 預設分支 |
-| `magpie` | 官方發行的 magpie 二進位 | 預設分支 |
-| `nixos-phicomm-n1` | Phicomm N1 硬體模組與無線韌體 | 發行標籤 |
-| `secrets` | 自維儲存庫 | 預設分支 |
+| `nixpkgs` | 系统核心与软件包集 | `nixos-unstable` |
+| `home-manager` | 用户环境 | 默认分支 |
+| `disko` | NixOS 分区与文件系统 | 默认分支 |
+| `preservation` | NixOS 状态持久化 | 默认分支 |
+| `lanzaboote` | Secure Boot 引导程序与签名工具 | 发行标签 |
+| `sops-nix` | 机密解密 | 默认分支 |
+| `llm-agents` | AI 编程代理软件包 | 默认分支 |
+| `magpie` | 官方发布的 magpie 二进制 | 默认分支 |
+| `nixos-phicomm-n1` | 斐讯 N1 硬件模块与无线固件 | 发行标签 |
+| `secrets` | 私有配置仓库 | 默认分支 |
 
 ## Secrets
 
-機密放在私人的 nix-secrets 儲存庫，由 sops-nix 在啟用時以各主機的 `~/.ssh/id_ed25519`（ed25519，無密語）解密。
+机密存于私有 `nix-secrets` 仓库，由 sops-nix 在激活时用各主机的 `~/.ssh/id_ed25519`（ed25519，无口令）解密。
 
-不用 root 編輯機密：
+非 root 编辑机密：
 
 ```fish
 set -x SOPS_AGE_KEY (ssh-to-age -private-key -i ~/.ssh/id_ed25519)
@@ -72,48 +72,48 @@ sops users/hashed-password.yaml
 set -e SOPS_AGE_KEY
 ```
 
-更換主機的金鑰：
+轮换主机密钥：
 
-1. 以另一個名稱產生新金鑰，並用 `ssh-to-age < new.pub` 印出它的收件人。
-2. 在 nix-secrets 裡替換 `.sops.yaml` 中該主機的收件人，並用仍能解密的金鑰對每個檔案執行 `sops updatekeys`。
-3. 更新這裡的 `secrets` 輸入，再把新金鑰移到 `~/.ssh/id_ed25519` 並 switch。
+1. 用临时文件名生成新密钥，运行 `ssh-to-age < new.pub` 获取收件人。
+2. 在 `nix-secrets` 的 `.sops.yaml` 中替换该主机的收件人，并用仍能解密的密钥对每个文件执行 `sops updatekeys`。
+3. 更新本仓库的 `secrets` 输入，再把新密钥移至 `~/.ssh/id_ed25519` 并执行 switch。
 
 ## Secure Boot
 
-啟用 `hardware'.lanzaboote` 的主機以 systemd-boot stub 開機，由自產金鑰（`/var/lib/sbctl`，`0700` 持久化）簽章。金鑰登記到韌體前，每一步皆可切回 `hardware'.systemd-boot` 復原。
+启用 `hardware'.lanzaboote` 的主机通过 systemd-boot stub 启动，由自建密钥（`/var/lib/sbctl`，`0700` 持久化）签名。密钥写入固件前，每一步都可切回 `hardware'.systemd-boot` 恢复。
 
-1. 在首次 switch 前建立金鑰並複製到持久化磁碟區，避免空的 `/persistent/var/lib/sbctl` bind mount 覆蓋新建金鑰：
+1. 首次 switch 前生成密钥并复制到持久化卷，防止空的 `/persistent/var/lib/sbctl` bind mount 覆盖新密钥：
 
    ```bash
    sudo nix shell nixpkgs#sbctl -c sbctl create-keys
    sudo cp -a /var/lib/sbctl /persistent/var/lib/
    sudo chmod 700 /persistent/var/lib/sbctl
-   sudo ls /var/lib/sbctl/keys /persistent/var/lib/sbctl/keys   # 兩邊都有 PK、KEK 與 db
+   sudo ls /var/lib/sbctl/keys /persistent/var/lib/sbctl/keys   # 两处均包含 PK、KEK 与 db
    ```
 
-2. 以 `hardware'.lanzaboote` 取代 `hardware'.systemd-boot` 並執行 `just switch`。確認 `sudo sbctl verify` 中除 `/boot/EFI/nixos/` 的核心與 initrd 外皆已簽章。
+2. 将 `hardware'.systemd-boot` 替换为 `hardware'.lanzaboote` 并执行 `just switch`。确认 `sudo sbctl verify` 中除 `/boot/EFI/nixos/` 下的内核与 initrd 外均已签名。
 
-   接著刪除舊 systemd-boot 項目（lanzaboote 不再維護，且會啟動未簽章核心；`/boot` 僅 root 可讀，須在 root shell 展開萬用字元）：
+   删除旧的 systemd-boot 启动项（lanzaboote 不再维护它们，且会启动未签名内核；`/boot` 仅 root 可读，须在 root shell 中展开通配符）：
 
    ```bash
    sudo sh -c 'rm -v /boot/loader/entries/nixos-*.conf'
    sudo bootctl list | grep source   # 只剩 /boot/EFI/Linux/nixos-generation-*.efi
    ```
 
-3. 在 Secure Boot 關閉狀態下重開機一次，確認能正常開機且 `/var/lib/sbctl/keys` 保留。
-4. 在韌體中設定韌體密碼並清除平臺金鑰，使 Secure Boot 進入 Setup Mode（如 *Reset To Setup Mode* 或 *Delete PK*）。勿清除全部 Secure Boot 變數，以免一併刪除撤銷清單（dbx）。
-5. 回到 NixOS，確認 `sudo sbctl status` 顯示 `Setup Mode: ✗ Enabled` 後執行 `sudo sbctl enroll-keys`。重開機離開 Setup Mode（必要時於韌體開啟 Secure Boot），確認 `bootctl status` 顯示 `Secure Boot: enabled (user)`。
+3. 在关闭 Secure Boot 状态下重启一次，确认系统可正常启动且 `/var/lib/sbctl/keys` 保留。
+4. 在固件中设置管理员密码并清除平台密钥，使 Secure Boot 进入 Setup Mode（如 *Reset To Setup Mode* 或 *Delete PK*）。不要清除全部 Secure Boot 变量，以免删掉吊销列表（dbx）。
+5. 回到 NixOS，确认 `sudo sbctl status` 显示 `Setup Mode: ✗ Enabled` 后运行 `sudo sbctl enroll-keys`。重启退出 Setup Mode（必要时在固件中开启 Secure Boot），确认 `bootctl status` 显示 `Secure Boot: enabled (user)`。
 
-若主機須啟動 Microsoft 簽章媒體或韌體會載入 option ROM（由 Microsoft 金鑰簽章），`enroll-keys` 須加 `--microsoft`。可由 TPM 事件紀錄檢查 option ROM（每筆對應 `EV_EFI_BOOT_SERVICES_DRIVER`）：第一個指令計數該事件，第二個計數總事件以確認紀錄可讀；後者非零且前者為零即無 option ROM。
+若主机需要引导 Microsoft 签名介质或固件加载 option ROM（由 Microsoft 密钥签名），`enroll-keys` 须加 `--microsoft`。可通过 TPM 事件日志检查是否存在 option ROM（每条对应 `EV_EFI_BOOT_SERVICES_DRIVER`）：第一条命令统计该事件，第二条统计总事件以确认日志可读；后者非零且前者为零即无 option ROM：
 
 ```bash
 sudo nix shell nixpkgs#tpm2-tools -c sh -c 'tpm2_eventlog /sys/kernel/security/tpm0/binary_bios_measurements' | grep -c EV_EFI_BOOT_SERVICES_DRIVER
 sudo nix shell nixpkgs#tpm2-tools -c sh -c 'tpm2_eventlog /sys/kernel/security/tpm0/binary_bios_measurements' | grep -c EventType
 ```
 
-NixOS 安裝映像未以自產金鑰簽章，救援前先於韌體關閉 Secure Boot。若因安裝中斷導致簽章失敗，見 [lanzaboote 疑難排解指南](https://github.com/nix-community/lanzaboote/blob/v1.2.0/docs/explanation/troubleshooting.md)。
+NixOS 安装镜像未经自建密钥签名，救援前须先在固件中关闭 Secure Boot。安装中断导致签名失败时参考 [lanzaboote 故障排查指南](https://github.com/nix-community/lanzaboote/blob/v1.2.0/docs/explanation/troubleshooting.md)。
 
-若保留韌體既有金鑰（僅暫時關閉 Secure Boot，勿清除金鑰）並以備份的 `sbctl` 直接重裝已啟用 `hardware'.lanzaboote` 的主機，無須重新進入 Setup Mode 或執行 `sbctl enroll-keys`。`nixos-install` 期間 preservation 尚未掛載，須先將備份還原至持久化磁碟區再 bind mount 進 chroot 供 `lzbt` 簽章；上游 `lzbt` 亦不會建立 EFI NVRAM 開機項，重建 ESP 後須以 `efibootmgr` 補建項目：
+如果保留固件原有密钥（仅临时关闭 Secure Boot，不清除密钥）并用备份的 `sbctl` 直接重装已启用 `hardware'.lanzaboote` 的主机，无需重新进入 Setup Mode 或运行 `sbctl enroll-keys`。`nixos-install` 期间 preservation 尚未挂载，须先把备份还原到持久化卷再 bind mount 进 chroot 供 `lzbt` 签名；上游 `lzbt` 也不会创建 EFI NVRAM 启动项，重建 ESP 后须用 `efibootmgr` 补建：
 
 ```bash
 mkdir -p /mnt/persistent/var/lib/sbctl /mnt/var/lib/sbctl
@@ -121,32 +121,32 @@ cp -a <backup-sbctl>/. /mnt/persistent/var/lib/sbctl/
 chown -R root:root /mnt/persistent/var/lib/sbctl
 chmod -R go-rwx /mnt/persistent/var/lib/sbctl
 mount --bind /mnt/persistent/var/lib/sbctl /mnt/var/lib/sbctl
-# 執行 nixos-install 後：
+# 执行 nixos-install 后：
 efibootmgr --create --disk <disk> --part 1 --label "Linux Boot Manager" --loader '\EFI\systemd\systemd-bootx64.efi'
 umount /mnt/var/lib/sbctl
 ```
 
-進系統確認 `sudo sbctl verify` 正常後於韌體重新開啟 Secure Boot，待 `sudo bootctl status` 顯示 `Secure Boot: enabled (user)` 再登記 TPM2（關閉狀態下登記的 PCR 7 無法於開啟後解封）。
+进系统确认 `sudo sbctl verify` 正常后在固件中重新开启 Secure Boot，待 `sudo bootctl status` 显示 `Secure Boot: enabled (user)` 再注册 TPM2（关闭状态下注册的 PCR 7 开启后无法解封）。
 
-啟用 Secure Boot 後，設有 `hardware'.disko.luks.tpm2` 的主機可登記 TPM2 解鎖。金鑰僅綁定 PCR 7（記錄 Secure Boot 狀態與驗證憑證），系統更新後不需重新登記：
+启用 Secure Boot 后，配置了 `hardware'.disko.luks.tpm2` 的主机可注册 TPM2 解锁。密钥仅绑定 PCR 7（记录 Secure Boot 状态与验证证书），系统更新后无需重新注册：
 
 ```bash
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
 ```
 
-未加 `--tpm2-with-pin=yes` 時，磁碟開機即自動解鎖，故 `tpm2-unlock` 測試禁止自動登入，睡眠與休眠前也須鎖定工作階段，並登記於 [WORKAROUNDS.md（Security exceptions）](WORKAROUNDS.md#security-exceptions)。更換 Secure Boot 金鑰會改變 PCR 7，須加 `--wipe-slot=tpm2` 重新登記；保留密碼 slot 作為備援。
+未加 `--tpm2-with-pin=yes` 时磁盘开机自动解锁，因此 `tpm2-unlock` 测试禁止自动登录，睡眠与休眠前也须锁定会话，并登记在 [WORKAROUNDS.md（Security exceptions）](WORKAROUNDS.md#security-exceptions)。更换 Secure Boot 密钥会改变 PCR 7，须加 `--wipe-slot=tpm2` 重新注册；保留密码槽位作为备用。
 
 ## Updating
 
-1. 更新輸入（`just update` 或 `just update-input <name>`），依 [AGENTS.md（Flake lock bumps）](AGENTS.md#flake-lock-bumps) 審查變更。
-2. 確認 `just check` 通過，並檢視 `just build` 輸出的套件差異。
-3. 執行 `just switch`。若 `readlink -f /run/booted-system/kernel` 與 `readlink -f /nix/var/nix/profiles/system/kernel` 不同，重開機以載入新核心與 initrd。
-4. 異常時透過開機選單或 `nixos-rebuild switch --rollback` 回滾。
+1. 更新输入（`just update` 或 `just update-input <name>`），按 [AGENTS.md（Flake lock bumps）](AGENTS.md#flake-lock-bumps) 审查变更。
+2. 确认 `just check` 通过，并查看 `just build` 输出的软件包差异。
+3. 运行 `just switch`。若 `readlink -f /run/booted-system/kernel` 与 `readlink -f /nix/var/nix/profiles/system/kernel` 不同，重启以加载新内核与 initrd。
+4. 异常时通过启动菜单或 `nixos-rebuild switch --rollback` 回滚。
 
-至少每週檢查一次更新；使用中套件出現已知遭利用漏洞時立即處理。來源：[NixOS 安全公告](https://github.com/NixOS/nixpkgs/security/advisories)、[CISA KEV 目錄](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)。
+至少每周检查一次更新；在用软件包出现已知被利用漏洞时立即处理。关注来源：[NixOS 安全公告](https://github.com/NixOS/nixpkgs/security/advisories)、[CISA KEV 目录](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)。
 
 ## If compromise is suspected
 
-1. 中斷網路連線。
-2. 從另一臺受信任主機輪替該機持有的憑證：帳號密碼、SSH 金鑰（自 [`vars/`](vars/) 與 GitHub 移除舊公鑰）、權杖，以及該機可解密的 nix-secrets 機密。
-3. 以本 flake 重新安裝，僅還原經驗證的資料。清理執行中系統或回滾世代均無法排除入侵。
+1. 断开网络连接。
+2. 在另一台受信任主机上轮换该机持有的全部凭据：账号密码、SSH 密钥（从 [`vars/`](vars/) 与 GitHub 移除旧公钥）、令牌，以及该机可解密的 `nix-secrets` 机密。
+3. 用本 flake 重新安装系统，只恢复经过验证的数据。清理运行中的系统或回滚旧代都无法排除入侵。

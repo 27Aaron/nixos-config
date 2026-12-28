@@ -33,11 +33,10 @@ let
 
   ensureRules = pkgs.writeShellScript "mosdns-ensure-rules" ''
     set -eu
-    ${pkgs.coreutils}/bin/mkdir -m 0700 -p "${rulesDir}"
+    export PATH="${lib.makeBinPath [ pkgs.coreutils ]}"
+    mkdir -m 0700 -p "${rulesDir}"
     for f in ${lib.concatStringsSep " " (lib.attrNames ruleFiles)}; do
-      if [ ! -s "${rulesDir}/$f" ]; then
-        ${pkgs.coreutils}/bin/touch "${rulesDir}/$f"
-      fi
+      [ -s "${rulesDir}/$f" ] || touch "${rulesDir}/$f"
     done
   '';
 
@@ -45,27 +44,35 @@ let
 
   updateRules = pkgs.writeShellScript "mosdns-update-rules" ''
     set -eu
+    export PATH="${
+      lib.makeBinPath [
+        pkgs.coreutils
+        pkgs.curl
+        pkgs.diffutils
+        pkgs.gnugrep
+      ]
+    }"
     rules_dir="${rulesDir}"
-    ${pkgs.coreutils}/bin/mkdir -m 0700 -p "$rules_dir"
-    tmp=$(${pkgs.coreutils}/bin/mktemp -d)
+    mkdir -m 0700 -p "$rules_dir"
+    tmp=$(mktemp -d)
     staged=""
-    trap '${pkgs.coreutils}/bin/rm -rf "$tmp"; [ -z "$staged" ] || ${pkgs.coreutils}/bin/rm -f "$staged"' EXIT
+    trap 'rm -rf "$tmp"; [ -z "$staged" ] || rm -f "$staged"' EXIT
     failed=0
     ${lib.concatStringsSep "\n" (
       lib.mapAttrsToList (name: spec: ''
-        if ${lib.getExe pkgs.curl} -fsSL --max-time 90 --retry 3 --retry-delay 5 -o "$tmp/${name}" "${spec.url}" && [ -s "$tmp/${name}" ]; then
-          if ${pkgs.gnugrep}/bin/grep -Eqi '<(html|!doctype)' "$tmp/${name}" \
-            || [ "$(${pkgs.coreutils}/bin/wc -l < "$tmp/${name}")" -lt ${toString spec.minLines} ]; then
+        if curl -fsSL --max-time 90 --retry 3 --retry-delay 5 -o "$tmp/${name}" "${spec.url}" && [ -s "$tmp/${name}" ]; then
+          if grep -Eqi '<(html|!doctype)' "$tmp/${name}" \
+            || [ "$(wc -l < "$tmp/${name}")" -lt ${toString spec.minLines} ]; then
             echo "mosdns-rules: ${name} failed validation" >&2
             failed=1
-          elif ! ${pkgs.diffutils}/bin/cmp -s "$tmp/${name}" "$rules_dir/${name}"; then
-            # 在同一個檔案系統暫存後 rename,避免並發重啟時 mosdns 讀到截斷的規則檔。
-            staged=$(${pkgs.coreutils}/bin/mktemp "$rules_dir/.${name}.XXXXXX")
-            ${pkgs.coreutils}/bin/install -m 0640 "$tmp/${name}" "$staged"
-            ${pkgs.coreutils}/bin/mv -f "$staged" "$rules_dir/${name}"
+          elif ! cmp -s "$tmp/${name}" "$rules_dir/${name}"; then
+            # 同文件系统先写临时文件再 rename，避免并发重启读到截断的规则文件。
+            staged=$(mktemp "$rules_dir/.${name}.XXXXXX")
+            install -m 0640 "$tmp/${name}" "$staged"
+            mv -f "$staged" "$rules_dir/${name}"
             staged=""
-            # 每寫入一個檔案就標記,程序被中斷時下輪仍會觸發重啟。
-            ${pkgs.coreutils}/bin/touch "${changedFlag}"
+            # 每写完一个文件即落标记，中途被中断时下轮仍会触发重启。
+            touch "${changedFlag}"
           fi
         else
           echo "mosdns-rules: failed to download ${name}" >&2
@@ -78,11 +85,17 @@ let
 
   restartIfChanged = pkgs.writeShellScript "mosdns-restart-if-changed" ''
     set -eu
+    export PATH="${
+      lib.makeBinPath [
+        pkgs.coreutils
+        config.systemd.package
+      ]
+    }"
     if [ -f "${changedFlag}" ] && [ ! -L "${changedFlag}" ]; then
       echo "mosdns-rules: rules changed, restarting mosdns"
-      ${lib.getExe' config.systemd.package "systemctl"} try-restart mosdns.service
-      # 重啟成功後才清除標記,失敗時下輪仍會補行重啟。
-      ${pkgs.coreutils}/bin/rm -f "${changedFlag}"
+      systemctl try-restart mosdns.service
+      # 重启成功后才删标记，失败时下轮仍会补做重启。
+      rm -f "${changedFlag}"
     fi
   '';
 
@@ -179,7 +192,7 @@ let
           { exec = "prefer_ipv4"; }
           { exec = "$china_forward"; }
           {
-            # 丟棄非 CN IP 的 A/AAAA 回應以觸發 split_fallback;非 IP 與 NXDOMAIN 保留。
+            # 丢弃非 CN IP 的 A/AAAA 响应以触发 split_fallback；非 IP 与 NXDOMAIN 保留。
             matches = [
               "qtype 1 28"
               "has_wanted_ans"
@@ -265,7 +278,7 @@ in
     };
 
     systemd = {
-      # 啟用持久化時由 preservation 建立,停用時由此補建以避免重複規則。
+      # 启用持久化时由 preservation 创建，禁用时由此补建以免重复规则。
       tmpfiles.rules = lib.optional (
         !config.hardware'.persistence.enable
       ) "d ${stateDir} 0700 mosdns mosdns -";
@@ -296,7 +309,7 @@ in
           serviceConfig = commonServiceConfig // {
             Type = "oneshot";
             ExecStart = updateRules;
-            # ExecStartPost 只在 ExecStart 成功時執行;部分下載失敗仍須依已寫入的規則重啟。
+            # ExecStartPost 仅在 ExecStart 成功时运行；部分下载失败时仍须按已写入规则重启。
             ExecStopPost = "+${restartIfChanged}";
           };
         };
@@ -318,7 +331,6 @@ in
         directory = stateDir;
         user = "mosdns";
         group = "mosdns";
-        mode = "0700";
       }
     ];
   };

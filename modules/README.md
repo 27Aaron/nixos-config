@@ -1,43 +1,43 @@
-# 模組
+# 模块
 
-所有可重用設定集中於此，依用途分目錄；主機只負責開關，實作都在模組裡。
+所有可复用配置按用途分目录存放；主机只负责开关，实现都在模块里。
 
 ```text
 modules/
-├── core/            # 每臺主機一律生效的精簡核心
-│   ├── cli/         # 日常命令列工具：git、ssh、監控與基礎套件
-│   └── shell/       # fish、提示列、歷史與導覽工具（eza、zoxide）
-├── hardware/        # 開機（boot/）、磁碟（disko）、藍牙、記憶體（zram、ramdisk）、KVM 客體機與持久化
-├── services/        # 背景與網路服務（SSH、NetworkManager、fail2ban、fwupd、DNS、mDNS、mihomo、magpie、samba、vnstat、power/）
-├── development/     # 開發工具與 AI agent（antigravity-cli、claude-code、cli、direnv、helix、lazygit、rust、tmux、wakatime-cli）
-├── desktop/         # 桌面專用模組（頂層放 dconf、fcitx5、gnome-keyring、pipewire 等子系統）
-│   ├── session/     # 登入畫面、視窗管理器、桌面外殼（noctalia-greeter、niri、noctalia）
-│   ├── appearance/  # 字型、主題、游標（fonts、theme、cursor）
-│   ├── files/       # 檔案總管、回收桶、使用者目錄、預設程式（luciole、trash、user-dirs、mime-apps）
-│   ├── apps/        # 獨立桌面應用程式（1password、kitty、magpie、media、seahorse、telegram）
-│   ├── browsers/    # 瀏覽器（chrome、firefox）
-│   └── editors/     # 編輯器（vscode、zed）
-└── profiles/        # 可組合的主機角色預設（server）
+├── core/            # 每台主机固定生效的精简核心
+│   ├── cli/         # 日常命令行工具：git、ssh、监控与基础工具
+│   └── shell/       # fish、提示符、历史与目录跳转（eza、zoxide）
+├── hardware/        # 引导（boot/）、磁盘（disko）、蓝牙、内存（zram、ramdisk）、KVM 客户机与持久化
+├── services/        # 后台与网络服务（SSH、NetworkManager、fail2ban、fwupd、DNS、mDNS、mihomo、magpie、samba、vnstat、power/）
+├── development/     # 开发工具与 AI agent（antigravity-cli、claude-code、cli、direnv、helix、lazygit、rust、tmux、wakatime-cli）
+├── desktop/         # 桌面专用模块（顶层放 dconf、fcitx5、gnome-keyring、pipewire 等子系统）
+│   ├── session/     # 登录管理器、窗口管理器、桌面外壳（noctalia-greeter、niri、noctalia）
+│   ├── appearance/  # 字体、主题、光标（fonts、theme、cursor）
+│   ├── files/       # 文件管理器、回收站、用户目录、默认程序（luciole、trash、user-dirs、mime-apps）
+│   ├── apps/        # 独立桌面应用（1password、kitty、magpie、media、seahorse、telegram）
+│   ├── browsers/    # 浏览器（chrome、firefox）
+│   └── editors/     # 编辑器（vscode、zed）
+└── profiles/        # 可组合的主机角色预设（server）
 ```
 
-每個目錄都由 `hosts/default.nix` 透過 `lib/default.nix` 的 `listModules` 自動收集，不必手動匯入；子目錄若含 `default.nix`，只載入該檔。
+每个目录由 `hosts/default.nix` 通过 `lib/default.nix` 的 `listModules` 自动收集，无需手动导入；含 `default.nix` 的子目录只加载该文件。
 
-## 分類原則
+## 分类原则
 
-由通用到專用，選第一個符合的位置：
+从通用到专用，取第一个匹配的位置：
 
-1. 全主機必備且不可關閉 → `core/`
-2. 硬體、開機、磁碟、記憶體（zram）或持久化 → `hardware/`
-3. 背景或網路服務（SSH、代理、DNS、監控等）→ `services/`
-4. 開發工具 → `development/`
-5. 僅桌面環境適用（登入畫面、視窗管理器、桌面外殼、檔案總管等）→ `desktop/`
-6. 跨主機共用的角色組合（僅以 `lib.mkDefault` 啟用上述模組）→ `profiles/`
+1. 全主机必需且不可关闭 → `core/`
+2. 硬件、引导、磁盘、内存或持久化 → `hardware/`
+3. 后台或网络服务（SSH、代理、DNS、监控等）→ `services/`
+4. 开发工具 → `development/`
+5. 仅桌面环境适用（登录器、窗口管理器、桌面外壳、文件管理器等）→ `desktop/`
+6. 跨主机共享的角色组合（仅用 `lib.mkDefault` 启用上述模块）→ `profiles/`
 
-選項命名空間取自目錄名，加上單引號與上游區隔（如 `hardware'.*`、`development'.*`、`profiles'.*`）；子目錄僅作分組，不增加命名空間層級。
+选项命名空间取自目录名，加单引号与上游区分（如 `hardware'.*`、`development'.*`、`profiles'.*`）；子目录仅用于分组，不增加命名空间层级。
 
-## 使用者層設定
+## 用户层配置
 
-所有模組均為 NixOS 模組。程式的系統設定、Home Manager 設定與持久化集中於同檔；Home Manager 寫在 `hm'`（`home-manager.users.<使用者>` 別名），帳號設定寫在 `user'`（`users.users.<使用者>` 別名）：
+所有模块均为 NixOS 模块。同一程序的系统配置、Home Manager 配置与持久化写在同文件；Home Manager 写入 `hm'`（`home-manager.users.<用户>` 别名），账号配置写入 `user'`（`users.users.<用户>` 别名）：
 
 ```nix
 config = lib.mkIf cfg.enable {
@@ -49,10 +49,10 @@ config = lib.mkIf cfg.enable {
 };
 ```
 
-## 開關
+## 开关
 
-`core/` 模組固定啟用、不設開關，僅放全主機必備項目；其餘模組預設關閉，由主機在 `default.nix` 開啟，避免主機引入不需要的功能。
+`core/` 模块固定启用、不设开关，只放全主机必需项；其余模块默认关闭，由主机在 `default.nix` 中按需开启。
 
 ## 持久化
 
-根目錄為 tmpfs，僅已登記路徑會保留。系統與使用者狀態分別登記於 `preservation'.os` 與 `preservation'.user`，由 `hardware/persistence.nix` 在 `hardware'.persistence.enable` 為真時統一轉送，各模組不必重複判斷。狀態登記在對應程式的模組內；`hardware/persistence.nix` 僅負責 NixOS 與 systemd 自身狀態（`/var/lib/nixos`、`/var/log`、machine-id 等）。`~/.cache` 不整體保留，僅登記必要快取。含金鑰、憑證、工作階段或歷史紀錄的目錄須加 `mode = "0700"`。
+根目录为 tmpfs，仅登记路径会保留。系统与用户状态分别登记在 `preservation'.os` 与 `preservation'.user`，由 `hardware/persistence.nix` 在 `hardware'.persistence.enable` 为真时统一转发，各模块无需重复判断。目录默认赋予 `mode = "0700"`、文件默认 `mode = "0600"`；仅在需要共享权限时显式声明 `mode`。状态在对应程序的模块内登记，`hardware/persistence.nix` 只负责 NixOS 与 systemd 自身状态（`/var/lib/nixos`、`/var/log`、`machine-id` 等）。`~/.cache` 不整体保留，只登记必需缓存。

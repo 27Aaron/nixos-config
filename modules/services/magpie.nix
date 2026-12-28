@@ -120,13 +120,13 @@ in
       mode = "0400";
     };
 
-    # 以 path 單元觸發重啟:sops restartUnits 在不同啟用模式下對 inactive oneshot 行為不一致。
+    # 用 path 单元触发重启：sops restartUnits 在不同激活模式下对 inactive oneshot 行为不一致。
     systemd.paths.magpie-user-restart = {
       wantedBy = [ "paths.target" ];
       pathConfig.PathChanged = config.sops.secrets."magpie/env".path;
     };
 
-    # 僅由上方 path 單元觸發(無 wantedBy),避免開機時與使用者管理員競態。
+    # 仅由上方 path 单元触发（不设 wantedBy），避免开机时与用户管理器竞态。
     systemd.services.magpie-user-restart = {
       description = "Restart the magpie user service after its env file changes";
       script = ''
@@ -139,7 +139,7 @@ in
         User = config.user'.name;
         PrivateNetwork = true;
         RestrictAddressFamilies = [ "AF_UNIX" ];
-        # 互動式帳號須關閉 RemoveIPC,避免單元結束清空其 IPC。
+        # 交互式账号须关闭 RemoveIPC，避免单元结束时清空其 IPC。
         RemoveIPC = false;
       };
     };
@@ -149,7 +149,7 @@ in
 
       Service = {
         Type = "simple";
-        # 使用者管理員無法依賴系統 network-online.target,改等綁定位址就緒。
+        # 用户管理器无法依赖系统 network-online.target，改为等待绑定地址就绪。
         ExecStartPre = lib.optional needsAddressWait (
           lib.escapeShellArgs [
             waitForAddress
@@ -192,7 +192,7 @@ in
         }
     );
 
-    # output 鏈以 dnat 保留目的位址:redirect 會改寫為 127.0.0.1,而 magpie 僅綁定區網位址。
+    # output 链用 dnat 保留目标地址：redirect 会改写为 127.0.0.1，而 magpie 只绑定局域网地址。
     networking.nftables.tables.magpie-web = lib.mkIf (cfg.web.redirectPort != null) {
       family = "inet";
       content = ''
@@ -211,14 +211,8 @@ in
     };
 
     preservation'.user.directories = [
-      {
-        directory = ".config/magpie";
-        mode = "0700";
-      }
-      {
-        directory = ".cache/magpie";
-        mode = "0700";
-      }
+      ".config/magpie"
+      ".cache/magpie"
     ];
   };
 }

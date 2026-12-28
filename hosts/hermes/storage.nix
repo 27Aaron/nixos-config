@@ -6,7 +6,7 @@
       swapSize = "32769M";
       luks = {
         enable = true;
-        # 不設 PIN,見 WA-032。
+        # 不设 PIN，见 WA-032。
         tpm2.enable = true;
       };
     };

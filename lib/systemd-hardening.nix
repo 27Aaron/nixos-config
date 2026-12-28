@@ -1,7 +1,6 @@
 { lib }:
 {
-  # 改寫自 xddxdd 的 serviceHardenArgs
-  # (github.com/xddxdd/nixos-config, nixos/minimal-modules/harden.nix)。
+  # 改写自 xddxdd 的 serviceHardenArgs（github.com/xddxdd/nixos-config，nixos/minimal-modules/harden.nix）。
   service = {
     AmbientCapabilities = [ "" ];
     CapabilityBoundingSet = [ "" ];
@@ -21,7 +20,7 @@
     ProtectKernelTunables = true;
     ProtectProc = "invisible";
     ProtectSystem = "strict";
-    # 用於互動式帳號時須設為 false,避免單元結束清空其 IPC。
+    # 用于交互式账号时须设为 false，避免单元结束时清空其 IPC。
     RemoveIPC = true;
     RestrictAddressFamilies = [
       "AF_UNIX"
@@ -32,7 +31,7 @@
     RestrictRealtime = true;
     RestrictSUIDSGID = true;
     SystemCallArchitectures = "native";
-    # 回傳 EPERM,避免未知 syscall 以 SIGSYS 直接終止服務。
+    # 返回 EPERM，避免未知 syscall 以 SIGSYS 直接终止服务。
     SystemCallErrorNumber = "EPERM";
     SystemCallFilter = [
       "@system-service"

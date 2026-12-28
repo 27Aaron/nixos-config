@@ -16,18 +16,10 @@ in
     hm'.home.packages = [ pkgs.firefox ];
 
     preservation'.user.directories = [
-      # Firefox 147 起新 profile 走 XDG_CONFIG_HOME;若 ~/.mozilla 存在會退回舊路徑,
-      # 故不要建立或持久化它。
-      {
-        directory = ".config/mozilla";
-        mode = "0700";
-      }
-
-      # 快取移至持久卷避免佔用 tmpfs(可逾 1G)。
-      {
-        directory = ".cache/mozilla";
-        mode = "0700";
-      }
+      # Firefox 147 起新 profile 走 XDG_CONFIG_HOME；~/.mozilla 存在会退回旧路径，不要创建或持久化。
+      ".config/mozilla"
+      # 缓存放持久卷，避免占用 tmpfs（可超 1G）。
+      ".cache/mozilla"
     ];
   };
 }

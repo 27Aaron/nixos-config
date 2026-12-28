@@ -8,6 +8,8 @@ let
   cfg = config.desktop'.mime-apps;
   d = config.desktop';
 
+  assign = value: types: lib.genAttrs types (_: value);
+
   ordered =
     preferred: candidates:
     let
@@ -70,7 +72,7 @@ in
 
       defaultApplications =
         lib.optionalAttrs (browser != [ ]) (
-          lib.genAttrs [
+          assign browser [
             "text/html"
             "text/xml"
             "application/xml"
@@ -88,23 +90,25 @@ in
             "x-scheme-handler/ftp"
             "x-scheme-handler/http"
             "x-scheme-handler/https"
-          ] (_: browser)
+          ]
         )
         // lib.optionalAttrs (editor != [ ]) (
-          lib.genAttrs [
+          assign editor [
             "text/plain"
             "application/json"
-          ] (_: editor)
+          ]
         )
         // lib.optionalAttrs d.vscode.enable {
           "x-scheme-handler/vscode" = [ "code-url-handler.desktop" ];
         }
         // lib.optionalAttrs d.telegram.enable (
-          lib.genAttrs [
-            "x-scheme-handler/tg"
-            "x-scheme-handler/tonsite"
-            "x-scheme-handler/ton"
-          ] (_: [ "org.telegram.desktop.desktop" ])
+          assign
+            [ "org.telegram.desktop.desktop" ]
+            [
+              "x-scheme-handler/tg"
+              "x-scheme-handler/tonsite"
+              "x-scheme-handler/ton"
+            ]
         )
         // lib.optionalAttrs d.luciole.enable {
           "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
@@ -113,26 +117,31 @@ in
           "x-scheme-handler/magpie" = [ "magpie.desktop" ];
         }
         // lib.optionalAttrs d.media.enable (
-          lib.genAttrs [
-            "image/avif"
-            "image/bmp"
-            "image/gif"
-            "image/jpeg"
-            "image/jxl"
-            "image/png"
-            "image/svg+xml"
-            "image/tiff"
-            "image/webp"
-          ] (_: [ "org.gnome.Loupe.desktop" ])
-          // lib.genAttrs [
-            "video/mp4"
-            "video/mpeg"
-            "video/ogg"
-            "video/quicktime"
-            "video/webm"
-            "video/x-matroska"
-            "video/x-msvideo"
-          ] (_: [ "mpv.desktop" ])
+          assign
+            [ "org.gnome.Loupe.desktop" ]
+            [
+              "image/avif"
+              "image/bmp"
+              "image/gif"
+              "image/jpeg"
+              "image/jxl"
+              "image/png"
+              "image/svg+xml"
+              "image/tiff"
+              "image/webp"
+            ]
+          //
+            assign
+              [ "mpv.desktop" ]
+              [
+                "video/mp4"
+                "video/mpeg"
+                "video/ogg"
+                "video/quicktime"
+                "video/webm"
+                "video/x-matroska"
+                "video/x-msvideo"
+              ]
         );
     };
 

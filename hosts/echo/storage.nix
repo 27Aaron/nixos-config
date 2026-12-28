@@ -6,19 +6,14 @@ let
   ];
 in
 {
-  # 2 GB 記憶體固定 1024 MiB 可用 zram(多預留 1 MiB 抵消 swap 標頭 4 KiB,並設 memoryPercent = 100 避免預設 50% 落在 ~942 MiB)。
+  # 2 GB 内存固定 1024 MiB 可用 zram（多留 1 MiB 抵消 swap 头部 4 KiB，memoryPercent = 100 避免默认 50% 落在约 942 MiB）。
   hardware'.zram = {
     memoryPercent = 100;
     memoryMax = 1025 * 1024 * 1024;
   };
 
-  # /tmp 已由下方 R! glob 與 WA-027 管理,停用上游 cleanOnBoot 避免重複規則。
+  # /tmp 已由 persistence.nix 的 WA-027 规则清空，禁用上游 cleanOnBoot 避免重复规则。
   boot.tmp.cleanOnBoot = false;
-
-  # 以 R! 搭配 glob 於開機清空 /tmp,避免與 tmp.conf 的 q 規則衝突。
-  systemd.tmpfiles.rules = [
-    "R! /tmp/{*,.[!.]*,..?*} - - - - -"
-  ];
 
   fileSystems = {
     "/" = {

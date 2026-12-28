@@ -44,9 +44,9 @@ in
       }
     ];
 
-    # settings 須保持 null,否則生成設定檔會跳過首次精靈並以空帳號無驗證啟動。
-    # DynamicUser 狀態位於 /var/lib/private/AdGuardHome(已持久化),重複 bind mount 會觸發 EXDEV。
-    # 首次精靈:網頁選所有介面、DNS 選區網位址,bootstrap 223.5.5.5、過濾器 https://anti-AD.net/easylist.txt。
+    # settings 须保持 null，否则生成配置会跳过首次向导并以空账号无认证启动。
+    # DynamicUser 状态在 /var/lib/private/AdGuardHome（已持久化），重复 bind mount 会报 EXDEV。
+    # 首次向导：网页选所有接口、DNS 选局域网地址，bootstrap 用 223.5.5.5，过滤器用 https://anti-AD.net/easylist.txt。
     services.adguardhome = {
       enable = true;
       extraArgs = [
@@ -58,7 +58,7 @@ in
     systemd.services.adguardhome = {
       after = lib.optional config.services'.mosdns.enable "mosdns.service";
       wants = lib.optional config.services'.mosdns.enable "mosdns.service";
-      # 上游未設 StateDirectoryMode(預設 0755),會觸發 AdGuard Home 啟動 permcheck 告警。
+      # 上游未设 StateDirectoryMode（默认 0755），会触发 AdGuard Home 启动 permcheck 告警。
       serviceConfig.StateDirectoryMode = "0700";
     };
 

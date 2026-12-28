@@ -24,7 +24,7 @@ let
       mountOptions = btrfsOptions;
     };
 
-    # 放磁碟以免大檔撐滿根 tmpfs。
+    # 放磁盘，避免大文件撑满根 tmpfs。
     "@tmp" = {
       mountpoint = "/tmp";
       mountOptions = btrfsOptions ++ [
@@ -58,7 +58,7 @@ let
     inherit subvolumes;
   };
 
-  # GPT partlabel 由屬性名生成(disk-main-<name>),改名會破壞 fstab 與 crypttab。
+  # GPT partlabel 由属性名生成（disk-main-<name>），改名会破坏 fstab 与 crypttab。
   dataPartitionName = if cfg.luks.enable then "luks" else "root";
 in
 {
@@ -130,7 +130,7 @@ in
           message = "hardware'.disko.luks.tpm2.enable requires hardware'.disko.luks.enable.";
         }
         {
-          # 無 Secure Boot 時更換 initrd 不會改變 PCR 7,TPM 仍會釋放金鑰。
+          # 无 Secure Boot 时更换 initrd 不会改变 PCR 7，TPM 仍会释放密钥。
           assertion = cfg.luks.tpm2.enable -> config.hardware'.lanzaboote.enable;
           message = "hardware'.disko.luks.tpm2.enable requires Secure Boot through hardware'.lanzaboote.";
         }
@@ -140,12 +140,9 @@ in
     (lib.mkIf cfg.enable {
       services.btrfs.autoScrub.enable = lib.mkDefault true;
 
-      # 以 R! 搭配 glob 於開機清空 /tmp,避免與 tmp.conf 的 q 規則衝突。
-      systemd.tmpfiles.rules = lib.optional (cfg.swapSize != null) "z /swap 0700 root root -" ++ [
-        "R! /tmp/{*,.[!.]*,..?*} - - - - -"
-      ];
+      systemd.tmpfiles.rules = lib.optional (cfg.swapSize != null) "z /swap 0700 root root -";
 
-      # amdgpu 休眠時將 VRAM 搬回主記憶體,預設 image_size(2/5 RAM)易觸發 ENOMEM。
+      # amdgpu 休眠时把 VRAM 搬回主内存，默认 image_size（2/5 内存）易触发 ENOMEM。
       boot.kernel.sysfs.power.image_size = lib.mkIf (cfg.swapSize != null) 0;
 
       disko.devices = {
@@ -199,7 +196,7 @@ in
                 ${dataPartitionName} = {
                   priority = 2;
                   size = "100%";
-                  # 8309 = Linux LUKS; 8300 = Linux filesystem。
+                  # 8309 = Linux LUKS，8300 = Linux filesystem。
                   type = if cfg.luks.enable then "8309" else "8300";
                   content =
                     if cfg.luks.enable then
@@ -226,17 +223,12 @@ in
       };
     })
 
-    # 依最終服務狀態判斷,上游或主機亦可能獨立啟用。
+    # 上游或主机也可能独立启用，按最终状态判断。
     (lib.mkIf config.services.btrfs.autoScrub.enable {
-      # 上游 StateDirectory 預設 0755 會在啟動時覆寫持久化權限。
+      # 上游 StateDirectory 默认 0755，启动时会覆盖持久化权限。
       systemd.services."btrfs-scrub@".serviceConfig.StateDirectoryMode = "0700";
 
-      preservation'.os.directories = [
-        {
-          directory = "/var/lib/btrfs";
-          mode = "0700";
-        }
-      ];
+      preservation'.os.directories = [ "/var/lib/btrfs" ];
     })
   ];
 }

@@ -10,5 +10,10 @@
     pkgs.nload
   ];
 
-  preservation'.user.directories = [ ".config/btop" ];
+  preservation'.user.directories = [
+    {
+      directory = ".config/btop";
+      mode = "0755";
+    }
+  ];
 }

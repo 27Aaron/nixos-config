@@ -29,7 +29,7 @@ in
 
     extraParams = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      # 未由 nixpkgs 預設核心編譯設定啟用的 KSPP 參數。
+      # nixpkgs 默认内核编译选项未启用的 KSPP 参数。
       default = [
         "slab_nomerge"
         "page_alloc.shuffle=1"
@@ -44,7 +44,7 @@ in
 
   config = {
     boot = {
-      # 明確宣告以避免隨核心或 systemd 預設值漂移。
+      # 显式声明，避免随内核或 systemd 默认值漂移。
       kernel.sysctl =
         lib.mapAttrs (_: lib.mkDefault) (
           {
@@ -52,9 +52,9 @@ in
             "kernel.kexec_load_disabled" = 1;
             "kernel.yama.ptrace_scope" = 1;
             "kernel.perf_event_paranoid" = 2;
-            # 設為 2 讓管理者無須重開機即可暫時調整。
+            # 设为 2 允许管理员免重启临时调整。
             "kernel.unprivileged_bpf_disabled" = 2;
-            # 設為 1 僅強化非特權 JIT,避免拖慢 root 載入的 eBPF。
+            # 设为 1 仅加固非特权 JIT，避免拖慢 root 加载的 eBPF。
             "net.core.bpf_jit_harden" = 1;
             "net.ipv4.conf.all.accept_redirects" = 0;
             "net.ipv4.conf.default.accept_redirects" = 0;
@@ -75,13 +75,13 @@ in
           }
         )
         // {
-          # nixpkgs 以 mkDefault(1000)設為 1;999 蓋過它且主機仍可直接覆寫。
+          # nixpkgs 用 mkDefault（1000）设为 1；999 覆盖它且主机仍可直接覆盖。
           "kernel.kptr_restrict" = lib.mkOverride 999 2;
         };
 
       kernelParams = cfg.extraParams;
 
-      # blacklist 僅擋自動載入;搭配 install false 一併阻擋明確 modprobe。
+      # blacklist 仅拦自动加载，配合 install false 一并阻断显式 modprobe。
       blacklistedKernelModules = cfg.blockedModules;
       extraModprobeConfig = lib.concatMapStringsSep "\n" (
         module: "install ${module} ${lib.getExe' pkgs.coreutils "false"}"

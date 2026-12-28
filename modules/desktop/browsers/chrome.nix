@@ -31,28 +31,14 @@ in
 
     hm'.home.packages = [ chrome ];
 
-    # Chrome 於目錄內原子替換寫檔,不可拆為單檔 bind mount。
+    # Chrome 在目录内原子替换写文件，不可拆为单文件 bind mount。
     preservation'.user.directories = [
-      {
-        directory = ".config/google-chrome";
-        mode = "0700";
-      }
-
-      # 快取移至持久卷避免佔用 tmpfs(可逾 500M)。
-      {
-        directory = ".cache/google-chrome";
-        mode = "0700";
-      }
-
-      # 新舊 NSS 憑證庫路徑並存,兩者皆須保留。
-      {
-        directory = ".pki";
-        mode = "0700";
-      }
-      {
-        directory = ".local/share/pki";
-        mode = "0700";
-      }
+      ".config/google-chrome"
+      # 缓存放持久卷，避免占用 tmpfs（可超 500M）。
+      ".cache/google-chrome"
+      # 新旧 NSS 证书库路径并存，两者均需保留。
+      ".pki"
+      ".local/share/pki"
     ];
   };
 }

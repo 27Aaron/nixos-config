@@ -12,12 +12,12 @@ in
 
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
-      # Home Manager 寫入 dconf 需要系統側支援。
+      # Home Manager 写入 dconf 需启用系统侧支持。
       programs.dconf.enable = true;
     })
 
     (lib.mkIf config.programs.dconf.enable {
-      # 讓終端手動呼叫 gsettings 時也能找到 org.gnome.desktop.interface 等桌面 schema。
+      # 让终端手动调用 gsettings 时也能找到 org.gnome.desktop.interface 等桌面 schema。
       environment.systemPackages = [
         pkgs.glib.bin
         pkgs.gsettings-desktop-schemas
@@ -26,13 +26,8 @@ in
         (pkgs.glib.getSchemaDataDirPath pkgs.gsettings-desktop-schemas)
       ];
 
-      # GTK 應用與檔案總管執行期狀態(非宣告式,無法重建)。
-      preservation'.user.directories = [
-        {
-          directory = ".config/dconf";
-          mode = "0700";
-        }
-      ];
+      # GTK 应用与文件管理器运行时状态（非声明式，无法重建）。
+      preservation'.user.directories = [ ".config/dconf" ];
     })
   ];
 }

@@ -7,23 +7,7 @@
 }:
 let
   cfg = config.services'.mihomo;
-  inherit (import ./common.nix { inherit lib; })
-    testUrl
-    mrsProvider
-    metaRules
-    toBlockYaml
-    base
-    mkOptions
-    mkLanFirewall
-    mkService
-    mkSystemdService
-    rejectRuleProviders
-    adRejectRules
-    quicRejectRules
-    directRuleProviders
-    privateRules
-    cnDirectRules
-    ;
+  common = import ./common.nix { inherit lib pkgs; };
 
   secretFile = "${inputs.secrets}/services/mihomo.yaml";
 
@@ -38,7 +22,7 @@ let
     name = region;
     inherit filter;
     type = "url-test";
-    url = testUrl;
+    url = common.testUrl;
     interval = 300;
     timeout = 3000;
     tolerance = 20;
@@ -54,7 +38,7 @@ let
   serviceGroup = name: icon: proxies: {
     inherit name proxies;
     type = "select";
-    url = testUrl;
+    url = common.testUrl;
     icon = "${iconBase}/${icon}.png";
   };
 
@@ -75,24 +59,29 @@ let
   customRules = "https://fastly.jsdelivr.net/gh/27Aaron/ProxyRules@custom/Rules";
 
   serviceRuleProviders = {
-    AI = mrsProvider "AI" "domain" "${metaRules}/geosite/category-ai-!cn.mrs";
-    Anthropic = mrsProvider "anthropic" "domain" "${customRules}/Anthropic/Anthropic.mrs";
-    Anthropic_ip = mrsProvider "anthropic_ip" "ipcidr" "${customRules}/Anthropic/Anthropic.ipcidr.mrs";
-    AppleAI = mrsProvider "appleai" "domain" "${customRules}/AppleAI/AppleAI.mrs";
+    AI = common.mrsProvider "AI" "domain" "${common.metaRules}/geosite/category-ai-!cn.mrs";
+    Anthropic = common.mrsProvider "anthropic" "domain" "${customRules}/Anthropic/Anthropic.mrs";
+    Anthropic_ip =
+      common.mrsProvider "anthropic_ip" "ipcidr"
+        "${customRules}/Anthropic/Anthropic.ipcidr.mrs";
+    AppleAI = common.mrsProvider "appleai" "domain" "${customRules}/AppleAI/AppleAI.mrs";
 
-    ApplePush = mrsProvider "applepush" "domain" "${customRules}/ApplePush/ApplePush.mrs";
-    ApplePush_ip = mrsProvider "applepush_ip" "ipcidr" "${customRules}/ApplePush/ApplePush.ipcidr.mrs";
+    ApplePush = common.mrsProvider "applepush" "domain" "${customRules}/ApplePush/ApplePush.mrs";
+    ApplePush_ip =
+      common.mrsProvider "applepush_ip" "ipcidr"
+        "${customRules}/ApplePush/ApplePush.ipcidr.mrs";
 
-    google = mrsProvider "google" "domain" "${metaRules}/geosite/google.mrs";
-    google_ip = mrsProvider "google_ip" "ipcidr" "${metaRules}/geoip/google.mrs";
-    telegram = mrsProvider "telegram" "domain" "${metaRules}/geosite/telegram.mrs";
-    telegram_ip = mrsProvider "telegram_ip" "ipcidr" "${metaRules}/geoip/telegram.mrs";
-    twitter = mrsProvider "twitter" "domain" "${metaRules}/geosite/twitter.mrs";
-    twitter_ip = mrsProvider "twitter_ip" "ipcidr" "${metaRules}/geoip/twitter.mrs";
-    steam = mrsProvider "steam" "domain" "${metaRules}/geosite/steam.mrs";
-    steam_cn = mrsProvider "steam_cn" "domain" "${metaRules}/geosite/steam@cn.mrs";
+    google = common.mrsProvider "google" "domain" "${common.metaRules}/geosite/google.mrs";
+    google_ip = common.mrsProvider "google_ip" "ipcidr" "${common.metaRules}/geoip/google.mrs";
+    telegram = common.mrsProvider "telegram" "domain" "${common.metaRules}/geosite/telegram.mrs";
+    telegram_ip = common.mrsProvider "telegram_ip" "ipcidr" "${common.metaRules}/geoip/telegram.mrs";
+    twitter = common.mrsProvider "twitter" "domain" "${common.metaRules}/geosite/twitter.mrs";
+    twitter_ip = common.mrsProvider "twitter_ip" "ipcidr" "${common.metaRules}/geoip/twitter.mrs";
+    steam = common.mrsProvider "steam" "domain" "${common.metaRules}/geosite/steam.mrs";
+    steam_cn = common.mrsProvider "steam_cn" "domain" "${common.metaRules}/geosite/steam@cn.mrs";
   };
-  # .mrs domain 規則集不支援 DOMAIN-KEYWORD,於此補齊自訂規則所需項目。
+
+  # .mrs domain 规则集不支持 DOMAIN-KEYWORD，在此补齐自定义规则所需条目。
   aiRules = [
     "DOMAIN-KEYWORD,datadog,AI"
     "DOMAIN-SUFFIX,sentry-cdn.com,AI"
@@ -119,7 +108,7 @@ let
   ];
 
   mihomoConfig =
-    base {
+    common.base {
       inherit (cfg)
         port
         allowLan
@@ -142,7 +131,7 @@ let
         path = "./providers/subscription.yaml";
         health-check = {
           enable = true;
-          url = testUrl;
+          url = common.testUrl;
           interval = 600;
           timeout = 3000;
           lazy = true;
@@ -169,21 +158,20 @@ let
         (regionGroup "USA" "United_States" "(?i)(🇺🇸|美国|美國|United.?States|America|\\bUSA\\b|\\bUS\\b)")
       ];
 
-      rule-providers = serviceRuleProviders // rejectRuleProviders // directRuleProviders;
+      rule-providers = serviceRuleProviders // common.rejectRuleProviders // common.directRuleProviders;
 
-      # aiRules 排在 adRejectRules 之前,避免 category-ads-all 誤殺 statsig、sentry、datadog 等 AI 依賴網域。
+      # aiRules 排在 adRejectRules 之前，防止 category-ads-all 误杀 statsig、sentry、datadog 等 AI 依赖域名。
       rules =
-        privateRules
-        ++ quicRejectRules
+        common.privateRules
+        ++ common.quicRejectRules
         ++ aiRules
-        ++ adRejectRules
+        ++ common.adRejectRules
         ++ serviceRules
-        ++ cnDirectRules
+        ++ common.cnDirectRules
         ++ [ "MATCH,Proxies" ];
     };
 
-  mihomoConfigFile = toBlockYaml {
-    inherit pkgs;
+  mihomoConfigFile = common.toBlockYaml {
     name = "mihomo.yaml";
     data = mihomoConfig;
     quoteSops = true;
@@ -205,7 +193,7 @@ in
       '';
     };
   }
-  // mkOptions { };
+  // common.mkOptions { };
 
   config = lib.mkIf cfg.enable {
     sops.secrets = {
@@ -224,20 +212,19 @@ in
       restartUnits = [ "mihomo.service" ];
     };
 
-    services.mihomo = mkService {
-      inherit pkgs;
+    services.mihomo = common.mkService {
       configFile = config.sops.templates."mihomo.yaml".path;
       tunMode = cfg.tun.enable;
     };
 
-    systemd.services.mihomo = mkSystemdService {
+    systemd.services.mihomo = common.mkSystemdService {
       skipIpv6Check = cfg.ipv6;
     };
 
     networking.firewall = lib.mkMerge [
-      (mkLanFirewall cfg)
-      # auto-redirect 於 PREROUTING 將區網 TCP 轉至本機臨時埠,須在 INPUT 放行 DNAT 流量;
-      # 同時開啟 filterForward,只放行來自區網介面的轉送流量。
+      (common.mkLanFirewall cfg)
+      # auto-redirect 在 PREROUTING 把局域网 TCP 转到本机临时端口，须在 INPUT 放行 DNAT 流量；
+      # 同时开启 filterForward，仅放行来自局域网接口的转发流量。
       (lib.mkIf cfg.gateway {
         filterForward = true;
         extraInputRules = ''
@@ -251,7 +238,7 @@ in
       })
     ];
 
-    # UDP/DNS 轉送進 TUN 需 ip_forward;服務受 ProtectKernelTunables 限制無法自設。
+    # UDP/DNS 转发进 TUN 需 ip_forward；服务受 ProtectKernelTunables 限制无法自设。
     boot.kernel.sysctl = lib.mkIf cfg.gateway (
       {
         "net.ipv4.ip_forward" = 1;
@@ -261,18 +248,10 @@ in
       }
     );
 
-    assertions = [
-      {
-        assertion = cfg.port != cfg.controllerPort;
-        message = "services'.mihomo.port and controllerPort must differ.";
-      }
+    assertions = common.mkAssertions "services'.mihomo" cfg config.networking.enableIPv6 ++ [
       {
         assertion = cfg.gateway -> cfg.tun.enable;
-        message = "services'.mihomo.gateway requires tun.enable";
-      }
-      {
-        assertion = cfg.ipv6 -> config.networking.enableIPv6;
-        message = "services'.mihomo.ipv6 requires networking.enableIPv6.";
+        message = "services'.mihomo.gateway requires tun.enable.";
       }
     ];
   };
