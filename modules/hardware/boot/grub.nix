@@ -37,7 +37,8 @@ in
         devices = lib.mkDefault [ "nodev" ];
         efiSupport = true;
         efiInstallAsRemovable = true;
-        configurationLimit = lib.mkDefault 5;
+        # install-grub 写入新内核后才清理旧文件，256M ESP 保留 5 代不同内核会逼近容量上限。
+        configurationLimit = lib.mkDefault 3;
       };
     };
   };
