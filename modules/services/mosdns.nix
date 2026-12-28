@@ -263,6 +263,11 @@ let
             matches = [ "qname $proxy_domain" ];
             exec = "goto remote_seq";
           }
+          {
+            # resp_ip 仅解析 A/AAAA，无法校验 SVCB/HTTPS；未知域名直走 DoH 防剥离 ECH。
+            matches = [ "qtype 64 65" ];
+            exec = "goto remote_seq";
+          }
           { exec = "$split_fallback"; }
         ];
       }
