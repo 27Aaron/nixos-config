@@ -15,10 +15,8 @@
   systemd.network.networks."10-eth0" = {
     matchConfig.Type = "ether";
     address = [ "10.10.10.9/24" ];
-    networkConfig = {
-      DHCP = "ipv6";
-      IPv6AcceptRA = true;
-    };
+    # IPv6AcceptRA 默认已按 RA 的 M/O 标志按需拉起 DHCPv6，无需设 DHCP = "ipv6" 空跑轮询。
+    networkConfig.IPv6AcceptRA = true;
     routes = [
       {
         Destination = "0.0.0.0/0";
