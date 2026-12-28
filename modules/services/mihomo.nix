@@ -123,12 +123,34 @@ let
     "RULE-SET,steam,Steam"
   ];
 
+  ruleProviders = {
+    AI = mrsProvider "AI" "domain" "${metaRules}/geosite/category-ai-!cn.mrs";
+    Anthropic = mrsProvider "anthropic" "domain" "${customRules}/Anthropic/Anthropic.mrs";
+    Anthropic_ip = mrsProvider "anthropic_ip" "ipcidr" "${customRules}/Anthropic/Anthropic.ipcidr.mrs";
+    AppleAI = mrsProvider "appleai" "domain" "${customRules}/AppleAI/AppleAI.mrs";
+    ApplePush = mrsProvider "applepush" "domain" "${customRules}/ApplePush/ApplePush.mrs";
+    ApplePush_ip = mrsProvider "applepush_ip" "ipcidr" "${customRules}/ApplePush/ApplePush.ipcidr.mrs";
+    cn = mrsProvider "cn" "domain" "${metaRules}/geosite/cn.mrs";
+    cn_ip = mrsProvider "cn_ip" "ipcidr" "${metaRules}/geoip/cn.mrs";
+    google = mrsProvider "google" "domain" "${metaRules}/geosite/google.mrs";
+    google_ip = mrsProvider "google_ip" "ipcidr" "${metaRules}/geoip/google.mrs";
+    telegram = mrsProvider "telegram" "domain" "${metaRules}/geosite/telegram.mrs";
+    telegram_ip = mrsProvider "telegram_ip" "ipcidr" "${metaRules}/geoip/telegram.mrs";
+    twitter = mrsProvider "twitter" "domain" "${metaRules}/geosite/twitter.mrs";
+    twitter_ip = mrsProvider "twitter_ip" "ipcidr" "${metaRules}/geoip/twitter.mrs";
+    steam = mrsProvider "steam" "domain" "${metaRules}/geosite/steam.mrs";
+    steam_cn = mrsProvider "steam_cn" "domain" "${metaRules}/geosite/steam@cn.mrs";
+    ads = mrsProvider "ads" "domain" "${metaRules}/geosite/category-ads-all.mrs";
+    private = mrsProvider "private" "domain" "${metaRules}/geosite/private.mrs";
+    private_ip = mrsProvider "private_ip" "ipcidr" "${metaRules}/geoip/private.mrs";
+  };
+
   mihomoConfig = {
     mixed-port = cfg.port;
     allow-lan = cfg.allowLan;
     bind-address = if cfg.allowLan then "*" else "127.0.0.1";
     mode = "rule";
-    log-level = "info";
+    log-level = cfg.logLevel;
     inherit (cfg) ipv6;
     unified-delay = true;
     tcp-concurrent = true;
@@ -160,22 +182,6 @@ let
         "tcp://any:53"
       ];
       route-exclude-address = tunExcludes;
-    };
-
-    geox-url = {
-      geoip = "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat";
-      geosite = "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat";
-      mmdb = "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.metadb";
-    };
-    geo-auto-update = true;
-    geo-update-interval = 24;
-
-    ntp = {
-      enable = true;
-      write-to-system = false;
-      server = "ntp.aliyun.com";
-      port = 123;
-      interval = 60;
     };
 
     sniffer = {
@@ -210,7 +216,7 @@ let
       default-nameserver = chinaNameservers;
       proxy-server-nameserver = chinaDNS;
       nameserver = foreignDNS;
-      nameserver-policy."geosite:cn" = chinaDNS;
+      nameserver-policy."rule-set:cn" = chinaDNS;
       direct-nameserver = chinaNameservers;
       use-system-hosts = true;
       cache-algorithm = "arc";
@@ -221,7 +227,7 @@ let
         fake-ip-range = "198.18.0.1/16";
         fake-ip-filter = [
           "rule-set:private"
-          "geosite:cn"
+          "rule-set:cn"
         ];
       }
       // lib.optionalAttrs cfg.ipv6 {
@@ -264,38 +270,21 @@ let
       (regionGroup "USA" "United_States" "(?i)(🇺🇸|美国|美國|United.?States|America|\\bUSA\\b|\\bUS\\b)")
     ];
 
-    rule-providers = {
-      AI = mrsProvider "AI" "domain" "${metaRules}/geosite/category-ai-!cn.mrs";
-      Anthropic = mrsProvider "anthropic" "domain" "${customRules}/Anthropic/Anthropic.mrs";
-      Anthropic_ip = mrsProvider "anthropic_ip" "ipcidr" "${customRules}/Anthropic/Anthropic.ipcidr.mrs";
-      AppleAI = mrsProvider "appleai" "domain" "${customRules}/AppleAI/AppleAI.mrs";
-      ApplePush = mrsProvider "applepush" "domain" "${customRules}/ApplePush/ApplePush.mrs";
-      ApplePush_ip = mrsProvider "applepush_ip" "ipcidr" "${customRules}/ApplePush/ApplePush.ipcidr.mrs";
-      google = mrsProvider "google" "domain" "${metaRules}/geosite/google.mrs";
-      google_ip = mrsProvider "google_ip" "ipcidr" "${metaRules}/geoip/google.mrs";
-      telegram = mrsProvider "telegram" "domain" "${metaRules}/geosite/telegram.mrs";
-      telegram_ip = mrsProvider "telegram_ip" "ipcidr" "${metaRules}/geoip/telegram.mrs";
-      twitter = mrsProvider "twitter" "domain" "${metaRules}/geosite/twitter.mrs";
-      twitter_ip = mrsProvider "twitter_ip" "ipcidr" "${metaRules}/geoip/twitter.mrs";
-      steam = mrsProvider "steam" "domain" "${metaRules}/geosite/steam.mrs";
-      steam_cn = mrsProvider "steam_cn" "domain" "${metaRules}/geosite/steam@cn.mrs";
-      ads = mrsProvider "ads" "domain" "${metaRules}/geosite/category-ads-all.mrs";
-      private = mrsProvider "private" "domain" "${metaRules}/geosite/private.mrs";
-      private_ip = mrsProvider "private_ip" "ipcidr" "${metaRules}/geoip/private.mrs";
-    };
+    # 统一使用按需加载的 .mrs 规则集，避免解包整份 GeoSite.dat 与 geoip.metadb 造成数百 MiB 堆尖峰。
+    rule-providers = ruleProviders;
 
     # 顺序：私网直连须最先，避免内网被误拦；aiRules 排在广告拦截前，防止误杀 AI 依赖域名。
     rules = [
       "RULE-SET,private,DIRECT"
       "RULE-SET,private_ip,DIRECT,no-resolve"
-      "AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((GEOSITE,cn),(GEOIP,CN,no-resolve)))))),REJECT"
+      "AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn),(RULE-SET,cn_ip,no-resolve)))))),REJECT"
     ]
     ++ aiRules
     ++ [ "RULE-SET,ads,REJECT" ]
     ++ serviceRules
     ++ [
-      "GEOSITE,cn,DIRECT"
-      "GEOIP,CN,DIRECT,no-resolve"
+      "RULE-SET,cn,DIRECT"
+      "RULE-SET,cn_ip,DIRECT,no-resolve"
       "MATCH,Proxies"
     ];
   };
@@ -340,6 +329,18 @@ in
       type = lib.types.bool;
       default = false;
       description = "Listen on all interfaces and open the proxy and dashboard ports to private LAN sources.";
+    };
+
+    logLevel = lib.mkOption {
+      type = lib.types.enum [
+        "silent"
+        "error"
+        "warning"
+        "info"
+        "debug"
+      ];
+      default = "warning";
+      description = "Log verbosity written to journald; live connections remain visible in zashboard.";
     };
 
     lanInterface = lib.mkOption {
@@ -419,10 +420,23 @@ in
         Restart = "on-failure";
         RestartSec = 5;
       };
-      # 启动时接口若尚无全局 IPv6 会停用 IPv6 TUN，见 WA-025。
-      environment = lib.optionalAttrs cfg.ipv6 {
+      # 限制订阅与规则热更新时的 Go 堆膨胀，避免在小内存网关上触发大量 swap。
+      environment = {
+        GOMEMLIMIT = lib.mkDefault "384MiB";
+      }
+      // lib.optionalAttrs cfg.ipv6 {
+        # 启动时接口若尚无全局 IPv6 会停用 IPv6 TUN，见 WA-025。
         SKIP_SYSTEM_IPV6_CHECK = "true";
       };
+      # 清理停用的整包 GeoX 数据库与已从 ruleProviders 移除的旧 .mrs 缓存。
+      preStart = lib.mkAfter ''
+        rm -f "$STATE_DIRECTORY/GeoIP.dat" "$STATE_DIRECTORY/GeoSite.dat" "$STATE_DIRECTORY/geoip.metadb"
+        if [ -d "$STATE_DIRECTORY/ruleset" ]; then
+          ${lib.getExe pkgs.findutils} "$STATE_DIRECTORY/ruleset" -maxdepth 1 -type f \
+            ${lib.concatMapStringsSep " " (p: "! -name '${p.name}.mrs'") (lib.attrValues ruleProviders)} \
+            -delete
+        fi
+      '';
     };
 
     # networkd 重配接口时默认清空外部 ip rule 与路由，会导致 TUN 的 2022 路由表悬空、UDP 代理静默失效。
