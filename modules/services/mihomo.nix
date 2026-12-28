@@ -453,14 +453,18 @@ in
       })
     ];
 
-    # UDP/DNS 转发进 TUN 需 ip_forward；服务受 ProtectKernelTunables 限制无法自设。
-    boot.kernel.sysctl = lib.mkIf cfg.gateway (
-      {
+    boot = lib.mkIf cfg.gateway {
+      kernelModules = [ "nf_conntrack" ];
+      # UDP/DNS 转发进 TUN 需 ip_forward；服务受 ProtectKernelTunables 限制无法自设。
+      # 1 GB 主机默认 nf_conntrack_max 仅 7680 且已建立 TCP 保活 5 天，全网透明代理易积累残留连接打满表项。
+      kernel.sysctl = {
         "net.ipv4.ip_forward" = 1;
+        "net.netfilter.nf_conntrack_max" = lib.mkDefault 65536;
+        "net.netfilter.nf_conntrack_tcp_timeout_established" = lib.mkDefault 7440;
       }
       // lib.optionalAttrs cfg.ipv6 {
         "net.ipv6.conf.all.forwarding" = 1;
-      }
-    );
+      };
+    };
   };
 }
