@@ -1,16 +1,6 @@
 {
-  networking = {
-    nameservers = [
-      # 首选本机分流 DNS，保留公共上游供启动或重启窗口回退（glibc MAXNS = 3）。
-      "127.0.0.1"
-      "223.5.5.5"
-      "119.29.29.29"
-    ];
-    resolvconf.extraOptions = [
-      "timeout:1"
-      "attempts:2"
-    ];
-  };
+  # mosdns 与 AdGuard Home 均自带独立 bootstrap，本机解析直接走本机分流服务。
+  networking.nameservers = [ "127.0.0.1" ];
 
   systemd.network.networks."10-eth0" = {
     matchConfig.Type = "ether";
