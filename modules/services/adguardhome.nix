@@ -46,7 +46,7 @@ in
 
     # settings 须保持 null，否则生成配置会跳过首次向导并以空账号无认证启动。
     # DynamicUser 状态在 /var/lib/private/AdGuardHome（已持久化），重复 bind mount 会报 EXDEV。
-    # 首次向导：网页选所有接口、DNS 选局域网地址，bootstrap 用 223.5.5.5，过滤器用 https://anti-AD.net/easylist.txt。
+    # 首次向导：网页与 DNS 均选所有接口（兼顾 127.0.0.1 本机解析，对外由 nftables 限制源网段），bootstrap 用 223.5.5.5，过滤器用 https://anti-AD.net/easylist.txt。
     services.adguardhome = {
       enable = true;
       extraArgs = [
@@ -64,12 +64,15 @@ in
       serviceConfig.StateDirectoryMode = "0700";
     };
 
-    networking.firewall.interfaces.${cfg.lanInterface} = {
-      allowedTCPPorts = [
-        53
-        cfg.webPort
-      ];
-      allowedUDPPorts = [ 53 ];
+    networking.firewall = {
+      interfaces.${cfg.lanInterface}.allowedTCPPorts = [ cfg.webPort ];
+      # 双栈接口常带公网 IPv6；53 仅放行私网与本地链路源地址，防止上游漏拦时暴露开放解析器。
+      extraInputRules = ''
+        iifname "${cfg.lanInterface}" ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } meta l4proto { tcp, udp } th dport 53 accept
+      ''
+      + lib.optionalString config.networking.enableIPv6 ''
+        iifname "${cfg.lanInterface}" ip6 saddr { fc00::/7, fe80::/10 } meta l4proto { tcp, udp } th dport 53 accept
+      '';
     };
   };
 }
