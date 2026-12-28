@@ -9,7 +9,7 @@ let
   cfg = config.services'.mihomo;
   secretFile = "${inputs.secrets}/services/mihomo.yaml";
 
-  testUrl = "http://cp.cloudflare.com/generate_204";
+  testUrl = "https://cp.cloudflare.com/generate_204";
   metaRules = "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo";
   customRules = "https://fastly.jsdelivr.net/gh/27Aaron/ProxyRules@custom/Rules";
   iconBase = "https://github.com/Koolson/Qure/raw/master/IconSet/Color";
