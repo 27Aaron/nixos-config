@@ -13,7 +13,7 @@
 | sshd 仅接受密钥认证，除非开启 `services'.openssh.rootLogin` 否则禁止 root 登录，关闭 X11 转发 | [`modules/services/openssh.nix`](modules/services/openssh.nix) | `ssh` |
 | 启用 SSH 的主机默认由 fail2ban 封禁 SSH 爆破（含公钥探测与 preauth 滥用），jail 监听实际 sshd 端口，状态目录以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/services/openssh.nix`](modules/services/openssh.nix) | `ssh-bruteforce`、`private-state` |
 | 各主机防火墙开放端口、`extraInputRules` / `extraForwardRules` 与自定义 `nftables.tables` 清单 | 开放端口的服务 | `firewall` |
-| AdGuard Home 的 53 端口仅放行私网 IPv4 与 ULA/链路本地 IPv6 源地址，防止双栈接口暴露开放解析器；状态目录以 `0700` 创建 | [`modules/services/adguardhome.nix`](modules/services/adguardhome.nix) | `firewall`、`state-directory-modes` |
+| AdGuard Home 的 53 与网页端口均仅放行私网 IPv4 与 ULA/链路本地 IPv6 源地址，防止双栈接口向公网暴露解析器或管理面；状态目录以 `0700` 创建 | [`modules/services/adguardhome.nix`](modules/services/adguardhome.nix) | `firewall`、`state-directory-modes` |
 | mDNS 仅发布主机名，禁止用户进程自行发布服务 | [`modules/services/avahi.nix`](modules/services/avahi.nix) | `mdns` |
 | 配置中不含密码或哈希，密码在创建用户前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |
 | sops 仅使用用户 SSH 密钥解密，不设独立密钥文件 | [`modules/core/sops.nix`](modules/core/sops.nix) | `sops-key` |

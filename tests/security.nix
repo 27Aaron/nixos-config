@@ -6,10 +6,11 @@ let
     argus = {
       tcp = [ 233 ];
       udp = [ 5353 ];
-      interfaces.eth0.tcp = [ 3000 ];
       rules = [
-        ''iifname "eth0" ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } meta l4proto { tcp, udp } th dport 53 accept''
-        ''iifname "eth0" ip6 saddr { fc00::/7, fe80::/10 } meta l4proto { tcp, udp } th dport 53 accept''
+        ''iifname "eth0" ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } tcp dport { 53, 3000 } accept''
+        ''iifname "eth0" ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } udp dport 53 accept''
+        ''iifname "eth0" ip6 saddr { fc00::/7, fe80::/10 } tcp dport { 53, 3000 } accept''
+        ''iifname "eth0" ip6 saddr { fc00::/7, fe80::/10 } udp dport 53 accept''
       ];
     };
     charon = {
