@@ -339,7 +339,7 @@ in
     allowLan = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Listen on all interfaces and open the firewall for LAN clients and the dashboard.";
+      description = "Listen on all interfaces and open the proxy and dashboard ports to private LAN sources.";
     };
 
     lanInterface = lib.mkOption {
@@ -431,27 +431,35 @@ in
       ManageForeignRoutes = lib.mkDefault false;
     };
 
-    networking.firewall = lib.mkMerge [
-      (lib.mkIf cfg.allowLan (
-        if cfg.lanInterface != null then
-          { interfaces.${cfg.lanInterface}.allowedTCPPorts = lanPorts; }
-        else
-          { allowedTCPPorts = lanPorts; }
-      ))
-      # auto-redirect 在 PREROUTING 把局域网 TCP 转到本机临时端口，须在 INPUT 放行 DNAT 流量；
-      # 同时开启 filterForward，仅放行来自局域网接口的转发流量。
-      (lib.mkIf cfg.gateway {
-        filterForward = true;
-        extraInputRules = ''
-          ${
-            lib.optionalString (cfg.lanInterface != null) ''iifname "${cfg.lanInterface}" ''
-          }meta l4proto tcp ct status dnat accept
-        '';
-        extraForwardRules = ''
-          ${lib.optionalString (cfg.lanInterface != null) ''iifname "${cfg.lanInterface}" ''}accept
-        '';
-      })
-    ];
+    networking.firewall =
+      let
+        iif = lib.optionalString (cfg.lanInterface != null) ''iifname "${cfg.lanInterface}" '';
+        ports = "{ ${lib.concatMapStringsSep ", " toString lanPorts} }";
+        v4 = "{ 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 }";
+        v6 = "{ fc00::/7, fe80::/10 }";
+      in
+      lib.mkMerge [
+        # 双栈接口常带公网 IPv6；免认证混合代理与控制端口仅放行私网与本地链路源地址。
+        (lib.mkIf cfg.allowLan {
+          extraInputRules = ''
+            ${iif}ip saddr ${v4} tcp dport ${ports} accept
+          ''
+          + lib.optionalString config.networking.enableIPv6 ''
+            ${iif}ip6 saddr ${v6} tcp dport ${ports} accept
+          '';
+        })
+        # auto-redirect 在 PREROUTING 把局域网 TCP 转到本机临时端口，须在 INPUT 放行 DNAT 流量；
+        # 透明网关可能承接上游跨网段路由的动态公网 IPv6 子网，故仅按入站接口约束而不写死前缀。
+        (lib.mkIf cfg.gateway {
+          filterForward = true;
+          extraInputRules = ''
+            ${iif}meta l4proto tcp ct status dnat accept
+          '';
+          extraForwardRules = ''
+            ${iif}accept
+          '';
+        })
+      ];
 
     boot = lib.mkIf cfg.gateway {
       kernelModules = [ "nf_conntrack" ];

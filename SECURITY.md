@@ -14,6 +14,7 @@
 | 启用 SSH 的主机默认由 fail2ban 封禁 SSH 爆破（含公钥探测与 preauth 滥用），jail 监听实际 sshd 端口，状态目录以 `0700` 持久化 | [`modules/services/fail2ban.nix`](modules/services/fail2ban.nix)、[`modules/services/openssh.nix`](modules/services/openssh.nix) | `ssh-bruteforce`、`private-state` |
 | 各主机防火墙开放端口、`extraInputRules` / `extraForwardRules` 与自定义 `nftables.tables` 清单 | 开放端口的服务 | `firewall` |
 | AdGuard Home 的 53 与网页端口均仅放行私网 IPv4 与 ULA/链路本地 IPv6 源地址，防止双栈接口向公网暴露解析器或管理面；状态目录以 `0700` 创建 | [`modules/services/adguardhome.nix`](modules/services/adguardhome.nix) | `firewall`、`state-directory-modes` |
+| mihomo 订阅链接与控制器密钥由 sops 渲染后经 systemd `LoadCredential` 注入；`allowLan` 的代理与控制器端口仅放行私网 IPv4 与 ULA/链路本地 IPv6 源地址，`gateway` 模式启用 `filterForward` 并按 `lanInterface` 约束转发流量 | [`modules/services/mihomo.nix`](modules/services/mihomo.nix) | `firewall` |
 | mDNS 仅发布主机名，禁止用户进程自行发布服务 | [`modules/services/avahi.nix`](modules/services/avahi.nix) | `mdns` |
 | 配置中不含密码或哈希，密码在创建用户前解密 | [`modules/core/users.nix`](modules/core/users.nix) | `password-source` |
 | sops 仅使用用户 SSH 密钥解密，不设独立密钥文件 | [`modules/core/sops.nix`](modules/core/sops.nix) | `sops-key` |

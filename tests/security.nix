@@ -16,12 +16,12 @@ let
     charon = {
       tcp = [ 233 ];
       udp = [ 5353 ];
-      interfaces.eth0.tcp = [
-        7890
-        9090
-      ];
       filterForward = true;
-      rules = [ ''iifname "eth0" meta l4proto tcp ct status dnat accept'' ];
+      rules = [
+        ''iifname "eth0" ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } tcp dport { 7890, 9090 } accept''
+        ''iifname "eth0" ip6 saddr { fc00::/7, fe80::/10 } tcp dport { 7890, 9090 } accept''
+        ''iifname "eth0" meta l4proto tcp ct status dnat accept''
+      ];
       forwardRules = [ ''iifname "eth0" accept'' ];
     };
     echo = {
