@@ -425,6 +425,12 @@ in
       };
     };
 
+    # networkd 重配接口时默认清空外部 ip rule 与路由，会导致 TUN 的 2022 路由表悬空、UDP 代理静默失效。
+    systemd.network.config.networkConfig = lib.mkIf (cfg.tun.enable && config.networking.useNetworkd) {
+      ManageForeignRoutingPolicyRules = lib.mkDefault false;
+      ManageForeignRoutes = lib.mkDefault false;
+    };
+
     networking.firewall = lib.mkMerge [
       (lib.mkIf cfg.allowLan (
         if cfg.lanInterface != null then
