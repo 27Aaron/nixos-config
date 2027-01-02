@@ -50,11 +50,13 @@ let
   };
   sharedUserFiles = { };
   sharedSystemDirs = {
+    "/var/lib/AccountsService" = "0755";
     "/var/lib/fwupd" = "0755";
     "/var/lib/lastlog" = "0755";
     "/var/lib/logrotate" = "0755";
     "/var/lib/nixos" = "0755";
     "/var/lib/noctalia-greeter" = "0750";
+    "/var/lib/plasmalogin" = "0750";
     "/var/lib/power-profiles-daemon" = "0755";
     "/var/lib/systemd" = "0755";
     "/var/lib/upower" = "0755";
@@ -543,28 +545,38 @@ in
       };
     };
 
-  # TPM2 无 PIN 主机禁止自动登录。
+  # TPM2 无 PIN 主机禁止自动登录，Plasma 主机须通过 Kiosk 锁定唤醒锁屏。
   tpm2-unlock =
     { config, ... }:
     let
       enabled = config.hardware'.disko.luks.tpm2.enable;
+      plasma = config.services.desktopManager.plasma6.enable;
+      screenLockerText = config.environment.etc."xdg/kscreenlockerrc".text or "";
     in
     {
-      expr = lib.optionalAttrs enabled {
-        autoLogin = {
-          greetd =
-            config.services.greetd.enable && (config.services.greetd.settings.initial_session or null) != null;
-          displayManager = config.services.displayManager.autoLogin.enable or false;
-          getty = (config.services.getty.autologinUser or null) != null;
+      expr =
+        lib.optionalAttrs enabled {
+          autoLogin = {
+            greetd =
+              config.services.greetd.enable && (config.services.greetd.settings.initial_session or null) != null;
+            displayManager = config.services.displayManager.autoLogin.enable or false;
+            getty = (config.services.getty.autologinUser or null) != null;
+          };
+        }
+        // lib.optionalAttrs (enabled && plasma) {
+          plasmaLockOnResume = lib.hasInfix "LockOnResume[$i]=true" screenLockerText;
         };
-      };
-      expected = lib.optionalAttrs enabled {
-        autoLogin = {
-          greetd = false;
-          displayManager = false;
-          getty = false;
+      expected =
+        lib.optionalAttrs enabled {
+          autoLogin = {
+            greetd = false;
+            displayManager = false;
+            getty = false;
+          };
+        }
+        // lib.optionalAttrs (enabled && plasma) {
+          plasmaLockOnResume = true;
         };
-      };
     };
 
   unprivileged-port-start =

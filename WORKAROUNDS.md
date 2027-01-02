@@ -29,4 +29,4 @@
 | 编号 | 内容与位置 | 原因 | 移除条件 | 新增日期 |
 |---|---|---|---|---|
 | WA-016 | sops 使用用户 SSH 密钥解密而非 root 专用密钥，所有机密共用同一组收件人：[`modules/core/sops.nix`](modules/core/sops.nix)、`nix-secrets` 的 `.sops.yaml` | 简化密钥管理。 | 整理 `nix-secrets` 时重新评估。 | 2026-10-22 |
-| WA-032 | hermes 与 selene 的 TPM2 密钥未设 PIN，开机自动解锁磁盘：[`hosts/hermes/storage.nix`](hosts/hermes/storage.nix)、[`hosts/selene/storage.nix`](hosts/selene/storage.nix)，注册命令见 [SECURITY.md](SECURITY.md#secure-boot) | 开机免输 PIN。两台主机均禁止自动登录（由 `tpm2-unlock` 测试约束）；hermes 睡眠与休眠前由 Noctalia 默认开启的 `[lockscreen].lock_before_suspend` 锁屏，selene 为无头服务器无桌面与自动登录。 | 任一主机开启自动登录、hermes 关闭锁屏或改用 TPM2 PIN 时重新评估。 | 2026-12-17 |
+| WA-032 | hermes 与 selene 的 TPM2 密钥未设 PIN，开机自动解锁磁盘：[`hosts/hermes/storage.nix`](hosts/hermes/storage.nix)、[`hosts/selene/storage.nix`](hosts/selene/storage.nix)，注册命令见 [SECURITY.md](SECURITY.md#secure-boot) | 开机免输 PIN。两台主机均禁止自动登录（由 `tpm2-unlock` 测试约束）；hermes 睡眠与休眠前通过 `/etc/xdg/kscreenlockerrc` 的 `LockOnResume[$i]=true` 锁定唤醒锁屏（同样由 `tpm2-unlock` 校验），selene 为无头服务器无桌面与自动登录。 | 任一主机开启自动登录、hermes 关闭唤醒锁屏或改用 TPM2 PIN 时重新评估。 | 2026-12-17 |

@@ -20,7 +20,7 @@
 | sops 仅使用用户 SSH 密钥解密，不设独立密钥文件 | [`modules/core/sops.nix`](modules/core/sops.nix) | `sops-key` |
 | 每台主机只启用一个引导程序（`systemd-boot`、`lanzaboote`、`grub` 或 `generic-extlinux-compatible`）；systemd-boot 与 lanzaboote 关闭编辑器（GRUB 例外见 WA-026），账号不可变 | [`modules/hardware/boot/`](modules/hardware/boot/)、[`users.nix`](modules/core/users.nix) | `boot-and-accounts`、`bootloader` |
 | lanzaboote Secure Boot 密钥（`/var/lib/sbctl`）以 `0700` 持久化 | [`modules/hardware/boot/lanzaboote.nix`](modules/hardware/boot/lanzaboote.nix) | `private-state` |
-| TPM2 磁盘解锁仅用于 Secure Boot 主机，绑定 PCR 7，禁止自动登录 | [`modules/hardware/disko.nix`](modules/hardware/disko.nix) | 模块 assertion、`tpm2-unlock` |
+| TPM2 磁盘解锁仅用于 Secure Boot 主机，绑定 PCR 7，禁止自动登录；Plasma 桌面主机通过 `/etc/xdg/kscreenlockerrc` 锁定唤醒锁屏 | [`modules/hardware/disko.nix`](modules/hardware/disko.nix)、[`modules/desktop/session/plasma.nix`](modules/desktop/session/plasma.nix) | 模块 assertion、`tpm2-unlock` |
 | 内核 sysctl 基线（含禁用 `kexec_load` 与 ICMP redirects）、KSPP 启动参数、禁用内核模块、保留 user namespace | [`modules/core/kernel.nix`](modules/core/kernel.nix) | `kernel` |
 | 禁止通过 shell 别名绕过 AI 代理权限提示 | [`modules/development/claude-code.nix`](modules/development/claude-code.nix) | `agent-trust` |
 | magpie 环境密钥由 sops 以 `0400` 解密；网页端仅用非特权端口，对外低端口通过 nftables 转发（如启用 `redirectPort`） | [`modules/services/magpie.nix`](modules/services/magpie.nix) | `firewall`、`private-state`、`unprivileged-port-start` |
@@ -39,7 +39,8 @@ sudo fail2ban-client status sshd                     # 启用 SSH 的主机：ja
 sudo nft list chain inet nixos-fw input-allow      # 仅有预期端口
 systemctl --failed                                 # 无失败单元
 systemctl show trash-empty -p NoNewPrivileges -p PrivateDevices -p ProtectSystem  # 启用 desktop'.trash 的主机：true true strict
-# TPM2 无 PIN 桌面主机：确认 Noctalia 的 [lockscreen].lock_before_suspend 为开启状态
+# TPM2 无 PIN Plasma 桌面主机：确认 kscreenlockerrc 锁定了睡眠/休眠前锁屏
+cat /etc/xdg/kscreenlockerrc                       # 包含 LockOnResume[$i]=true
 bootctl status | grep 'Secure Boot'                # Secure Boot 主机：enabled (user)
 sudo sbctl verify                                  # Secure Boot 主机：每个 stub 均已签名
 ```

@@ -1,6 +1,6 @@
 # Hermes
 
-机械革命无界 14XA（WUJIE14XA）笔记本电脑，AMD Ryzen 7 8845HS。采用磁盘加密、Secure Boot 与电源管理，桌面环境使用 Niri、Noctalia、Noctalia Greeter 与 Luciole。
+机械革命无界 14XA（WUJIE14XA）笔记本电脑，AMD Ryzen 7 8845HS。采用磁盘加密、Secure Boot 与电源管理，桌面环境使用 KDE Plasma 6 与 Plasma Login Manager。
 
 ## 硬件
 

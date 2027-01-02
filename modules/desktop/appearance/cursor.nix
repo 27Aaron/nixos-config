@@ -34,7 +34,8 @@ in
     hm'.home.pointerCursor = {
       enable = true;
       inherit (cfg) package name size;
-      gtk.enable = true;
+      # Plasma 6 下由 kde-gtk-config 同步 GTK 光标，避免重复接管。
+      gtk.enable = !config.services.desktopManager.plasma6.enable;
     };
   };
 }

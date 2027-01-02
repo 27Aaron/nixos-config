@@ -47,10 +47,10 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf (cfg.enable && !config.services.desktopManager.plasma6.enable) {
     desktop'.dconf.enable = lib.mkDefault true;
 
-    # 让 Noctalia 的 GTK templates 找到 adw-gtk3 主题。
+    # 让 Noctalia 的 GTK templates 找到 adw-gtk3 主题；Plasma 6 下交由 plasma-integration 与 kde-gtk-config 管理。
     environment.systemPackages = [ pkgs.adw-gtk3 ];
 
     hm'.qt = {

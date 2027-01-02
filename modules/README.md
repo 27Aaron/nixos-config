@@ -11,7 +11,7 @@ modules/
 ├── services/        # 后台与网络服务（SSH、NetworkManager、fail2ban、fwupd、DNS、mDNS、mihomo、magpie、samba、vnstat、power/）
 ├── development/     # 开发工具与 AI agent（antigravity-cli、claude-code、cli、direnv、helix、lazygit、rust、tmux、wakatime-cli）
 ├── desktop/         # 桌面专用模块（顶层放 dconf、fcitx5、gnome-keyring、pipewire 等子系统）
-│   ├── session/     # 登录管理器、窗口管理器、桌面外壳（noctalia-greeter、niri、noctalia）
+│   ├── session/     # 登录管理器、窗口管理器、桌面外壳（niri、noctalia、noctalia-greeter、plasma、plasma-login-manager）
 │   ├── appearance/  # 字体、主题、光标（fonts、theme、cursor）
 │   ├── files/       # 文件管理器、回收站、用户目录、默认程序（luciole、trash、user-dirs、mime-apps）
 │   ├── apps/        # 独立桌面应用（1password、kitty、magpie、media、seahorse、telegram）

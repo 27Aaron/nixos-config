@@ -5,6 +5,16 @@
     ./storage.nix
   ];
 
+  desktop' = {
+    fcitx5.enable = true;
+    fonts.enable = true;
+    pipewire.enable = true;
+    plasma-login-manager.enable = true;
+    plasma.enable = true;
+    trash.enable = true;
+    user-dirs.enable = true;
+  };
+
   development' = {
     antigravity-cli.enable = true;
     claude-code.enable = true;

@@ -64,21 +64,22 @@ in
       ]
       ++ cfg.extraPackages;
 
+      # mkBefore 确保声明字体排在上游桌面模块（如 Plasma 6 的 Noto/Hack）之前。
       fontconfig.defaultFonts = {
-        serif = [
+        serif = lib.mkBefore [
           cfg.ui
           cfg.uiFallback
         ];
-        sansSerif = [
+        sansSerif = lib.mkBefore [
           cfg.ui
           cfg.uiFallback
         ];
-        monospace = [
+        monospace = lib.mkBefore [
           cfg.mono
           cfg.ui
           cfg.uiFallback
         ];
-        emoji = [ cfg.emoji ];
+        emoji = lib.mkBefore [ cfg.emoji ];
       };
     };
 
